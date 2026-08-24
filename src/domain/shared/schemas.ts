@@ -42,6 +42,12 @@ export const StationSchema = z.object({
 export const TrainClassSchema = z.enum(TRAIN_CLASSES);
 export const QuotaSchema = z.enum(QUOTAS);
 
+export const SearchLegSchema = z.object({
+  from: z.string().min(2).max(6),
+  to: z.string().min(2).max(6),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+
 export const SearchSelectionSchema = z.object({
   from: z.string().min(2).max(6),
   to: z.string().min(2).max(6),
@@ -49,6 +55,9 @@ export const SearchSelectionSchema = z.object({
   trainClass: TrainClassSchema,
   quota: QuotaSchema,
   passengers: z.number().int().min(1).max(6),
+  tripType: z.enum(['one-way', 'return', 'multi-city']).default('one-way').optional(),
+  returnDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional().default(null),
+  legs: z.array(SearchLegSchema).default([]).optional(),
 });
 
 export const PassengerProfileSchema = z.object({

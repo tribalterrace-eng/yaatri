@@ -165,4 +165,72 @@ export const SCENARIOS: Readonly<Record<ScenarioId, ScenarioSpec>> = {
     forceAssistantFallback: true,
     forceOffline: false,
   },
+
+  wakeup_alert_firing: {
+    id: 'wakeup_alert_firing',
+    title: 'Wake-up alert — alarm fires 20 min before arrival',
+    payment: { outcome: 'success' },
+    availability: { kind: 'AVAILABLE', count: 7 },
+    journey: {
+      phaseAtMin: [
+        [0, 'ONBOARD'],
+        [130, 'ARRIVING'],
+        [180, 'COMPLETED'],
+      ],
+      delayMin: 0,
+      platformConfirmed: true,
+      platform: '2',
+    },
+    forceAssistantFallback: false,
+    forceOffline: false,
+  },
+
+  pnr_lookup_not_found: {
+    id: 'pnr_lookup_not_found',
+    title: 'PNR lookup — honest not-found for unsimulated PNR',
+    payment: { outcome: 'success' },
+    availability: { kind: 'AVAILABLE', count: 7 },
+    journey: BASELINE_JOURNEY,
+    forceAssistantFallback: false,
+    forceOffline: false,
+  },
+
+  wallet_pending_transaction: {
+    id: 'wallet_pending_transaction',
+    title: 'Wallet — top-up pending bank verification',
+    payment: { outcome: 'unknown', resolvesTo: 'CONFIRMED', reconcileAfterMin: 3 },
+    availability: { kind: 'AVAILABLE', count: 7 },
+    journey: BASELINE_JOURNEY,
+    forceAssistantFallback: false,
+    forceOffline: false,
+  },
+
+  grievance_in_flight: {
+    id: 'grievance_in_flight',
+    title: 'Rail Madad — grievance registered and assigned to train staff',
+    payment: { outcome: 'success' },
+    availability: { kind: 'AVAILABLE', count: 7 },
+    journey: {
+      phaseAtMin: [
+        [0, 'ONBOARD'],
+        [150, 'ARRIVING'],
+        [180, 'COMPLETED'],
+      ],
+      delayMin: 15,
+      platformConfirmed: true,
+      platform: '3',
+    },
+    forceAssistantFallback: false,
+    forceOffline: false,
+  },
+
+  tdr_under_review: {
+    id: 'tdr_under_review',
+    title: 'TDR — Ticket Deposit Receipt under IRCTC review',
+    payment: { outcome: 'success' },
+    availability: { kind: 'AVAILABLE', count: 7 },
+    journey: BASELINE_JOURNEY,
+    forceAssistantFallback: false,
+    forceOffline: false,
+  },
 };

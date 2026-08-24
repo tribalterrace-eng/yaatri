@@ -66,6 +66,14 @@ export interface Train {
 // Search
 // ─────────────────────────────────────────────────────────────
 
+export type TripType = 'one-way' | 'return' | 'multi-city';
+
+export interface SearchLeg {
+  readonly from: StationCode;
+  readonly to: StationCode;
+  readonly date: string;
+}
+
 /**
  * The passenger's search, preserved across navigation, login, retry, payment
  * failure and inventory loss. AGENTS.md: correct data survives everything.
@@ -78,6 +86,9 @@ export interface SearchSelection {
   readonly trainClass: TrainClass;
   readonly quota: Quota;
   readonly passengers: number;
+  readonly tripType?: TripType;
+  readonly returnDate?: string | null;
+  readonly legs?: readonly SearchLeg[];
 }
 
 // ─────────────────────────────────────────────────────────────

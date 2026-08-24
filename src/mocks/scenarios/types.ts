@@ -27,6 +27,11 @@ export const SCENARIO_IDS = [
   'partial_cancel_refund',
   'offline_ticket',
   'assistant_fallback',
+  'wakeup_alert_firing',
+  'pnr_lookup_not_found',
+  'wallet_pending_transaction',
+  'grievance_in_flight',
+  'tdr_under_review',
 ] as const;
 
 export type ScenarioId = (typeof SCENARIO_IDS)[number];

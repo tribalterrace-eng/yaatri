@@ -4,14 +4,25 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { BookingState } from '@/domain/booking/machine';
-import type { BookingDraft } from '@/domain/booking/types';
+import type {
+  BookingDraft,
+  EnquiryRecord,
+  PnrLookupRecord,
+  TdrRequest,
+  WakeUpAlert,
+} from '@/domain/booking/types';
 import type { AssistantContext, AssistantResponse } from '@/domain/assistant/types';
+import type { SavedPlace } from '@/domain/discover/types';
 import type { FoodOrderLine } from '@/domain/food/types';
+import type { GrievanceRecord } from '@/domain/grievance/types';
 import type { PassengerProfile } from '@/domain/identity/types';
-import type { SearchSelection } from '@/domain/rail/types';
-import type { StationCode } from '@/domain/rail/types';
-import type { DemoId } from '@/domain/shared/primitives';
+import type { LoyaltyState } from '@/domain/loyalty/types';
+import { initialLoyaltyState } from '@/domain/loyalty/types';
+import type { SearchSelection, StationCode } from '@/domain/rail/types';
 import type { ServiceRequest } from '@/domain/services/types';
+import type { DemoId } from '@/domain/shared/primitives';
+import type { WalletState } from '@/domain/wallet/types';
+import { initialWalletState } from '@/domain/wallet/types';
 import type { Locale } from '@/lib/i18n';
 import { resetSession } from '@/mocks/scenarios/derive';
 import { type DemoSession, type ScenarioId, freshSession } from '@/mocks/scenarios/types';
@@ -40,6 +51,15 @@ export interface SessionStore {
   foodCart: FoodCart | null;
   serviceRequests: readonly ServiceRequest[];
   assistant: PersistedAssistantState | null;
+  wakeUpAlerts: readonly WakeUpAlert[];
+  pnrLookups: readonly PnrLookupRecord[];
+  grievances: readonly GrievanceRecord[];
+  wallet: WalletState;
+  loyalty: LoyaltyState;
+  tdrRequests: readonly TdrRequest[];
+  savedPlaces: readonly SavedPlace[];
+  enquiries: readonly EnquiryRecord[];
+  simpleMode: boolean;
   setLocale: (locale: Locale) => void;
   setScenario: (scenarioId: ScenarioId) => void;
   setNoJourney: () => void;
@@ -55,6 +75,16 @@ export interface SessionStore {
   setFoodCart: (cart: FoodCart | null) => void;
   upsertServiceRequest: (request: ServiceRequest) => void;
   setAssistantState: (assistant: PersistedAssistantState | null) => void;
+  setWakeUpAlerts: (alerts: readonly WakeUpAlert[]) => void;
+  upsertWakeUpAlert: (alert: WakeUpAlert) => void;
+  addPnrLookup: (record: PnrLookupRecord) => void;
+  addGrievance: (record: GrievanceRecord) => void;
+  setWallet: (wallet: WalletState) => void;
+  setLoyalty: (loyalty: LoyaltyState) => void;
+  addTdrRequest: (request: TdrRequest) => void;
+  toggleSavedPlace: (place: SavedPlace) => void;
+  addEnquiry: (record: EnquiryRecord) => void;
+  setSimpleMode: (enabled: boolean) => void;
   resetFrontendProgress: () => void;
 }
 
@@ -64,6 +94,15 @@ const initialFrontendProgress = {
   foodCart: null,
   serviceRequests: [],
   assistant: null,
+  wakeUpAlerts: [],
+  pnrLookups: [],
+  grievances: [],
+  wallet: initialWalletState,
+  loyalty: initialLoyaltyState,
+  tdrRequests: [],
+  savedPlaces: [],
+  enquiries: [],
+  simpleMode: false,
 } as const;
 
 const initialSearch: SearchSelection = {
@@ -73,6 +112,9 @@ const initialSearch: SearchSelection = {
   trainClass: '3A',
   quota: 'GN',
   passengers: 1,
+  tripType: 'one-way',
+  returnDate: null,
+  legs: [],
 };
 
 const emptyStorage: Storage = {
@@ -93,7 +135,9 @@ function sameSearch(a: SearchSelection, b: SearchSelection): boolean {
     a.date === b.date &&
     a.trainClass === b.trainClass &&
     a.quota === b.quota &&
-    a.passengers === b.passengers
+    a.passengers === b.passengers &&
+    (a.tripType ?? 'one-way') === (b.tripType ?? 'one-way') &&
+    (a.returnDate ?? null) === (b.returnDate ?? null)
   );
 }
 
@@ -136,6 +180,39 @@ export const useSessionStore = create<SessionStore>()(
           ],
         })),
       setAssistantState: (assistant) => set({ assistant }),
+      setWakeUpAlerts: (wakeUpAlerts) => set({ wakeUpAlerts }),
+      upsertWakeUpAlert: (alert) =>
+        set((state) => ({
+          wakeUpAlerts: [alert, ...state.wakeUpAlerts.filter((existing) => existing.id !== alert.id)],
+        })),
+      addPnrLookup: (record) =>
+        set((state) => ({
+          pnrLookups: [record, ...state.pnrLookups.filter((existing) => existing.pnr !== record.pnr)].slice(0, 10),
+        })),
+      addGrievance: (record) =>
+        set((state) => ({
+          grievances: [record, ...state.grievances.filter((existing) => existing.id !== record.id)],
+        })),
+      setWallet: (wallet) => set({ wallet }),
+      setLoyalty: (loyalty) => set({ loyalty }),
+      addTdrRequest: (request) =>
+        set((state) => ({
+          tdrRequests: [request, ...state.tdrRequests.filter((existing) => existing.id !== request.id)],
+        })),
+      toggleSavedPlace: (place) =>
+        set((state) => {
+          const exists = state.savedPlaces.some((p) => p.id === place.id);
+          return {
+            savedPlaces: exists
+              ? state.savedPlaces.filter((p) => p.id !== place.id)
+              : [place, ...state.savedPlaces],
+          };
+        }),
+      addEnquiry: (record) =>
+        set((state) => ({
+          enquiries: [record, ...state.enquiries.filter((existing) => existing.id !== record.id)].slice(0, 20),
+        })),
+      setSimpleMode: (simpleMode) => set({ simpleMode }),
       resetFrontendProgress: () =>
         set((state) => ({
           ...initialFrontendProgress,
@@ -156,6 +233,15 @@ export const useSessionStore = create<SessionStore>()(
         foodCart: state.foodCart,
         serviceRequests: state.serviceRequests,
         assistant: state.assistant,
+        wakeUpAlerts: state.wakeUpAlerts,
+        pnrLookups: state.pnrLookups,
+        grievances: state.grievances,
+        wallet: state.wallet,
+        loyalty: state.loyalty,
+        tdrRequests: state.tdrRequests,
+        savedPlaces: state.savedPlaces,
+        enquiries: state.enquiries,
+        simpleMode: state.simpleMode,
       }),
     },
   ),

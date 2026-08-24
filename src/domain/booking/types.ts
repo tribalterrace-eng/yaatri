@@ -24,6 +24,8 @@ export interface BookingDraft {
   readonly boardingPoint: StationCode;
   readonly contactMobileMasked: string;
   readonly quote: FareQuote | null;
+  readonly coachPreference?: string | null;
+  readonly berthPreference?: string | null;
   /**
    * On INVENTORY_LOST this whole object survives untouched — preservation is
    * the point of keeping the draft as one value. Only `state` moves.
@@ -100,4 +102,53 @@ export interface Ticket {
   readonly boardingPoint: StationCode;
   /** "Chart not prepared" is a legitimate, honest value. */
   readonly chartStatus: Maybe<'prepared'>;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Associated session & auxiliary types (Waves 1-5)
+// ─────────────────────────────────────────────────────────────
+
+export interface WakeUpAlert {
+  readonly id: DemoId<'wakeup'>;
+  readonly journeyId: DemoId<'journey'>;
+  readonly beforeStationCode: StationCode;
+  readonly leadMin: number;
+  readonly state: 'SET' | 'DISMISSED' | 'FIRED';
+  readonly createdAt: IsoInstant;
+}
+
+export interface PnrLookupRecord {
+  readonly pnr: string;
+  readonly lookedUpAt: IsoInstant;
+  readonly found: boolean;
+  readonly summary?: string;
+}
+
+export type TdrReason =
+  | 'train_cancelled'
+  | 'train_delayed_over_3hrs'
+  | 'ac_failure'
+  | 'passenger_not_travelled'
+  | 'wrong_coach_allocated'
+  | 'other';
+
+export type TdrStatus = 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | 'REFUNDED';
+
+export interface TdrRequest {
+  readonly id: DemoId<'tdr'>;
+  readonly pnr: string;
+  readonly bookingId?: DemoId<'booking'>;
+  readonly reason: TdrReason;
+  readonly reasonDetail?: string;
+  readonly status: TdrStatus;
+  readonly filingDate: IsoInstant;
+  readonly refundEligibleP?: Paise;
+}
+
+export interface EnquiryRecord {
+  readonly id: DemoId<'enquiry'>;
+  readonly query: string;
+  readonly category: 'train' | 'station' | 'fare' | 'rules' | 'pnr';
+  readonly response: string;
+  readonly at: IsoInstant;
 }

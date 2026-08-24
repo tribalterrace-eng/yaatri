@@ -17,12 +17,16 @@ export type ServiceKind =
   | 'cleaning'
   | 'water'
   | 'linen'
+  | 'blanket'
+  | 'pillow'
+  | 'toilet'
   | 'temperature'
   | 'porter'
   | 'wheelchair'
   | 'elderly-assistance'
   | 'medical'
-  | 'security';
+  | 'security'
+  | 'women-safety';
 
 export type ServiceState = 'REQUESTED' | 'ASSIGNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 
@@ -48,10 +52,10 @@ export const serviceMachine = defineMachine<ServiceState, ServiceEvent>('service
 
 /**
  * Services that must never be quietly dropped or auto-cancelled, and that
- * bypass any ordering cutoff. A medical or security request is not a
- * convenience feature.
+ * bypass any ordering cutoff. A medical, security, or women's safety request
+ * is not a convenience feature.
  */
-export const URGENT_SERVICES: readonly ServiceKind[] = ['medical', 'security'];
+export const URGENT_SERVICES: readonly ServiceKind[] = ['medical', 'security', 'women-safety'];
 
 export const isUrgent = (kind: ServiceKind): boolean => URGENT_SERVICES.includes(kind);
 
