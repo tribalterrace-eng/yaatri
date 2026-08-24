@@ -80,15 +80,15 @@ If a day runs over, cut from the bottom of the must-ship list. **Never** cut Com
 
 **Gate:** a first-time user at 360px can search, change date/class/quota, and understand availability — without restarting the search or being told how.
 
-- [ ] **D1-1 · App shell** — `S`
+- [x] **D1-1 · App shell** — `S`
   Bottom nav (Home · Plan · Journey · Services · Account), desktop nav, sticky primary action slot, assistant launcher, footer with the independence disclaimer on every page.
   *Test:* 360 / 390 / 768 / 1440.
 
-- [ ] **D1-2 · Core primitives** — `S`
+- [x] **D1-2 · Core primitives** — `S`
   Buttons, input, select, chip, pill, bottom sheet, skeleton, empty, error.
   *Acceptance:* one primary action per screen is enforceable — no two filled CTAs.
 
-- [ ] **D1-3 · Railway primitives** — `S`
+- [x] **D1-3 · Railway primitives** — `S`
   `RailProgress` · `StatusExplained` · `Freshness` · `Confidence`.
   *Acceptance:* `RailProgress` is generic enough to drive booking steps, live route, reconciliation, refund and service requests. If it is not, rebuild it now — five screens depend on it.
   *Test:* component tests.
