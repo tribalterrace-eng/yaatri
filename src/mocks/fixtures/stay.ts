@@ -20,7 +20,7 @@ export const SEEDED_STAYS: readonly StayOption[] = [
   },
   {
     id: 'stay_ndls_lounge_1' as DemoId<'stay'>,
-    name: 'IRCTC Executive Lounge',
+    name: 'Station Executive Lounge',
     kind: 'lounge',
     stationCode: 'NDLS',
     distanceMeters: 20,

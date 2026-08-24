@@ -66,13 +66,16 @@ export function BusConnectionCard({ bus, onSelect }: BusConnectionCardProps) {
           <span className="text-xs text-slate">Fare per seat</span>
           <p className="text-lg font-bold text-navy">{formatINR(bus.fareP)}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => onSelect?.(bus)}
-          className="rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-        >
-          Select seat
-        </button>
+        <div className="flex flex-col items-end gap-1">
+          <button
+            type="button"
+            onClick={() => onSelect?.(bus)}
+            className="rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          >
+            Select seat
+          </button>
+          <span className="text-[10px] text-slate">Simulated inventory</span>
+        </div>
       </div>
     </div>
   );

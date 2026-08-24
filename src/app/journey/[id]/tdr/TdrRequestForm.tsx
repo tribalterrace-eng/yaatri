@@ -43,7 +43,7 @@ function progressSteps(status: TdrStatus) {
     { key: 'filed', label: 'TDR Filed', state: currentIndex > 0 ? ('done' as const) : ('current' as const) },
     {
       key: 'review',
-      label: 'Under Review by CCM',
+      label: 'Under review',
       state: currentIndex > 1 ? ('done' as const) : currentIndex === 1 ? ('current' as const) : ('todo' as const),
     },
     {
@@ -143,7 +143,7 @@ export function TdrRequestForm({ journeyId }: TdrRequestFormProps) {
       timeline: [
         {
           at: now,
-          message: 'TDR filed online. Transmitted to Chief Commercial Manager (CCM) claims cell.',
+          message: 'TDR filed (simulated). In the real flow this is transmitted to the railway claims cell.',
           by: 'Yaatri Claims Engine',
         },
       ],

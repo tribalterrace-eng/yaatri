@@ -14,6 +14,7 @@ vi.mock('next/image', () => ({
 }));
 
 import { JourneySpace } from '@/app/journey/[id]/JourneySpace';
+import HomePage from '@/app/home/page';
 import { FoodOrdering } from '@/app/journey/[id]/food/FoodOrdering';
 import { ServiceRequestGrid } from '@/app/journey/[id]/services/ServiceRequestGrid';
 import { CancellationForm } from '@/app/journey/[id]/cancel/CancellationForm';
@@ -245,3 +246,49 @@ describe('RefundTimeline — invariant 5', () => {
     expect(screen.queryByText('No active journey')).not.toBeInTheDocument();
   });
 });
+
+describe('JourneySummaryCard — Ticket Status Grammar (Fix 1)', () => {
+  it('renders CNF and berth for confirmed scenario and NEVER displays search grammar AVAILABLE', () => {
+    const session = freshSession('happy_path_confirmed');
+    const frontend = getDemoFrontendState(session);
+    if (frontend.kind !== 'ready') throw new Error('expected ready frontend');
+
+    setupStore(session, true);
+    render(<JourneySpace journeyId={frontend.activeJourney.id} />);
+
+    // Assert ticket grammar
+    expect(screen.getAllByText(/CNF/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Confirmed. You have a berth.').length).toBeGreaterThan(0);
+
+    // Assert search grammar "AVAILABLE" is NOT on the journey summary card
+    expect(screen.queryByText(/AVAILABLE/i)).not.toBeInTheDocument();
+  });
+
+  it('renders WL position with confidence and basis for waitlist scenario', () => {
+    const session = freshSession('wl_likely_confirmed_at_chart');
+    const frontend = getDemoFrontendState(session);
+    if (frontend.kind !== 'ready') throw new Error('expected ready frontend');
+
+    setupStore(session, true);
+    render(<JourneySpace journeyId={frontend.activeJourney.id} />);
+
+    expect(screen.getAllByText(/WL 12/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Not a guarantee\. Simulated\./i)).toBeInTheDocument();
+  });
+
+  it('renders home page with ticket-unknown scenario and never fabricates PNR 2847356829', () => {
+    const session = freshSession('payment_unknown_refund_pending');
+    const frontend = getDemoFrontendState(session);
+    if (frontend.kind !== 'ready') throw new Error('expected ready frontend');
+    expect(frontend.ticket.kind).not.toBe('available');
+
+    setupStore(session, true);
+    render(<HomePage />);
+
+    // Assert train number is rendered
+    expect(screen.getByText('12951')).toBeInTheDocument();
+    // Assert fabricated PNR 2847356829 is nowhere on the screen
+    expect(screen.queryByText(/2847356829/)).not.toBeInTheDocument();
+  });
+});
+

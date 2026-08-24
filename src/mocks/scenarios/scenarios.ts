@@ -226,7 +226,7 @@ export const SCENARIOS: Readonly<Record<ScenarioId, ScenarioSpec>> = {
 
   tdr_under_review: {
     id: 'tdr_under_review',
-    title: 'TDR — Ticket Deposit Receipt under IRCTC review',
+    title: 'TDR — Ticket Deposit Receipt under review (simulated)',
     payment: { outcome: 'success' },
     availability: { kind: 'AVAILABLE', count: 7 },
     journey: BASELINE_JOURNEY,

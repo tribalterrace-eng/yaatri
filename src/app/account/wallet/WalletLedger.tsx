@@ -97,7 +97,7 @@ export function WalletLedger() {
             FastPay Wallet
           </h1>
           <p className="mt-1 text-sm text-slate">
-            Instant zero-failure payments for tatkal, food delivery, and immediate refunds.
+            Instant simulated payments for tatkal, food delivery, and refunds.
           </p>
         </div>
         <Link

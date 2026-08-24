@@ -56,13 +56,16 @@ export function StayCard({ stay, onBook }: StayCardProps) {
             {stay.availableSlots} slots available
           </span>
         </div>
-        <button
-          type="button"
-          onClick={() => onBook?.(stay)}
-          className="rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-        >
-          Book slot
-        </button>
+        <div className="flex flex-col items-end gap-1">
+          <button
+            type="button"
+            onClick={() => onBook?.(stay)}
+            className="rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          >
+            Book slot
+          </button>
+          <span className="text-[10px] text-slate">Simulated inventory</span>
+        </div>
       </div>
     </div>
   );

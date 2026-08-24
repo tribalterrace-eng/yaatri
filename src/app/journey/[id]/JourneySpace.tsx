@@ -97,7 +97,7 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
         </p>
       ) : null}
 
-      <JourneySummaryCard journey={activeJourney} now={now} />
+      <JourneySummaryCard journey={activeJourney} now={now} ticket={ticket} />
 
       {ticket.kind === 'available' ? (
         <TicketCard ticket={ticket.value} now={now} cachedAt={ticket.cachedAt} offline={activeJourney.offline} />

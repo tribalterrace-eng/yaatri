@@ -56,6 +56,9 @@ describe('Feature C5 — Deep TDR (Ticket Deposit Receipt)', () => {
     expect(store.tdrRequests).toHaveLength(1);
     expect(store.tdrRequests[0].status).toBe('UNDER_REVIEW');
 
-    expect(screen.getByText('Under Review')).toBeInTheDocument();
+    expect(screen.getByText('Under review')).toBeInTheDocument();
+    expect(screen.queryByText(/CCM/i)).not.toBeInTheDocument();
+    // Compliance: Assert TDR timeline message contains simulated disclosure
+    expect(screen.getByText(/TDR filed \(simulated\)/i)).toBeInTheDocument();
   });
 });

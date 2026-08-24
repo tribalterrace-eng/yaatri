@@ -13,7 +13,7 @@ describe('PWA & Offline Service Worker (D3-7)', () => {
     const content = fs.readFileSync(manifestPath, 'utf-8');
     const manifest = JSON.parse(content);
 
-    expect(manifest.name).toBe('Yaatri — Indian Railways Companion');
+    expect(manifest.name).toBe('Yaatri — Companion for Indian Railways Passengers');
     expect(manifest.short_name).toBe('Yaatri');
     expect(manifest.start_url).toBe('/home');
     expect(manifest.display).toBe('standalone');

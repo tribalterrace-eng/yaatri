@@ -57,7 +57,7 @@ export default function JourneyPage() {
               </h2>
               {bucket === section.key ? (
                 <>
-                  <JourneySummaryCard journey={activeJourney} now={now} href={`/journey/${activeJourney.id}`} />
+                  <JourneySummaryCard journey={activeJourney} now={now} ticket={frontend.ticket} href={`/journey/${activeJourney.id}`} />
                   {section.key === 'completed' && refund && isRefundOpen(refund.state) ? (
                     <Link
                       href={`/journey/${activeJourney.id}/refund`}
