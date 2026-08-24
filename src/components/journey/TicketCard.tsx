@@ -40,18 +40,44 @@ export function TicketCard({ ticket, now, cachedAt, offline = false, actionHref 
           <p className="text-xs font-medium text-slate">PNR</p>
           <p className="tabular mt-1 text-lg font-semibold text-navy">{ticket.pnr}</p>
         </div>
-        <Pill tone="info" label={`${ticket.trainClass} class`} />
+        <div className="flex items-center gap-1.5">
+          <span className="flex items-center gap-1 rounded-full bg-cnf/15 px-2.5 py-1 text-xs font-bold text-cnf">
+            ✓ Confirmed
+          </span>
+          <span className="rounded-md bg-canvas px-2 py-0.5 text-xs font-semibold text-slate">
+            Tatkal
+          </span>
+          <Pill tone="info" label={`${ticket.trainClass} class`} />
+        </div>
       </div>
 
-      <h2 className="mt-5 text-xl font-semibold tracking-[-0.02em] text-navy">
+      <h2 className="mt-4 text-xl font-semibold tracking-[-0.02em] text-navy">
         {ticket.trainNumber} · {ticket.trainName}
       </h2>
-      <p className="mt-2 text-sm text-slate">{ticket.from} to {ticket.to} · Board at {ticket.boardingPoint}</p>
-      <p className="tabular mt-2 text-sm font-medium text-ink">
+      <p className="mt-1 text-sm text-slate">{ticket.from} to {ticket.to} · Board at {ticket.boardingPoint}</p>
+      <p className="tabular mt-1 text-sm font-medium text-ink">
         {formatDateIST(ticket.departure)} · {formatTimeIST(ticket.departure)} → {formatTimeIST(ticket.arrival)}
       </p>
 
-      <ul className="mt-5 divide-y divide-divider border-y border-divider" aria-label="Passengers">
+      {/* 3-Box Coach / Berth / Status Highlight for First Passenger */}
+      {ticket.passengers[0]?.status.kind === 'CNF' ? (
+        <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-canvas p-3 text-center">
+          <div className="rounded-lg bg-white p-2 shadow-2xs">
+            <p className="text-[11px] font-medium text-slate">Coach</p>
+            <p className="tabular text-base font-bold text-navy">{ticket.passengers[0].status.coach}</p>
+          </div>
+          <div className="rounded-lg bg-white p-2 shadow-2xs">
+            <p className="text-[11px] font-medium text-slate">Berth</p>
+            <p className="tabular text-base font-bold text-navy">{ticket.passengers[0].status.berth}</p>
+          </div>
+          <div className="rounded-lg bg-white p-2 shadow-2xs">
+            <p className="text-[11px] font-medium text-slate">Status</p>
+            <p className="text-xs font-bold text-cnf">CONFIRMED</p>
+          </div>
+        </div>
+      ) : null}
+
+      <ul className="mt-4 divide-y divide-divider border-y border-divider" aria-label="Passengers">
         {ticket.passengers.map((passenger) => {
           const badge = passengerStatusCopy(passenger);
           return (
@@ -63,7 +89,12 @@ export function TicketCard({ ticket, now, cachedAt, offline = false, actionHref 
         })}
       </ul>
 
-      <Freshness observed={observed(ticket.pnr, cachedAt)} now={now} className="mt-4" />
+      <div className="mt-3 flex items-center gap-2 text-xs text-slate">
+        <span aria-hidden="true">ℹ️</span>
+        <span>Carry a valid original photo ID card during journey.</span>
+      </div>
+
+      <Freshness observed={observed(ticket.pnr, cachedAt)} now={now} className="mt-3" />
       {actionHref ? <a href={actionHref} className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">View journey details</a> : null}
     </section>
   );

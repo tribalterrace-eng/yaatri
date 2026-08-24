@@ -242,7 +242,27 @@ export function AssistantSheet({ open, onClose }: AssistantSheetProps) {
   return (
     <BottomSheet open={open} onClose={onClose} title="Ask Yaatri">
       <div className="flex flex-col gap-4">
-        <p className="text-sm leading-5 text-slate">
+        {/* Screen 7: Assistant Header with 3D Mascot Avatar */}
+        <div className="flex items-center gap-3 rounded-xl bg-canvas p-3">
+          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border border-divider bg-white">
+            <img
+              src="/images/assistant/assistant_mascot_sheet.jpg"
+              alt="Rail AI Assistant"
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm font-bold text-navy">Journey Assistant</h3>
+              <span className="flex items-center gap-1 rounded-full bg-cnf/15 px-2 py-0.2 text-[10px] font-semibold text-cnf">
+                <span className="h-1.5 w-1.5 rounded-full bg-cnf" /> Online
+              </span>
+            </div>
+            <p className="text-xs text-slate">Ask me anything in English or Hinglish</p>
+          </div>
+        </div>
+
+        <p className="text-xs text-slate">
           Five prepared questions, answered from your current simulated journey. No live model, no network call.
         </p>
 
@@ -255,27 +275,46 @@ export function AssistantSheet({ open, onClose }: AssistantSheetProps) {
         </div>
 
         {selected && response ? (
-          <section className="rounded-xl border border-divider bg-white p-4" aria-live="polite">
-            <p className="text-sm font-medium text-navy">{selected.question}</p>
-            <p className="mt-2 text-[15px] leading-6 text-ink">{response.text}</p>
-            {response.actions.map((action) => {
-              const href = routeFor(action);
-              if (!href) return null;
-              return (
-                <a
-                  key={action.kind}
-                  href={href}
-                  onClick={onClose}
-                  className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-action px-5 text-[15px] font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2"
-                >
-                  {action.label}
-                </a>
-              );
-            })}
+          <section className="flex flex-col gap-3 rounded-xl border border-divider bg-white p-4" aria-live="polite">
+            {/* User message bubble */}
+            <div className="flex justify-end">
+              <div className="max-w-[85%] rounded-2xl rounded-tr-none bg-action px-3.5 py-2.5 text-sm text-white">
+                {selected.question}
+              </div>
+            </div>
+
+            {/* Assistant response bubble */}
+            <div className="flex items-start gap-2.5">
+              <div className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full border border-divider bg-canvas">
+                <img
+                  src="/images/assistant/assistant_mascot_sheet.jpg"
+                  alt="Assistant"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="flex max-w-[88%] flex-col gap-2 rounded-2xl rounded-tl-none bg-canvas p-3 text-sm text-navy">
+                <p className="leading-relaxed">{response.text}</p>
+                {response.actions.map((action) => {
+                  const href = routeFor(action);
+                  if (!href) return null;
+                  return (
+                    <a
+                      key={action.kind}
+                      href={href}
+                      onClick={onClose}
+                      className="mt-2 inline-flex min-h-10 items-center justify-center rounded-lg bg-action px-4 text-xs font-semibold text-white transition-colors hover:bg-action/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                    >
+                      {action.label}
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+
             <button
               type="button"
               onClick={() => setSelectedId(null)}
-              className="mt-4 block min-h-11 text-left text-sm font-medium text-action"
+              className="mt-2 block min-h-9 text-left text-xs font-medium text-action hover:underline"
             >
               Ask another question
             </button>

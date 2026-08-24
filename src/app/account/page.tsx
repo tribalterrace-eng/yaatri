@@ -205,31 +205,88 @@ export default function AccountPage() {
         </div>
       </div>
 
-      <section aria-label={copy.profile} className="rounded-xl border border-divider bg-white p-4">
-        <h2 className="text-lg font-semibold text-navy">{copy.profile}</h2>
-        <p className="mt-3 text-base font-medium text-navy">{DEMO_USER.name}</p>
-        <p className="mt-1 text-sm text-slate">{DEMO_USER.maskedEmail}</p>
-        <p className="mt-1 text-sm text-slate">{DEMO_USER.maskedMobile}</p>
-        <p className="mt-3 text-xs text-slate">{copy.profileNote}</p>
+      {/* Screen 10: Profile Header with Avatar & Premium Member badge */}
+      <section aria-label={copy.profile} className="flex items-center gap-4 rounded-xl border border-divider bg-white p-4 sm:p-5">
+        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-orange bg-canvas">
+          <img
+            src="/images/persona/aarav_sharma.jpg"
+            alt={DEMO_USER.name}
+            className="h-full w-full object-cover"
+          />
+        </div>
+        <div className="flex flex-col gap-0.5">
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-semibold text-navy">{DEMO_USER.name}</h2>
+            <span className="rounded-full bg-[#FFF1E9] px-2 py-0.5 text-[11px] font-semibold text-orange">
+              Premium Member
+            </span>
+          </div>
+          <p className="text-xs text-slate">{DEMO_USER.maskedMobile} · {DEMO_USER.maskedEmail}</p>
+          <p className="mt-1 text-[11px] text-slate">Member since May 2025</p>
+        </div>
       </section>
 
-      <section aria-label="Wallet and Loyalty" className="rounded-xl border border-divider bg-white p-4">
-        <h2 className="text-lg font-semibold text-navy">Wallet & Rewards</h2>
-        <div className="mt-3 grid grid-cols-2 gap-3">
+      {/* Screen 10: 4-Column Stat Summary Grid */}
+      <section aria-label="Trip Summary Counters" className="rounded-xl border border-divider bg-white p-4">
+        <div className="grid grid-cols-4 gap-2 text-center">
+          <div className="rounded-lg bg-canvas p-2.5">
+            <p className="tabular text-xl font-bold text-navy">5</p>
+            <p className="mt-0.5 text-[11px] font-medium text-slate">Trips</p>
+          </div>
+          <div className="rounded-lg bg-canvas p-2.5">
+            <p className="tabular text-xl font-bold text-navy">{upcomingCount}</p>
+            <p className="mt-0.5 text-[11px] font-medium text-slate">{copy.upcoming}</p>
+          </div>
+          <div className="rounded-lg bg-canvas p-2.5">
+            <p className="tabular text-xl font-bold text-navy">{completedCount}</p>
+            <p className="mt-0.5 text-[11px] font-medium text-slate">{copy.completed}</p>
+          </div>
+          <div className="rounded-lg bg-canvas p-2.5">
+            <p className="tabular text-xl font-bold text-navy">{savedPassengers.length}</p>
+            <p className="mt-0.5 text-[11px] font-medium text-slate">Saved</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Screen 10: 4-Tile Quick Access Grid */}
+      <section aria-label="Quick Access" className="rounded-xl border border-divider bg-white p-4">
+        <h2 className="text-base font-semibold text-navy">Quick Access</h2>
+        <div className="mt-3 grid grid-cols-4 gap-2 text-center">
+          <Link
+            href="/pnr"
+            className="flex flex-col items-center gap-1.5 rounded-lg bg-canvas p-2.5 text-navy transition-colors hover:bg-slate/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-action shadow-xs">
+              🎫
+            </span>
+            <span className="text-xs font-medium">My Tickets</span>
+          </Link>
           <Link
             href="/account/wallet"
-            className="flex flex-col justify-between rounded-lg border border-divider bg-canvas p-3 transition-colors hover:border-slate/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            className="flex flex-col items-center gap-1.5 rounded-lg bg-canvas p-2.5 text-navy transition-colors hover:bg-slate/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
-            <span className="text-sm font-semibold text-navy">FastPay Wallet</span>
-            <span className="text-xs text-slate">Instant balance & refunds →</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-action shadow-xs">
+              💳
+            </span>
+            <span className="text-xs font-medium">Wallet</span>
           </Link>
-
           <Link
             href="/account/loyalty"
-            className="flex flex-col justify-between rounded-lg border border-divider bg-canvas p-3 transition-colors hover:border-slate/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            className="flex flex-col items-center gap-1.5 rounded-lg bg-canvas p-2.5 text-navy transition-colors hover:bg-slate/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
-            <span className="text-sm font-semibold text-navy">Rail Rewards</span>
-            <span className="text-xs text-slate">Points & tier benefits →</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-action shadow-xs">
+              ⭐
+            </span>
+            <span className="text-xs font-medium">Loyalty</span>
+          </Link>
+          <Link
+            href="/account"
+            className="flex flex-col items-center gap-1.5 rounded-lg bg-canvas p-2.5 text-navy transition-colors hover:bg-slate/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-action shadow-xs">
+              👤
+            </span>
+            <span className="text-xs font-medium">Profile</span>
           </Link>
         </div>
       </section>

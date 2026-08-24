@@ -218,12 +218,28 @@ export function ServiceRequestGrid({ journeyId }: ServiceRequestGridProps) {
                   key={item.kind}
                   type="button"
                   onClick={() => setOpenKind(item.kind)}
-                  className="flex min-h-11 flex-col items-center gap-2 rounded-xl border border-divider bg-white px-3 py-4 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] hover:border-slate/40"
+                  className={`flex min-h-16 flex-col items-center justify-between rounded-xl border p-4 text-center transition-all hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
+                    urgent
+                      ? 'border-emergency/30 bg-[#FFF5F5] hover:border-emergency/60'
+                      : 'border-divider bg-white hover:border-slate/40'
+                  }`}
                 >
-                  <Icon className="h-6 w-6 text-navy" aria-hidden="true" />
-                  <span className="text-sm font-medium text-ink">{item.title}</span>
-                  {urgent ? <span className="text-xs font-semibold text-emergency">Urgent</span> : null}
-                  {open ? <span className="text-xs text-action">Requested</span> : null}
+                  <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${
+                    urgent ? 'bg-[#FEE2E2] text-emergency' : 'bg-canvas text-navy'
+                  }`}>
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <span className="mt-2 text-sm font-semibold text-navy">{item.title}</span>
+                  {urgent ? (
+                    <span className="mt-1 rounded-full bg-emergency/10 px-2 py-0.5 text-[11px] font-semibold text-emergency">
+                      Urgent
+                    </span>
+                  ) : null}
+                  {open ? (
+                    <span className="mt-1 rounded-full bg-action/10 px-2 py-0.5 text-[11px] font-semibold text-action">
+                      Requested
+                    </span>
+                  ) : null}
                 </button>
               );
             })}

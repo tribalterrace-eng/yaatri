@@ -109,9 +109,63 @@ export default function HomePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
+      {/* Screen 1: Brand Header with Logo Lockup */}
+      <div className="flex items-center justify-between gap-3 border-b border-divider pb-4">
+        <div className="flex items-center gap-3">
+          <img
+            src="/images/brand/app_icon.png"
+            alt="Bhartiya Rail AI"
+            className="h-10 w-10 rounded-xl shadow-xs"
+          />
+          <div>
+            <h2 className="text-base font-bold text-navy">Bhartiya Rail AI</h2>
+            <p className="text-[11px] text-slate">Your Journey. Our Priority.</p>
+          </div>
+        </div>
+        <span className="rounded-full bg-canvas px-3 py-1 text-xs font-semibold text-navy">
+          100% Simulated
+        </span>
+      </div>
+
       <div className="flex flex-col gap-1">
         <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">{t('home.greeting')}</h1>
         <p className="text-sm text-slate">{t('home.subheading')}</p>
+      </div>
+
+      {/* Screen 1: Vande Bharat Express Welcome Banner */}
+      <div className="relative overflow-hidden rounded-xl bg-[#0F2B48] p-5 text-white shadow-sm">
+        <div className="relative z-10 max-w-[65%]">
+          <span className="inline-block rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+            Namaste! 🙏
+          </span>
+          <h2 className="mt-2 text-lg font-bold leading-tight sm:text-xl">
+            Welcome to your Journey Space
+          </h2>
+          <p className="mt-1 text-xs text-white/80">
+            Plan, Book, Travel, Eat, Get Help — All in one place.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button
+              variant="primary"
+              className="border-none bg-orange text-white hover:bg-orange/90"
+              onClick={() => router.push('/plan')}
+            >
+              Continue as Demo
+            </Button>
+            <Button
+              variant="secondary"
+              className="bg-white/10 text-white hover:bg-white/20"
+              onClick={() => router.push('/pnr')}
+            >
+              Check PNR
+            </Button>
+          </div>
+        </div>
+        <img
+          src="/images/vande_bharat_express.png"
+          alt="Vande Bharat Express"
+          className="absolute -bottom-4 -right-6 h-40 w-auto object-contain opacity-90 sm:h-48 sm:opacity-100"
+        />
       </div>
 
       {demoJourneyActive && frontend.kind === 'ready' ? (
