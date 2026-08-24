@@ -31,6 +31,8 @@ Read in this order. Nothing else is authoritative.
 | 4 | [`04_ENGINEERING.md`](04_ENGINEERING.md) | Stack, folders, domain contracts, state machines, API, fixtures | Before writing any logic |
 | 5 | [`05_BUILD_PLAN.md`](05_BUILD_PLAN.md) | Day-by-day task list with gates. **The tracker.** | Every session, start and end |
 | 6 | [`06_HANDOFF_AGENTS.md`](06_HANDOFF_AGENTS.md) | Codex operating rules + submission runbook | Before dispatching any agent |
+| 7 | [`SUBMISSION_ASSETS.md`](SUBMISSION_ASSETS.md) | Video storyboard and 250-word submission text | Before submission, to verify copy and attribution |
+| 8 | [`../docs/backend-handoff.md`](../docs/backend-handoff.md) | Frontend→backend seam contracts and integration points | When integrating with a live backend |
 
 **Conflict resolution order:** `01_BRIEF` → `02_SPEC` → `03_DESIGN` → `04_ENGINEERING` → `05_BUILD_PLAN` → code.
 
