@@ -1,26 +1,25 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "../styles/tokens.css";
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  --color-navy: var(--navy);
+  --color-action: var(--action);
+  --color-orange: var(--orange);
+  --color-canvas: var(--canvas);
+  --color-white: var(--white);
+  --color-ink: var(--ink);
+  --color-slate: var(--slate);
+  --color-divider: var(--divider);
+  --color-india-green: var(--india-green);
+  --color-india-saffron: var(--india-saffron);
+  --color-cnf: var(--cnf);
+  --color-rac: var(--rac);
+  --color-wl: var(--wl);
+  --color-gnwl: var(--gnwl);
+  --color-cancelled: var(--cancelled);
+  --color-success: var(--success);
+  --color-info: var(--info);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-emergency: var(--emergency);
 }

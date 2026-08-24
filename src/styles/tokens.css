@@ -1,0 +1,71 @@
+/* Design tokens for Yaatri */
+
+:root {
+  /* Brand colors */
+  --navy: #17324D;
+  --action: #2F6BFF;
+  --orange: #F26A2E;
+  --canvas: #F6F4EE;
+  --white: #FFFFFF;
+  --ink: #13171B;
+  --slate: #626A73;
+  --divider: #E3E1DA;
+
+  /* Reserve colors — 1–5% coverage only */
+  --india-green: #138808;
+  --india-saffron: #FF9933;
+
+  /* Operational status colors */
+  --cnf: #16A34A;
+  --rac: #2563EB;
+  --wl: #F59E0B;
+  --gnwl: #64748B;
+  --cancelled: #DC2626;
+
+  /* Feedback colors */
+  --success: #16A34A;
+  --info: #2F6BFF;
+  --warning: #F59E0B;
+  --error: #DC2626;
+  --emergency: #DC2626;
+
+  /* Semantic aliases */
+  --bg-page: var(--canvas);
+  --bg-surface: var(--white);
+  --bg-info: #EAF1FF;
+  --text-primary: var(--ink);
+  --text-secondary: var(--slate);
+  --text-on-dark: var(--white);
+  --border-hairline: var(--divider);
+  --focus-ring: var(--action);
+
+  /* Spacing scale — 8px grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* Radius */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-sheet: 20px;
+  --radius-full: 999px;
+}
+
+/* Base rules */
+body {
+  background: var(--bg-page);
+  color: var(--text-primary);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

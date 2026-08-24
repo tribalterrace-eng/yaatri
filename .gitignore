@@ -18,7 +18,7 @@
 /out/
 
 # production
-/build
+# /build removed: Next outputs .next/, and on case-insensitive macOS "/build" silently ignored our BUILD/ docs
 
 # misc
 .DS_Store
