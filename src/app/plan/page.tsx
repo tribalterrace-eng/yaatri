@@ -99,58 +99,147 @@ export default function PlanPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
-      <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">{t('plan.title')}</h1>
-      <p className="mt-1 text-sm text-slate">{t('plan.description')}</p>
-      <form className="mt-6 flex flex-col gap-4 rounded-xl border border-divider bg-white p-4 sm:p-6" onSubmit={submit}>
-        <TripTypeTabs
-          activeType={tripType}
-          onChange={(type) => {
-            setTripType(type);
-            update('tripType', type);
-          }}
-        />
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">{t('plan.title')}</h1>
+        <p className="text-sm text-slate">{t('plan.description')}</p>
+      </div>
 
-        {tripType === 'multi-city' ? (
-          <MultiCityLegBuilder
-            legs={selection.legs ?? [{ from: selection.from, to: selection.to, date: selection.date }]}
-            baseDate={selection.date}
-            onChangeLegs={(legs) => update('legs', legs)}
-          />
-        ) : (
-          <>
-            <div className="relative">
-              <Input label={t('plan.from')} value={selection.from} onFocus={() => setActiveField('from')} onChange={(event) => update('from', event.target.value.toUpperCase())} error={stationError} required role="combobox" aria-autocomplete="list" aria-expanded={activeField === 'from' && activeValue.length >= 2} aria-controls="station-suggestions" />
-              {fromName ? <p className="mt-1 text-xs text-slate">{fromName}</p> : null}
-              {activeField === 'from' && visibleStations.length > 0 ? <StationOptions stations={visibleStations} onChoose={chooseStation} /> : null}
-            </div>
-            <Button variant="text" size="compact" className="self-center" aria-label="Swap origin and destination" onClick={() => { const next = { ...selection, from: selection.to, to: selection.from }; setSelection(next); setSearchSelection(next); }}><ArrowDownUp aria-hidden="true" size={18} />{t('plan.swap')}</Button>
-            <div className="relative">
-              <Input label={t('plan.to')} value={selection.to} onFocus={() => setActiveField('to')} onChange={(event) => update('to', event.target.value.toUpperCase())} error={stationError} required role="combobox" aria-autocomplete="list" aria-expanded={activeField === 'to' && activeValue.length >= 2} aria-controls="station-suggestions" />
-              {toName ? <p className="mt-1 text-xs text-slate">{toName}</p> : null}
-              {activeField === 'to' && visibleStations.length > 0 ? <StationOptions stations={visibleStations} onChoose={chooseStation} /> : null}
-            </div>
-            <p aria-live="polite" className="text-sm text-slate">{stationLoading ? t('plan.loadingStations') : stationRequestError || (activeField && activeValue.length >= 2 && visibleStations.length === 0 ? t('plan.noStations') : '')}</p>
-            <div className="flex flex-col gap-1.5">
-              <span id="plan-date-label" className="text-[13px] font-medium text-ink">{t('plan.date')}</span>
-              <div role="group" aria-labelledby="plan-date-label"><DateStrip dates={dates} selected={selection.date} onSelect={(date) => update('date', date)} tone="light" /></div>
-            </div>
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        {/* Left Column (8 cols): Main Search Form */}
+        <div className="flex flex-col gap-6 lg:col-span-8">
+          <form className="flex flex-col gap-4 rounded-xl border border-divider bg-white p-4 sm:p-6 shadow-xs" onSubmit={submit}>
+            <TripTypeTabs
+              activeType={tripType}
+              onChange={(type) => {
+                setTripType(type);
+                update('tripType', type);
+              }}
+            />
 
-            {tripType === 'return' ? (
-              <ReturnDatePicker
-                departureDate={selection.date}
-                returnDate={returnDate}
-                onSelectReturnDate={setReturnDate}
+            {tripType === 'multi-city' ? (
+              <MultiCityLegBuilder
+                legs={selection.legs ?? [{ from: selection.from, to: selection.to, date: selection.date }]}
+                baseDate={selection.date}
+                onChangeLegs={(legs) => update('legs', legs)}
               />
-            ) : null}
-          </>
-        )}
+            ) : (
+              <>
+                <div className="relative">
+                  <Input label={t('plan.from')} value={selection.from} onFocus={() => setActiveField('from')} onChange={(event) => update('from', event.target.value.toUpperCase())} error={stationError} required role="combobox" aria-autocomplete="list" aria-expanded={activeField === 'from' && activeValue.length >= 2} aria-controls="station-suggestions" />
+                  {fromName ? <p className="mt-1 text-xs text-slate">{fromName}</p> : null}
+                  {activeField === 'from' && visibleStations.length > 0 ? <StationOptions stations={visibleStations} onChoose={chooseStation} /> : null}
+                </div>
+                <Button variant="text" size="compact" className="self-center" aria-label="Swap origin and destination" onClick={() => { const next = { ...selection, from: selection.to, to: selection.from }; setSelection(next); setSearchSelection(next); }}><ArrowDownUp aria-hidden="true" size={18} />{t('plan.swap')}</Button>
+                <div className="relative">
+                  <Input label={t('plan.to')} value={selection.to} onFocus={() => setActiveField('to')} onChange={(event) => update('to', event.target.value.toUpperCase())} error={stationError} required role="combobox" aria-autocomplete="list" aria-expanded={activeField === 'to' && activeValue.length >= 2} aria-controls="station-suggestions" />
+                  {toName ? <p className="mt-1 text-xs text-slate">{toName}</p> : null}
+                  {activeField === 'to' && visibleStations.length > 0 ? <StationOptions stations={visibleStations} onChoose={chooseStation} /> : null}
+                </div>
+                <p aria-live="polite" className="text-sm text-slate">{stationLoading ? t('plan.loadingStations') : stationRequestError || (activeField && activeValue.length >= 2 && visibleStations.length === 0 ? t('plan.noStations') : '')}</p>
+                <div className="flex flex-col gap-1.5">
+                  <span id="plan-date-label" className="text-[13px] font-medium text-ink">{t('plan.date')}</span>
+                  <div role="group" aria-labelledby="plan-date-label"><DateStrip dates={dates} selected={selection.date} onSelect={(date) => update('date', date)} tone="light" /></div>
+                </div>
 
-        <ClassQuotaSwitch classes={TRAIN_CLASSES} selectedClass={selection.trainClass} onClassChange={(trainClass) => update('trainClass', trainClass)} selectedQuota={selection.quota} onQuotaChange={(quota) => update('quota', quota)} />
-        <Select label={t('plan.passengers')} value={selection.passengers} onChange={(event) => update('passengers', Number(event.target.value))}>{[1,2,3,4,5,6].map((count) => <option key={count} value={count}>{count}</option>)}</Select>
-        <Button variant="primary" fullWidth type="submit">{t('action.search')}</Button>
-      </form>
-      {recentSearches.length > 0 ? <section className="mt-6" aria-labelledby="recent-searches"><h2 id="recent-searches" className="text-lg font-semibold text-navy">{t('plan.recentSearches')}</h2><div className="mt-3 flex flex-col gap-2">{recentSearches.map((search) => <button key={`${search.from}-${search.to}-${search.date}-${search.trainClass}`} type="button" onClick={() => { setSelection(search); setSearchSelection(search); }} className="min-h-11 rounded-lg border border-divider bg-white px-4 text-left text-sm text-slate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">{search.from} to {search.to} · {search.date} · {search.trainClass}</button>)}</div></section> : null}
+                {tripType === 'return' ? (
+                  <ReturnDatePicker
+                    departureDate={selection.date}
+                    returnDate={returnDate}
+                    onSelectReturnDate={setReturnDate}
+                  />
+                ) : null}
+              </>
+            )}
+
+            <ClassQuotaSwitch classes={TRAIN_CLASSES} selectedClass={selection.trainClass} onClassChange={(trainClass) => update('trainClass', trainClass)} selectedQuota={selection.quota} onQuotaChange={(quota) => update('quota', quota)} />
+            <Select label={t('plan.passengers')} value={selection.passengers} onChange={(event) => update('passengers', Number(event.target.value))}>{[1,2,3,4,5,6].map((count) => <option key={count} value={count}>{count}</option>)}</Select>
+            <Button variant="primary" fullWidth type="submit">{t('action.search')}</Button>
+          </form>
+
+          {recentSearches.length > 0 ? (
+            <section aria-labelledby="recent-searches" className="rounded-xl border border-divider bg-white p-5 shadow-xs">
+              <h2 id="recent-searches" className="text-lg font-semibold text-navy">{t('plan.recentSearches')}</h2>
+              <div className="mt-3 grid gap-2">
+                {recentSearches.map((search) => (
+                  <button
+                    key={`${search.from}-${search.to}-${search.date}-${search.trainClass}`}
+                    type="button"
+                    onClick={() => { setSelection(search); setSearchSelection(search); }}
+                    className="min-h-11 rounded-lg border border-divider bg-canvas px-4 py-2 text-left text-sm text-slate transition-colors hover:border-action/40 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                  >
+                    <span className="font-semibold text-navy">{search.from} → {search.to}</span> · {search.date} · Class {search.trainClass} · {search.quota}
+                  </button>
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </div>
+
+        {/* Right Column (4 cols): Rail Travel Intelligence Sidebar */}
+        <aside className="flex flex-col gap-5 lg:col-span-4" aria-label="Route Information">
+          {/* Quick Route Shortcuts */}
+          <div className="rounded-xl border border-divider bg-white p-5 shadow-xs">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-slate">Popular Corridors</h3>
+            <div className="mt-3 flex flex-col gap-2">
+              {[
+                { from: 'BCT', to: 'NDLS', name: 'Mumbai Central ↔ New Delhi', speed: 'Rajdhani / Vande Bharat · 15h 50m' },
+                { from: 'NDLS', to: 'BSB', name: 'New Delhi ↔ Varanasi', speed: 'Vande Bharat Express · 8h 00m' },
+                { from: 'MAS', to: 'SBC', name: 'Chennai ↔ Bengaluru', speed: 'Shatabdi Express · 4h 45m' },
+              ].map((route) => (
+                <button
+                  key={route.from + route.to}
+                  type="button"
+                  onClick={() => {
+                    const next = { ...selection, from: route.from, to: route.to };
+                    setSelection(next);
+                    setSearchSelection(next);
+                  }}
+                  className="group flex flex-col rounded-lg border border-divider p-3 text-left transition-colors hover:border-action hover:bg-canvas"
+                >
+                  <span className="text-xs font-bold text-navy group-hover:text-action">{route.name}</span>
+                  <span className="text-[11px] text-slate">{route.speed}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Quota Guide Card */}
+          <div className="rounded-xl border border-divider bg-white p-5 shadow-xs">
+            <h3 className="text-sm font-bold text-navy">Quota Booking Rules</h3>
+            <ul className="mt-3 flex flex-col gap-2.5 text-xs text-slate">
+              <li className="flex items-start gap-2">
+                <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-action" />
+                <span><strong>General (GN):</strong> Standard booking available 120 days in advance with full cancellation rights.</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-orange" />
+                <span><strong>Tatkal (TQ):</strong> Opens 10:00 AM (AC) & 11:00 AM (Non-AC) 1 day prior to journey.</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-cnf" />
+                <span><strong>Senior Citizen (SS):</strong> Lower berth priority for senior citizens and female travellers 45+.</span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Scenic Rail Highlight */}
+          <div className="overflow-hidden rounded-xl border border-divider bg-white shadow-xs">
+            <div className="relative h-32 w-full bg-navy">
+              <img
+                src="/images/scenic/vande_bharat_mountain_valley.jpg"
+                alt="Vande Bharat Mountain Valley"
+                className="h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-transparent to-transparent" />
+              <div className="absolute bottom-2.5 left-3 right-3 text-white">
+                <p className="text-xs font-bold">Transparent Fare Policy</p>
+                <p className="text-[10px] text-white/80">No hidden surge · Zero markup on direct Indian Railways fares</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

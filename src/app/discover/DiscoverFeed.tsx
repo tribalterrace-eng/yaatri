@@ -41,7 +41,7 @@ export function DiscoverFeed() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">
           Discover Destinations
@@ -52,24 +52,24 @@ export function DiscoverFeed() {
       </div>
 
       {/* Travel Services Navigation Bar */}
-      <section aria-label="Explore categories" className="grid grid-cols-3 gap-3">
+      <section aria-label="Explore categories" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Link
           href="/discover/tourism"
-          className="flex flex-col justify-between rounded-xl border border-divider bg-white p-3.5 transition-colors hover:border-slate/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          className="flex flex-col justify-between rounded-xl border border-divider bg-white p-4 transition-colors hover:border-action/40 hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
           <span className="text-sm font-semibold text-navy">Rail Tours</span>
-          <span className="text-xs text-slate">Bharat Gaurav packages →</span>
+          <span className="text-xs text-slate">Bharat Gaurav & scenic packages →</span>
         </Link>
         <Link
           href="/stay"
-          className="flex flex-col justify-between rounded-xl border border-divider bg-white p-3.5 transition-colors hover:border-slate/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          className="flex flex-col justify-between rounded-xl border border-divider bg-white p-4 transition-colors hover:border-action/40 hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
           <span className="text-sm font-semibold text-navy">Station Stays</span>
           <span className="text-xs text-slate">Retiring rooms & lounges →</span>
         </Link>
         <Link
           href="/bus"
-          className="flex flex-col justify-between rounded-xl border border-divider bg-white p-3.5 transition-colors hover:border-slate/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          className="flex flex-col justify-between rounded-xl border border-divider bg-white p-4 transition-colors hover:border-action/40 hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
           <span className="text-sm font-semibold text-navy">Bus Transit</span>
           <span className="text-xs text-slate">Last-mile hill connections →</span>
@@ -91,7 +91,7 @@ export function DiscoverFeed() {
 
       {/* Attractions Grid */}
       {filteredAttractions.length > 0 ? (
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-labelledby="attractions-heading">
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-labelledby="attractions-heading">
           <h2 id="attractions-heading" className="sr-only">
             Destination Attractions
           </h2>

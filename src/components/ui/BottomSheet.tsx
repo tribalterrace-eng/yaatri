@@ -97,22 +97,22 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-[20px] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(23,50,77,0.16)] motion-safe:animate-[sheet-in_240ms_cubic-bezier(0.2,0,0,1)] motion-reduce:animate-none"
+        className="absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-[20px] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(23,50,77,0.16)] motion-safe:animate-[sheet-in_240ms_cubic-bezier(0.2,0,0,1)] motion-reduce:animate-none sm:bottom-6 sm:right-6 sm:left-auto sm:inset-x-auto sm:w-[460px] sm:max-h-[620px] sm:rounded-2xl sm:border sm:border-divider sm:shadow-2xl"
       >
-        <div className="flex justify-center pt-2.5 pb-1" aria-hidden="true">
+        <div className="flex justify-center pt-2.5 pb-1 sm:hidden" aria-hidden="true">
           <span className="h-1 w-9 rounded-full bg-[#E3E1DA]" />
         </div>
-        <div className="flex items-center justify-between gap-4 px-5 pb-3 pt-1">
-          <h2 id={titleId} className="text-[17px] font-semibold text-navy">
+        <div className="flex items-center justify-between gap-4 px-5 pb-3 pt-3 sm:pt-4">
+          <h2 id={titleId} className="text-[17px] font-bold text-navy sm:text-lg">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate hover:bg-canvas hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
@@ -121,8 +121,8 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
       </div>
       <style>{`
         @keyframes sheet-in {
-          from { transform: translateY(100%); }
-          to { transform: translateY(0); }
+          from { transform: translateY(100%); opacity: 0; }
+          to { transform: translateY(0); opacity: 1; }
         }
       `}</style>
     </div>

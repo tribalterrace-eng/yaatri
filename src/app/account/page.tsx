@@ -175,7 +175,7 @@ export default function AccountPage() {
   const openRefundCount = ready && frontend.refund && isRefundOpen(frontend.refund.state) ? 1 : 0;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:px-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">{copy.heading}</h1>
@@ -205,173 +205,182 @@ export default function AccountPage() {
         </div>
       </div>
 
-      {/* Screen 10: Profile Header with Avatar & Premium Member badge */}
-      <section aria-label={copy.profile} className="flex items-center gap-4 rounded-xl border border-divider bg-white p-4 sm:p-5">
-        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-orange bg-canvas">
-          <img
-            src="/images/persona/aarav_sharma.jpg"
-            alt={DEMO_USER.name}
-            className="h-full w-full object-cover"
-          />
-        </div>
-        <div className="flex flex-col gap-0.5">
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold text-navy">{DEMO_USER.name}</h2>
-            <span className="rounded-full bg-[#FFF1E9] px-2 py-0.5 text-[11px] font-semibold text-orange">
-              Premium Member
-            </span>
-          </div>
-          <p className="text-xs text-slate">{DEMO_USER.maskedMobile} · {DEMO_USER.maskedEmail}</p>
-          <p className="mt-1 text-[11px] text-slate">Member since May 2025</p>
-        </div>
-      </section>
+      {/* 2-Column Responsive Layout */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        {/* Left Column (6 cols): Profile, Quick Actions, & Passengers */}
+        <div className="flex flex-col gap-5 lg:col-span-6">
+          {/* Screen 10: Profile Header with Avatar & Premium Member badge */}
+          <section aria-label={copy.profile} className="flex items-center gap-4 rounded-xl border border-divider bg-white p-4 sm:p-5 shadow-xs">
+            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-orange bg-canvas shadow-xs">
+              <img
+                src="/images/persona/aarav_sharma.jpg"
+                alt={DEMO_USER.name}
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-semibold text-navy">{DEMO_USER.name}</h2>
+                <span className="rounded-full bg-[#FFF1E9] px-2 py-0.5 text-[11px] font-semibold text-orange">
+                  Premium Member
+                </span>
+              </div>
+              <p className="text-xs text-slate">{DEMO_USER.maskedMobile} · {DEMO_USER.maskedEmail}</p>
+              <p className="mt-1 text-[11px] text-slate">Member since May 2025</p>
+            </div>
+          </section>
 
-      {/* Screen 10: 4-Column Stat Summary Grid */}
-      <section aria-label="Trip Summary Counters" className="rounded-xl border border-divider bg-white p-4">
-        <div className="grid grid-cols-4 gap-2 text-center">
-          <div className="rounded-lg bg-canvas p-2.5">
-            <p className="tabular text-xl font-bold text-navy">5</p>
-            <p className="mt-0.5 text-[11px] font-medium text-slate">Trips</p>
-          </div>
-          <div className="rounded-lg bg-canvas p-2.5">
-            <p className="tabular text-xl font-bold text-navy">{upcomingCount}</p>
-            <p className="mt-0.5 text-[11px] font-medium text-slate">{copy.upcoming}</p>
-          </div>
-          <div className="rounded-lg bg-canvas p-2.5">
-            <p className="tabular text-xl font-bold text-navy">{completedCount}</p>
-            <p className="mt-0.5 text-[11px] font-medium text-slate">{copy.completed}</p>
-          </div>
-          <div className="rounded-lg bg-canvas p-2.5">
-            <p className="tabular text-xl font-bold text-navy">{savedPassengers.length}</p>
-            <p className="mt-0.5 text-[11px] font-medium text-slate">Saved</p>
-          </div>
-        </div>
-      </section>
+          {/* Screen 10: 4-Column Stat Summary Grid */}
+          <section aria-label="Trip Summary Counters" className="rounded-xl border border-divider bg-white p-4 shadow-xs">
+            <div className="grid grid-cols-4 gap-2 text-center">
+              <div className="rounded-lg bg-canvas p-2.5">
+                <p className="tabular text-xl font-bold text-navy">5</p>
+                <p className="mt-0.5 text-[11px] font-medium text-slate">Trips</p>
+              </div>
+              <div className="rounded-lg bg-canvas p-2.5">
+                <p className="tabular text-xl font-bold text-navy">{upcomingCount}</p>
+                <p className="mt-0.5 text-[11px] font-medium text-slate">{copy.upcoming}</p>
+              </div>
+              <div className="rounded-lg bg-canvas p-2.5">
+                <p className="tabular text-xl font-bold text-navy">{completedCount}</p>
+                <p className="mt-0.5 text-[11px] font-medium text-slate">{copy.completed}</p>
+              </div>
+              <div className="rounded-lg bg-canvas p-2.5">
+                <p className="tabular text-xl font-bold text-navy">{savedPassengers.length}</p>
+                <p className="mt-0.5 text-[11px] font-medium text-slate">Saved</p>
+              </div>
+            </div>
+          </section>
 
-      {/* Screen 10: 4-Tile Quick Access Grid */}
-      <section aria-label="Quick Access" className="rounded-xl border border-divider bg-white p-4">
-        <h2 className="text-base font-semibold text-navy">Quick Access</h2>
-        <div className="mt-3 grid grid-cols-4 gap-2 text-center">
-          <Link
-            href="/pnr"
-            className="flex flex-col items-center gap-1.5 rounded-lg bg-canvas p-2.5 text-navy transition-colors hover:bg-slate/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-action shadow-xs">
-              🎫
-            </span>
-            <span className="text-xs font-medium">My Tickets</span>
-          </Link>
-          <Link
-            href="/account/wallet"
-            className="flex flex-col items-center gap-1.5 rounded-lg bg-canvas p-2.5 text-navy transition-colors hover:bg-slate/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-action shadow-xs">
-              💳
-            </span>
-            <span className="text-xs font-medium">Wallet</span>
-          </Link>
-          <Link
-            href="/account/loyalty"
-            className="flex flex-col items-center gap-1.5 rounded-lg bg-canvas p-2.5 text-navy transition-colors hover:bg-slate/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-action shadow-xs">
-              ⭐
-            </span>
-            <span className="text-xs font-medium">Loyalty</span>
-          </Link>
-          <Link
-            href="/account"
-            className="flex flex-col items-center gap-1.5 rounded-lg bg-canvas p-2.5 text-navy transition-colors hover:bg-slate/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-action shadow-xs">
-              👤
-            </span>
-            <span className="text-xs font-medium">Profile</span>
-          </Link>
-        </div>
-      </section>
+          {/* Screen 10: 4-Tile Quick Access Grid */}
+          <section aria-label="Quick Access" className="rounded-xl border border-divider bg-white p-4 shadow-xs">
+            <h2 className="text-base font-semibold text-navy">Quick Access</h2>
+            <div className="mt-3 grid grid-cols-4 gap-2 text-center">
+              <Link
+                href="/pnr"
+                className="flex flex-col items-center gap-1.5 rounded-lg bg-canvas p-2.5 text-navy transition-colors hover:bg-action/10 hover:text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-action shadow-xs">
+                  🎫
+                </span>
+                <span className="text-xs font-medium">My Tickets</span>
+              </Link>
+              <Link
+                href="/account/wallet"
+                className="flex flex-col items-center gap-1.5 rounded-lg bg-canvas p-2.5 text-navy transition-colors hover:bg-action/10 hover:text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-action shadow-xs">
+                  💳
+                </span>
+                <span className="text-xs font-medium">Wallet</span>
+              </Link>
+              <Link
+                href="/account/loyalty"
+                className="flex flex-col items-center gap-1.5 rounded-lg bg-canvas p-2.5 text-navy transition-colors hover:bg-action/10 hover:text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-action shadow-xs">
+                  ⭐
+                </span>
+                <span className="text-xs font-medium">Loyalty</span>
+              </Link>
+              <Link
+                href="/account"
+                className="flex flex-col items-center gap-1.5 rounded-lg bg-canvas p-2.5 text-navy transition-colors hover:bg-action/10 hover:text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-action shadow-xs">
+                  👤
+                </span>
+                <span className="text-xs font-medium">Profile</span>
+              </Link>
+            </div>
+          </section>
 
-      <section aria-label={copy.passengers} className="rounded-xl border border-divider bg-white p-4">
-        <h2 className="text-lg font-semibold text-navy">{copy.passengers}</h2>
-        {savedPassengers.length > 0 ? (
-          <ul className="mt-3 flex flex-col divide-y divide-divider">
-            {savedPassengers.map((passenger) => (
-              <li key={passenger.id} className="py-3 first:pt-0 last:pb-0">
-                <p className="text-sm font-medium text-ink">{passenger.name}</p>
-                <p className="mt-0.5 text-sm text-slate">{passengerSummary(passenger)}</p>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyState className="mt-3" title={copy.passengersEmptyTitle} body={copy.passengersEmptyBody} />
-        )}
-      </section>
+          <section aria-label={copy.passengers} className="rounded-xl border border-divider bg-white p-4 shadow-xs">
+            <h2 className="text-lg font-semibold text-navy">{copy.passengers}</h2>
+            {savedPassengers.length > 0 ? (
+              <ul className="mt-3 flex flex-col divide-y divide-divider">
+                {savedPassengers.map((passenger) => (
+                  <li key={passenger.id} className="py-3 first:pt-0 last:pb-0">
+                    <p className="text-sm font-medium text-ink">{passenger.name}</p>
+                    <p className="mt-0.5 text-sm text-slate">{passengerSummary(passenger)}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState className="mt-3" title={copy.passengersEmptyTitle} body={copy.passengersEmptyBody} />
+            )}
+          </section>
+        </div>
 
-      <section aria-label={copy.trips} className="rounded-xl border border-divider bg-white p-4">
-        <h2 className="text-lg font-semibold text-navy">{copy.trips}</h2>
-        <div className="mt-3 grid grid-cols-3 gap-3">
-          <div className="rounded-lg bg-canvas p-3 text-center">
-            <p className="tabular text-2xl font-semibold text-navy">{upcomingCount}</p>
-            <p className="mt-1 text-xs text-slate">{copy.upcoming}</p>
-          </div>
-          <div className="rounded-lg bg-canvas p-3 text-center">
-            <p className="tabular text-2xl font-semibold text-navy">{completedCount}</p>
-            <p className="mt-1 text-xs text-slate">{copy.completed}</p>
-          </div>
-          <div className="rounded-lg bg-canvas p-3 text-center">
-            <p className="tabular text-2xl font-semibold text-navy">{openRefundCount}</p>
-            <p className="mt-1 text-xs text-slate">{copy.openRefunds}</p>
-          </div>
-        </div>
-        <div className="mt-3 flex items-center justify-between">
-          <p className="text-xs text-slate">{copy.tripsNote}</p>
-          <Link
-            href="/account/history"
-            className="text-xs font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-          >
-            View full history →
-          </Link>
-        </div>
-      </section>
+        {/* Right Column (6 cols): Trips, Ticket Status, Refunds, & Grievances */}
+        <div className="flex flex-col gap-5 lg:col-span-6">
+          <section aria-label={copy.trips} className="rounded-xl border border-divider bg-white p-4 shadow-xs">
+            <h2 className="text-lg font-semibold text-navy">{copy.trips}</h2>
+            <div className="mt-3 grid grid-cols-3 gap-3">
+              <div className="rounded-lg bg-canvas p-3 text-center">
+                <p className="tabular text-2xl font-semibold text-navy">{upcomingCount}</p>
+                <p className="mt-1 text-xs text-slate">{copy.upcoming}</p>
+              </div>
+              <div className="rounded-lg bg-canvas p-3 text-center">
+                <p className="tabular text-2xl font-semibold text-navy">{completedCount}</p>
+                <p className="mt-1 text-xs text-slate">{copy.completed}</p>
+              </div>
+              <div className="rounded-lg bg-canvas p-3 text-center">
+                <p className="tabular text-2xl font-semibold text-navy">{openRefundCount}</p>
+                <p className="mt-1 text-xs text-slate">{copy.openRefunds}</p>
+              </div>
+            </div>
+            <div className="mt-3 flex items-center justify-between">
+              <p className="text-xs text-slate">{copy.tripsNote}</p>
+              <Link
+                href="/account/history"
+                className="text-xs font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              >
+                View full history →
+              </Link>
+            </div>
+          </section>
 
-      <section aria-label={copy.ticket} className="rounded-xl border border-divider bg-white p-4">
-        <h2 className="text-lg font-semibold text-navy">{copy.ticket}</h2>
-        <div className="mt-3">
-          <TicketSection frontend={frontend} hasJourney={ready} noTicketTitle={copy.ticketNoneTitle} unknownTitle={copy.ticketUnknownTitle} />
-        </div>
-      </section>
+          <section aria-label={copy.ticket} className="rounded-xl border border-divider bg-white p-4 shadow-xs">
+            <h2 className="text-lg font-semibold text-navy">{copy.ticket}</h2>
+            <div className="mt-3">
+              <TicketSection frontend={frontend} hasJourney={ready} noTicketTitle={copy.ticketNoneTitle} unknownTitle={copy.ticketUnknownTitle} />
+            </div>
+          </section>
 
-      <section aria-label={copy.refund} className="rounded-xl border border-divider bg-white p-4">
-        <h2 className="text-lg font-semibold text-navy">{copy.refund}</h2>
-        <div className="mt-3">
-          <RefundSection
-            frontend={frontend}
-            hasJourney={ready}
-            emptyTitle={copy.refundEmptyTitle}
-            emptyBody={copy.refundEmptyBody}
-            viewTimelineLabel={copy.viewTimeline}
-          />
-        </div>
-      </section>
+          <section aria-label={copy.refund} className="rounded-xl border border-divider bg-white p-4 shadow-xs">
+            <h2 className="text-lg font-semibold text-navy">{copy.refund}</h2>
+            <div className="mt-3">
+              <RefundSection
+                frontend={frontend}
+                hasJourney={ready}
+                emptyTitle={copy.refundEmptyTitle}
+                emptyBody={copy.refundEmptyBody}
+                viewTimelineLabel={copy.viewTimeline}
+              />
+            </div>
+          </section>
 
-      <section aria-label={copy.grievances} className="rounded-xl border border-divider bg-white p-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-navy">{copy.grievances}</h2>
-          <Link
-            href="/account/grievances"
-            className="text-xs font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-          >
-            Rail Madad portal →
-          </Link>
-        </div>
-        <div className="mt-3">
-          <EmptyState title={copy.grievancesEmptyTitle} body={copy.grievancesEmptyBody} />
-        </div>
-      </section>
+          <section aria-label={copy.grievances} className="rounded-xl border border-divider bg-white p-4 shadow-xs">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-navy">{copy.grievances}</h2>
+              <Link
+                href="/account/grievances"
+                className="text-xs font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              >
+                Rail Madad portal →
+              </Link>
+            </div>
+            <div className="mt-3">
+              <EmptyState title={copy.grievancesEmptyTitle} body={copy.grievancesEmptyBody} />
+            </div>
+          </section>
 
-      <Button variant="primary" fullWidth onClick={() => router.push('/plan')}>
-        {copy.primaryAction}
-      </Button>
+          <Button variant="primary" fullWidth onClick={() => router.push('/plan')}>
+            {copy.primaryAction}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -28,7 +28,7 @@ export function StayListingClient() {
   });
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">
@@ -79,7 +79,7 @@ export function StayListingClient() {
 
       {/* Stays List */}
       {filteredStays.length > 0 ? (
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-labelledby="stays-heading">
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-labelledby="stays-heading">
           <h2 id="stays-heading" className="sr-only">
             Available Station Stays
           </h2>

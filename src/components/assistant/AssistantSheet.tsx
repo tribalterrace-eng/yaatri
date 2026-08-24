@@ -244,9 +244,9 @@ export function AssistantSheet({ open, onClose }: AssistantSheetProps) {
       <div className="flex flex-col gap-4">
         {/* Screen 7: Assistant Header with 3D Mascot Avatar */}
         <div className="flex items-center gap-3 rounded-xl bg-canvas p-3">
-          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border border-divider bg-white">
+          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-action/20 bg-white shadow-xs">
             <img
-              src="/images/assistant/assistant_mascot_sheet.jpg"
+              src="/images/assistant/assistant_avatar.jpg"
               alt="Rail AI Assistant"
               className="h-full w-full object-cover"
             />
@@ -287,7 +287,7 @@ export function AssistantSheet({ open, onClose }: AssistantSheetProps) {
             <div className="flex items-start gap-2.5">
               <div className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full border border-divider bg-canvas">
                 <img
-                  src="/images/assistant/assistant_mascot_sheet.jpg"
+                  src="/images/assistant/assistant_avatar.jpg"
                   alt="Assistant"
                   className="h-full w-full object-cover"
                 />
