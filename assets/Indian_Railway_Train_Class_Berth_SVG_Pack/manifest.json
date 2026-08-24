@@ -1,0 +1,18 @@
+{
+  "purpose": "Explanatory class/berth schematics; not exact seat maps.",
+  "files": [
+    "1a-first-ac.svg",
+    "2a-ac-two-tier.svg",
+    "3a-ac-three-tier.svg",
+    "chair-car-cc.svg",
+    "executive-chair-car-ec.svg",
+    "sleeper.svg"
+  ],
+  "brand_tokens": {
+    "railwayNavy": "#17324D",
+    "actionBlue": "#2F6BFF",
+    "signalOrange": "#F26A2E",
+    "warmCanvas": "#F6F4EE",
+    "semanticGreen": "#16865C"
+  }
+}

@@ -1,0 +1,263 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500&display=swap">
+  <style>
+    body { margin: 0; font-family: 'Poppins', system-ui, sans-serif; }
+    a { color: #2F6BFF; text-decoration: none; }
+    a:hover { color: #17324D; }
+    .num { font-variant-numeric: tabular-nums; }
+  </style>
+</helmet>
+
+<div style="width: 360px; background: #F6F4EE; color: #13171B; display: flex; flex-direction: column; position: relative">
+
+  <!-- header -->
+  <div style="background: #17324D; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 44px; height: 44px; margin-left: -10px; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M10 17l-5-5 5-5"/></svg>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+        <div style="font-size: 17px; font-weight: 600; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">New Delhi → Mumbai Central</div>
+        <div class="num" style="font-size: 12px; color: #9DB2C9">Tue 25 Aug · 1 adult · 3A · Tatkal</div>
+      </div>
+      <div style="width: 44px; height: 44px; margin-right: -10px; display: flex; align-items: center; justify-content: center">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+      </div>
+    </div>
+
+    <!-- date strip -->
+    <div style="display: flex; gap: 8px; overflow: hidden">
+      <div style="min-width: 54px; padding: 8px 6px; border-radius: 8px; background: rgba(255,255,255,0.08); display: flex; flex-direction: column; align-items: center; gap: 1px">
+        <div style="font-size: 11px; color: #9DB2C9">Mon</div><div class="num" style="font-size: 15px; font-weight: 600; color: #DCE6F2">24</div>
+      </div>
+      <div style="min-width: 54px; padding: 8px 6px; border-radius: 8px; background: #F26A2E; display: flex; flex-direction: column; align-items: center; gap: 1px">
+        <div style="font-size: 11px; color: #FFE3D4">Tue</div><div class="num" style="font-size: 15px; font-weight: 700; color: #FFFFFF">25</div>
+      </div>
+      <div style="min-width: 54px; padding: 8px 6px; border-radius: 8px; background: rgba(255,255,255,0.08); display: flex; flex-direction: column; align-items: center; gap: 1px">
+        <div style="font-size: 11px; color: #9DB2C9">Wed</div><div class="num" style="font-size: 15px; font-weight: 600; color: #DCE6F2">26</div>
+      </div>
+      <div style="min-width: 54px; padding: 8px 6px; border-radius: 8px; background: rgba(255,255,255,0.08); display: flex; flex-direction: column; align-items: center; gap: 1px">
+        <div style="font-size: 11px; color: #9DB2C9">Thu</div><div class="num" style="font-size: 15px; font-weight: 600; color: #DCE6F2">27</div>
+      </div>
+      <div style="min-width: 54px; padding: 8px 6px; border-radius: 8px; background: rgba(255,255,255,0.08); display: flex; flex-direction: column; align-items: center; gap: 1px">
+        <div style="font-size: 11px; color: #9DB2C9">Fri</div><div class="num" style="font-size: 15px; font-weight: 600; color: #DCE6F2">28</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- filter chips -->
+  <div style="padding: 12px 16px 4px; display: flex; gap: 8px; overflow: hidden">
+    <div style="padding: 7px 13px; border-radius: 999px; background: #17324D; color: #FFFFFF; font-size: 13px; font-weight: 500; white-space: nowrap">Best chance</div>
+    <div style="padding: 7px 13px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E3E1DA; color: #3F4750; font-size: 13px; white-space: nowrap">Fastest</div>
+    <div style="padding: 7px 13px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E3E1DA; color: #3F4750; font-size: 13px; white-space: nowrap">Lowest fare</div>
+    <div style="padding: 7px 13px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E3E1DA; color: #3F4750; font-size: 13px; white-space: nowrap">Overn</div>
+  </div>
+
+  <!-- freshness -->
+  <div class="num" style="padding: 10px 16px 8px; font-size: 12px; color: #626A73; display: flex; align-items: center; gap: 6px">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#626A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>
+    4 trains · Updated 14:32 · Simulated
+  </div>
+
+  <!-- train rows -->
+  <div style="padding: 0 16px 20px; display: flex; flex-direction: column; gap: 12px">
+
+    <!-- row 1 : CNF -->
+    <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+          <div class="num" style="font-size: 11px; color: #626A73; letter-spacing: 0.04em">12951</div>
+          <div style="font-size: 15px; font-weight: 600; color: #17324D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Mumbai Rajdhani</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px; background: #FFF1E9; flex-shrink: 0">
+          <div style="width: 5px; height: 5px; border-radius: 999px; background: #F26A2E"></div>
+          <div style="font-size: 11px; font-weight: 600; color: #C2410C">Tatkal</div>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 1px"><div class="num" style="font-size: 19px; font-weight: 600">16:55</div><div class="num" style="font-size: 11px; color: #626A73">NDLS</div></div>
+        <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding-bottom: 12px">
+          <div class="num" style="font-size: 11px; color: #626A73">15h 35m</div>
+          <div style="width: 100%; display: flex; align-items: center; gap: 3px">
+            <div style="width: 5px; height: 5px; border-radius: 999px; background: #17324D"></div>
+            <div style="flex-grow: 1; height: 1.5px; background: #D8D5CC"></div>
+            <div style="width: 5px; height: 5px; border-radius: 999px; background: #17324D"></div>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 1px; align-items: flex-end"><div class="num" style="font-size: 19px; font-weight: 600">08:30<span style="font-size: 11px; color: #626A73; font-weight: 500"> +1</span></div><div class="num" style="font-size: 11px; color: #626A73">BCT</div></div>
+      </div>
+
+      <div style="height: 1px; background: #EFEDE6"></div>
+
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+        <div style="display: flex; gap: 9px; align-items: flex-start; min-width: 0">
+          <div style="width: 11px; height: 11px; border-radius: 999px; background: #16A34A; margin-top: 4px; flex-shrink: 0"></div>
+          <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+            <div style="font-size: 14px; font-weight: 600; color: #16A34A">AVAILABLE 7</div>
+            <div style="font-size: 13px; color: #3F4750; line-height: 18px">Confirmed on booking.</div>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex-shrink: 0">
+          <div class="num" style="font-size: 17px; font-weight: 700; color: #17324D">₹2,545</div>
+          <div class="num" style="font-size: 11px; color: #626A73">3A</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- row 2 : RAC -->
+    <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+          <div class="num" style="font-size: 11px; color: #626A73; letter-spacing: 0.04em">12909</div>
+          <div style="font-size: 15px; font-weight: 600; color: #17324D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Nizamuddin Garib Rath</div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 1px"><div class="num" style="font-size: 19px; font-weight: 600">20:10</div><div class="num" style="font-size: 11px; color: #626A73">NZM</div></div>
+        <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding-bottom: 12px">
+          <div class="num" style="font-size: 11px; color: #626A73">15h 25m</div>
+          <div style="width: 100%; display: flex; align-items: center; gap: 3px">
+            <div style="width: 5px; height: 5px; border-radius: 999px; background: #17324D"></div>
+            <div style="flex-grow: 1; height: 1.5px; background: #D8D5CC"></div>
+            <div style="width: 5px; height: 5px; border-radius: 999px; background: #17324D"></div>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 1px; align-items: flex-end"><div class="num" style="font-size: 19px; font-weight: 600">11:35<span style="font-size: 11px; color: #626A73; font-weight: 500"> +1</span></div><div class="num" style="font-size: 11px; color: #626A73">BCT</div></div>
+      </div>
+      <div style="height: 1px; background: #EFEDE6"></div>
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+        <div style="display: flex; gap: 9px; align-items: flex-start; min-width: 0">
+          <div style="width: 11px; height: 11px; border-radius: 999px; background: linear-gradient(90deg, #2563EB 50%, #FFFFFF 50%); border: 1.4px solid #2563EB; box-sizing: border-box; margin-top: 4px; flex-shrink: 0"></div>
+          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <div style="font-size: 14px; font-weight: 600; color: #2563EB">RAC 8</div>
+            <div style="font-size: 13px; color: #3F4750; line-height: 18px">You can board. Your final berth may change.</div>
+            <a href="#" style="font-size: 13px; font-weight: 500">What happens at charting</a>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex-shrink: 0">
+          <div class="num" style="font-size: 17px; font-weight: 700; color: #17324D">₹1,890</div>
+          <div class="num" style="font-size: 11px; color: #626A73">3A</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- row 3 : WL with confidence -->
+    <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <div class="num" style="font-size: 11px; color: #626A73; letter-spacing: 0.04em">12953</div>
+        <div style="font-size: 15px; font-weight: 600; color: #17324D">August Kranti Rajdhani</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 1px"><div class="num" style="font-size: 19px; font-weight: 600">17:40</div><div class="num" style="font-size: 11px; color: #626A73">NZM</div></div>
+        <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding-bottom: 12px">
+          <div class="num" style="font-size: 11px; color: #626A73">16h 20m</div>
+          <div style="width: 100%; display: flex; align-items: center; gap: 3px">
+            <div style="width: 5px; height: 5px; border-radius: 999px; background: #17324D"></div>
+            <div style="flex-grow: 1; height: 1.5px; background: #D8D5CC"></div>
+            <div style="width: 5px; height: 5px; border-radius: 999px; background: #17324D"></div>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 1px; align-items: flex-end"><div class="num" style="font-size: 19px; font-weight: 600">10:00<span style="font-size: 11px; color: #626A73; font-weight: 500"> +1</span></div><div class="num" style="font-size: 11px; color: #626A73">BCT</div></div>
+      </div>
+      <div style="height: 1px; background: #EFEDE6"></div>
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+        <div style="display: flex; gap: 9px; align-items: flex-start; min-width: 0">
+          <div style="width: 11px; height: 11px; border-radius: 999px; border: 2px solid #F59E0B; box-sizing: border-box; margin-top: 4px; flex-shrink: 0"></div>
+          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <div style="font-size: 14px; font-weight: 600; color: #B45309">WL 12 · Likely to confirm</div>
+            <div style="font-size: 13px; color: #3F4750; line-height: 18px">Based on this train's last 30 days at this quota.</div>
+            <div style="font-size: 12px; color: #626A73">Not a guarantee. Simulated.</div>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex-shrink: 0">
+          <div class="num" style="font-size: 17px; font-weight: 700; color: #17324D">₹2,410</div>
+          <div class="num" style="font-size: 11px; color: #626A73">3A</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- row 4 : GNWL unlikely -->
+    <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; opacity: 0.9">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <div class="num" style="font-size: 11px; color: #626A73; letter-spacing: 0.04em">12925</div>
+        <div style="font-size: 15px; font-weight: 600; color: #17324D">Paschim Express</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 1px"><div class="num" style="font-size: 19px; font-weight: 600">11:25</div><div class="num" style="font-size: 11px; color: #626A73">NDLS</div></div>
+        <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding-bottom: 12px">
+          <div class="num" style="font-size: 11px; color: #626A73">21h 05m</div>
+          <div style="width: 100%; display: flex; align-items: center; gap: 3px">
+            <div style="width: 5px; height: 5px; border-radius: 999px; background: #17324D"></div>
+            <div style="flex-grow: 1; height: 1.5px; background: #D8D5CC"></div>
+            <div style="width: 5px; height: 5px; border-radius: 999px; background: #17324D"></div>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 1px; align-items: flex-end"><div class="num" style="font-size: 19px; font-weight: 600">08:30<span style="font-size: 11px; color: #626A73; font-weight: 500"> +1</span></div><div class="num" style="font-size: 11px; color: #626A73">BCT</div></div>
+      </div>
+      <div style="height: 1px; background: #EFEDE6"></div>
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+        <div style="display: flex; gap: 9px; align-items: flex-start; min-width: 0">
+          <div style="width: 11px; height: 11px; border-radius: 999px; border: 2px dashed #64748B; box-sizing: border-box; margin-top: 4px; flex-shrink: 0"></div>
+          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <div style="font-size: 14px; font-weight: 600; color: #64748B">GNWL 45 · Unlikely</div>
+            <div style="font-size: 13px; color: #3F4750; line-height: 18px">Rarely confirms on this date.</div>
+            <a href="#" style="font-size: 13px; font-weight: 500">See nearby dates</a>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex-shrink: 0">
+          <div class="num" style="font-size: 17px; font-weight: 700; color: #17324D">₹1,120</div>
+          <div class="num" style="font-size: 11px; color: #626A73">3A</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- assistant launcher -->
+  <div style="position: absolute; right: 16px; bottom: 84px; display: flex; align-items: center; gap: 8px; background: #17324D; padding: 10px 16px 10px 12px; border-radius: 999px; box-shadow: 0 4px 16px rgba(23,50,77,0.28)">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#F26A2E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.7 4.4 4.4 1.7-4.4 1.7L12 15.7l-1.7-4.4L5.9 9.6l4.4-1.7z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" stroke="#FFFFFF"/></svg>
+    <div style="font-size: 14px; font-weight: 500; color: #FFFFFF">Ask</div>
+  </div>
+
+  <!-- bottom nav -->
+  <div style="background: #FFFFFF; border-top: 1px solid #E3E1DA; padding: 8px 4px 10px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#626A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/></svg>
+      <div style="font-size: 10px; color: #626A73">Home</div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#F26A2E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h5a4 4 0 0 0 0-8h-3a4 4 0 0 1 0-8h1"/></svg>
+      <div style="font-size: 10px; color: #F26A2E; font-weight: 600">Plan</div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#626A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="14" rx="3"/><path d="M8 7h8M8 11h8M8 17.5l-2 2M16 17.5l2 2"/></svg>
+      <div style="font-size: 10px; color: #626A73">Journey</div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#626A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 15.5h15a7.5 7.5 0 0 0-15 0Z"/><path d="M3 19h18"/><path d="M12 5v3"/></svg>
+      <div style="font-size: 10px; color: #626A73">Services</div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#626A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+      <div style="font-size: 10px; color: #626A73">Account</div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

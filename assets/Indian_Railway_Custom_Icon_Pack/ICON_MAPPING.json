@@ -1,0 +1,52 @@
+{
+  "generic_icons_library": "Lucide Icons",
+  "generic_mapping": {
+    "Home": "house",
+    "Plan": "route",
+    "Trips": "briefcase",
+    "Calendar": "calendar-days",
+    "Location": "map-pin",
+    "Share": "share-2",
+    "Language": "languages",
+    "Profile": "circle-user-round",
+    "Filter": "funnel",
+    "Search": "search",
+    "Arrow/Swap": "arrow-left-right"
+  },
+  "custom_svg_files": [
+    "assistant.svg",
+    "bell-alert.svg",
+    "berth.svg",
+    "cleaning.svg",
+    "coach.svg",
+    "elderly-assistance.svg",
+    "food.svg",
+    "linen.svg",
+    "medical.svg",
+    "payment.svg",
+    "platform.svg",
+    "pnr.svg",
+    "porter.svg",
+    "refund.svg",
+    "safety.svg",
+    "security.svg",
+    "station.svg",
+    "support.svg",
+    "temperature.svg",
+    "ticket.svg",
+    "toilet.svg",
+    "train.svg",
+    "wake-up-alarm.svg",
+    "water.svg",
+    "wheelchair.svg"
+  ],
+  "style": {
+    "viewBox": "0 0 24 24",
+    "stroke": "#17324D",
+    "strokeWidth": 1.8,
+    "linecap": "round",
+    "linejoin": "round",
+    "accent": "#F26A2E",
+    "grid": "24px"
+  }
+}

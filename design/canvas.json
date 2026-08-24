@@ -1,0 +1,46 @@
+{
+  "pages": [
+    { "id": "foundations", "name": "Foundations" },
+    { "id": "mobile", "name": "Mobile" },
+    { "id": "desktop", "name": "Desktop" }
+  ],
+  "artboards": [
+    { "file": "Main.dc.html", "title": "Design system", "page": "foundations", "x": 0, "y": 0, "w": 1160, "h": 2400 },
+    { "file": "Components.dc.html", "title": "Component library", "page": "foundations", "x": 1260, "y": 0, "w": 1160, "h": 2360 },
+
+    { "file": "Mobile-Home.dc.html", "title": "Home", "page": "mobile", "x": 0, "y": 0, "w": 360, "h": 1000 },
+    { "file": "Mobile-Compare.dc.html", "title": "Compare — signature 1", "page": "mobile", "x": 440, "y": 0, "w": 360, "h": 1230 },
+    { "file": "Mobile-Recovery.dc.html", "title": "Payment recovery — signature 2", "page": "mobile", "x": 880, "y": 0, "w": 360, "h": 1150 },
+    { "file": "Mobile-Journey.dc.html", "title": "Journey Space — signature 3", "page": "mobile", "x": 1320, "y": 0, "w": 360, "h": 1180 },
+    { "file": "Mobile-Offline.dc.html", "title": "Offline ticket — signature 3", "page": "mobile", "x": 1760, "y": 0, "w": 360, "h": 900 },
+
+    { "file": "Desktop-Compare.dc.html", "title": "Compare — desktop", "page": "desktop", "x": 0, "y": 0, "w": 1280, "h": 900 }
+  ],
+  "annotations": [
+    {
+      "id": "note-system",
+      "page": "foundations",
+      "x": 0,
+      "y": -150,
+      "w": 640,
+      "text": "These two artboards ARE the system.\n\nTokens on the left become src/styles/tokens.css.\nComponents on the right become src/components/.\n\nBuild from these. The screen pages are reference for how they compose, not a second source of truth."
+    },
+    {
+      "id": "note-mobile",
+      "page": "mobile",
+      "x": 0,
+      "y": -160,
+      "w": 620,
+      "text": "Drawn at 360px — the hard floor set in AGENTS.md, not a convenient width.\n\nIf a layout survives here it survives at 390 and above. Every touch target is at least 44px even where the visual element is smaller."
+    },
+    {
+      "id": "note-desktop",
+      "page": "desktop",
+      "x": 0,
+      "y": -140,
+      "w": 620,
+      "text": "Desktop enhances; it never defines the IA.\n\nSame components, more room: filters move to a left rail, the status band gets the width it deserves, and the assistant becomes a persistent column instead of a sheet."
+    }
+  ],
+  "launch": { "view": "canvas", "page": "foundations" }
+}

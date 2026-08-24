@@ -1,0 +1,145 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <style>
+    body { margin: 0; font-family: 'Poppins', system-ui, sans-serif; }
+    a { color: #2F6BFF; text-decoration: none; }
+    a:hover { color: #17324D; }
+    .num { font-variant-numeric: tabular-nums; }
+  </style>
+</helmet>
+
+<div style="width: 360px; background: #F6F4EE; color: #13171B; display: flex; flex-direction: column">
+
+  <!-- offline bar -->
+  <div style="background: #3F4750; padding: 10px 16px; display: flex; align-items: center; gap: 9px">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M3 3l18 18"/><path d="M9.5 15.5a3.5 3.5 0 0 1 5 0"/><path d="M6 12.2a8 8 0 0 1 3-1.9"/><path d="M18 12.2a8 8 0 0 0-4.6-2.1"/><path d="M2.8 8.9a13 13 0 0 1 4-2.4"/><path d="M21.2 8.9a13 13 0 0 0-9.6-3"/><circle cx="12" cy="19" r="0.9" fill="#FFFFFF"/></svg>
+    <div style="font-size: 13px; font-weight: 500; color: #FFFFFF">Offline — showing your saved ticket</div>
+  </div>
+
+  <div style="background: #17324D; padding: 16px; display: flex; align-items: center; gap: 12px">
+    <div style="width: 44px; height: 44px; margin-left: -10px; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M10 17l-5-5 5-5"/></svg>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <div style="font-size: 17px; font-weight: 600; color: #FFFFFF">Your ticket</div>
+      <div class="num" style="font-size: 12px; color: #9DB2C9">12951 Mumbai Rajdhani</div>
+    </div>
+  </div>
+
+  <div style="padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 14px">
+
+    <!-- the ticket, fully available -->
+    <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; overflow: hidden">
+      <div style="padding: 18px 16px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 3px">
+            <div style="font-size: 12px; color: #626A73">PNR</div>
+            <div class="num" style="font-size: 19px; font-weight: 700; color: #17324D; letter-spacing: 0.03em">2847 356 829</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: #ECFDF3">
+            <div style="width: 7px; height: 7px; border-radius: 999px; background: #16A34A"></div>
+            <div style="font-size: 12px; font-weight: 600; color: #15803D">CNF</div>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 1px"><div class="num" style="font-size: 20px; font-weight: 600">16:55</div><div class="num" style="font-size: 12px; color: #626A73">NDLS · 25 Aug</div></div>
+          <div style="flex-grow: 1; display: flex; align-items: center; gap: 4px; padding-bottom: 14px">
+            <div style="width: 6px; height: 6px; border-radius: 999px; background: #17324D"></div>
+            <div style="flex-grow: 1; height: 1.5px; background: #D8D5CC"></div>
+            <div style="width: 6px; height: 6px; border-radius: 999px; background: #17324D"></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 1px; align-items: flex-end"><div class="num" style="font-size: 20px; font-weight: 600">08:30</div><div class="num" style="font-size: 12px; color: #626A73">BCT · 26 Aug</div></div>
+        </div>
+
+        <div style="display: flex; gap: 8px">
+          <div style="flex-grow: 1; background: #F6F4EE; border-radius: 8px; padding: 11px; display: flex; flex-direction: column; gap: 2px; align-items: center">
+            <div style="font-size: 11px; color: #626A73">Coach</div><div class="num" style="font-size: 17px; font-weight: 600">B3</div>
+          </div>
+          <div style="flex-grow: 1; background: #F6F4EE; border-radius: 8px; padding: 11px; display: flex; flex-direction: column; gap: 2px; align-items: center">
+            <div style="font-size: 11px; color: #626A73">Berth</div><div class="num" style="font-size: 17px; font-weight: 600">42</div>
+          </div>
+          <div style="flex-grow: 1; background: #F6F4EE; border-radius: 8px; padding: 11px; display: flex; flex-direction: column; gap: 2px; align-items: center">
+            <div style="font-size: 11px; color: #626A73">Class</div><div class="num" style="font-size: 17px; font-weight: 600">3A</div>
+          </div>
+        </div>
+
+        <div style="height: 1px; background: #EFEDE6"></div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <div style="font-size: 15px; font-weight: 500">Aarav Sharma, 23 M</div>
+            <div class="num" style="font-size: 12px; color: #626A73">B3 · 42 · Lower · CNF</div>
+          </div>
+          <div style="width: 62px; height: 62px; background: #17324D; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="#FFFFFF" stroke-width="1.6"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="#FFFFFF" stroke-width="1.6"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="#FFFFFF" stroke-width="1.6"/><rect x="5.4" y="5.4" width="2.2" height="2.2" fill="#FFFFFF"/><rect x="16.4" y="5.4" width="2.2" height="2.2" fill="#FFFFFF"/><rect x="5.4" y="16.4" width="2.2" height="2.2" fill="#FFFFFF"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z" fill="#FFFFFF"/></svg>
+          </div>
+        </div>
+      </div>
+      <div style="background: #F6F4EE; border-top: 1px dashed #D8D5CC; padding: 12px 16px; display: flex; align-items: center; gap: 8px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#626A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><circle cx="12" cy="15.8" r="0.8" fill="#626A73"/></svg>
+        <div style="font-size: 12px; color: #626A73">Carry a valid photo ID during the journey</div>
+      </div>
+    </div>
+
+    <!-- live data degrades honestly -->
+    <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="font-size: 12px; font-weight: 600; color: #626A73; letter-spacing: 0.06em; text-transform: uppercase">Live status</div>
+      <div style="display: flex; gap: 11px; align-items: flex-start">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#626A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><path d="M3 3l18 18"/><path d="M9.5 15.5a3.5 3.5 0 0 1 5 0"/><path d="M6 12.2a8 8 0 0 1 3-1.9"/><path d="M18 12.2a8 8 0 0 0-4.6-2.1"/><circle cx="12" cy="19" r="0.9" fill="#626A73"/></svg>
+        <div style="display: flex; flex-direction: column; gap: 3px">
+          <div style="font-size: 15px; font-weight: 500; color: #3F4750">Not available offline</div>
+          <div style="font-size: 13px; color: #626A73; line-height: 19px">Position, delay and platform will update when you reconnect. We will not show you an old number as if it were current.</div>
+          <div class="num" style="font-size: 12px; color: #626A73; margin-top: 3px">Last updated 23:16</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; align-items: flex-start; gap: 10px; background: #EAF1FF; border-radius: 12px; padding: 14px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F6BFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><path d="M12 3.5l1.7 4.4 4.4 1.7-4.4 1.7L12 15.7l-1.7-4.4L5.9 9.6l4.4-1.7z"/></svg>
+      <div style="font-size: 13px; color: #1E3A8A; line-height: 19px">Your ticket is saved on this phone. It opens without a network — in a tunnel, in a dead zone, at the gate.</div>
+    </div>
+
+  </div>
+
+  <!-- bottom nav -->
+  <div style="background: #FFFFFF; border-top: 1px solid #E3E1DA; padding: 8px 4px 10px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#626A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/></svg>
+      <div style="font-size: 10px; color: #626A73">Home</div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#626A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h5a4 4 0 0 0 0-8h-3a4 4 0 0 1 0-8h1"/></svg>
+      <div style="font-size: 10px; color: #626A73">Plan</div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#F26A2E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="14" rx="3"/><path d="M8 7h8M8 11h8M8 17.5l-2 2M16 17.5l2 2"/></svg>
+      <div style="font-size: 10px; color: #F26A2E; font-weight: 600">Journey</div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; opacity: 0.45">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#626A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 15.5h15a7.5 7.5 0 0 0-15 0Z"/><path d="M3 19h18"/><path d="M12 5v3"/></svg>
+      <div style="font-size: 10px; color: #626A73">Services</div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#626A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+      <div style="font-size: 10px; color: #626A73">Account</div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

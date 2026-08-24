@@ -1,0 +1,347 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap">
+  <style>
+    body { margin: 0; font-family: 'Poppins', system-ui, sans-serif; }
+    a { color: #2F6BFF; text-decoration: none; }
+    a:hover { color: #17324D; }
+    .dev { font-family: 'Noto Sans Devanagari', 'Poppins', system-ui, sans-serif; }
+    .num { font-variant-numeric: tabular-nums; }
+  </style>
+</helmet>
+
+<div style="width: 1160px; background: #F6F4EE; color: #13171B; padding: 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 44px">
+
+  <!-- masthead -->
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; border-bottom: 2px solid #17324D; padding-bottom: 24px">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#17324D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 16.5c4.5-5.5 10-8.5 19-9"/><path d="M4 20c5-6.5 11-10 17-10.5" stroke="#F26A2E"/><rect x="9" y="3" width="10" height="9" rx="3"/><path d="M11.5 6.5h5"/><circle cx="12" cy="9.5" r="0.9"/><circle cx="16" cy="9.5" r="0.9"/></svg>
+        <div style="font-size: 34px; font-weight: 700; letter-spacing: -0.02em; color: #17324D">Yaatri</div>
+        <div class="dev" style="font-size: 22px; font-weight: 500; color: #626A73; padding-bottom: 2px">यात्री</div>
+      </div>
+      <div style="font-size: 15px; color: #626A73; max-width: 620px; text-wrap: pretty">Design foundation — tokens, status grammar and the rules every screen inherits. An independent companion for Indian Railways passengers.</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-end">
+      <div style="font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #626A73; font-weight: 600">Foundation</div>
+      <div class="num" style="font-size: 13px; color: #17324D; font-weight: 500">v1 · 24 Aug 2026</div>
+    </div>
+  </div>
+
+  <!-- COLOUR -->
+  <div style="display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: baseline; gap: 14px">
+      <div style="font-size: 11px; font-weight: 700; color: #F26A2E; letter-spacing: 0.14em">01</div>
+      <div style="font-size: 24px; font-weight: 600; color: #17324D">Colour</div>
+      <div style="font-size: 14px; color: #626A73">Brand carries identity. Operational colour carries truth. They never mix.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div style="font-size: 12px; font-weight: 600; color: #626A73; letter-spacing: 0.06em; text-transform: uppercase">Brand</div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+        <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; overflow: hidden">
+          <div style="height: 76px; background: #17324D"></div>
+          <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+            <div style="font-size: 14px; font-weight: 600">Railway Navy</div>
+            <div class="num" style="font-size: 12px; color: #626A73">#17324D</div>
+            <div style="font-size: 12px; color: #626A73; margin-top: 4px">Headings, nav, icon stroke</div>
+          </div>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; overflow: hidden">
+          <div style="height: 76px; background: #2F6BFF"></div>
+          <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+            <div style="font-size: 14px; font-weight: 600">Action Blue</div>
+            <div class="num" style="font-size: 12px; color: #626A73">#2F6BFF</div>
+            <div style="font-size: 12px; color: #626A73; margin-top: 4px">Every interactive element</div>
+          </div>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; overflow: hidden">
+          <div style="height: 76px; background: #F26A2E"></div>
+          <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+            <div style="font-size: 14px; font-weight: 600">Signal Orange</div>
+            <div class="num" style="font-size: 12px; color: #626A73">#F26A2E</div>
+            <div style="font-size: 12px; color: #626A73; margin-top: 4px">One emphasis per screen</div>
+          </div>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; overflow: hidden">
+          <div style="height: 76px; background: #F6F4EE; border-bottom: 1px solid #E3E1DA"></div>
+          <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+            <div style="font-size: 14px; font-weight: 600">Warm Canvas</div>
+            <div class="num" style="font-size: 12px; color: #626A73">#F6F4EE</div>
+            <div style="font-size: 12px; color: #626A73; margin-top: 4px">Page ground</div>
+          </div>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+        <div style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 12px 14px">
+          <div style="width: 30px; height: 30px; border-radius: 8px; background: #13171B"></div>
+          <div><div style="font-size: 13px; font-weight: 600">Ink</div><div class="num" style="font-size: 12px; color: #626A73">#13171B</div></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 12px 14px">
+          <div style="width: 30px; height: 30px; border-radius: 8px; background: #626A73"></div>
+          <div><div style="font-size: 13px; font-weight: 600">Slate</div><div class="num" style="font-size: 12px; color: #626A73">#626A73</div></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 12px 14px">
+          <div style="width: 30px; height: 30px; border-radius: 8px; background: #E3E1DA"></div>
+          <div><div style="font-size: 13px; font-weight: 600">Divider</div><div class="num" style="font-size: 12px; color: #626A73">#E3E1DA</div></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 12px 14px">
+          <div style="width: 30px; height: 30px; border-radius: 8px; background: #EAF1FF; border: 1px solid #D6E2FF"></div>
+          <div><div style="font-size: 13px; font-weight: 600">Info surface</div><div class="num" style="font-size: 12px; color: #626A73">#EAF1FF</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px">
+      <div style="font-size: 12px; font-weight: 600; color: #626A73; letter-spacing: 0.06em; text-transform: uppercase">Operational — never used as brand colour</div>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px">
+        <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 8px"><div style="width: 12px; height: 12px; border-radius: 999px; background: #16A34A"></div><div style="font-size: 14px; font-weight: 600; color: #16A34A">CNF</div></div>
+          <div class="num" style="font-size: 12px; color: #626A73">#16A34A · filled dot</div>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 8px"><div style="width: 12px; height: 12px; border-radius: 999px; background: linear-gradient(90deg, #2563EB 50%, #FFFFFF 50%); border: 1.5px solid #2563EB; box-sizing: border-box"></div><div style="font-size: 14px; font-weight: 600; color: #2563EB">RAC</div></div>
+          <div class="num" style="font-size: 12px; color: #626A73">#2563EB · half dot</div>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 8px"><div style="width: 12px; height: 12px; border-radius: 999px; border: 2px solid #F59E0B; box-sizing: border-box"></div><div style="font-size: 14px; font-weight: 600; color: #B45309">WL</div></div>
+          <div class="num" style="font-size: 12px; color: #626A73">#F59E0B · open dot</div>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 8px"><div style="width: 12px; height: 12px; border-radius: 999px; border: 2px dashed #64748B; box-sizing: border-box"></div><div style="font-size: 14px; font-weight: 600; color: #64748B">GNWL</div></div>
+          <div class="num" style="font-size: 12px; color: #626A73">#64748B · dashed</div>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 8px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><div style="font-size: 14px; font-weight: 600; color: #DC2626">Cancelled</div></div>
+          <div class="num" style="font-size: 12px; color: #626A73">#DC2626 · cross</div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 12px 16px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M10.3 3.9 2.4 17.2A1.8 1.8 0 0 0 4 20h16a1.8 1.8 0 0 0 1.6-2.8L13.7 3.9a1.8 1.8 0 0 0-3.4 0Z"/><circle cx="12" cy="16.8" r="0.9" fill="#C2410C"/></svg>
+        <div style="font-size: 14px; color: #7C2D12"><strong style="font-weight: 600">No status is ever distinguished by colour alone.</strong> Every one carries a shape and a word — for screen readers, for grayscale, and for a compressed demo video.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TYPOGRAPHY -->
+  <div style="display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: baseline; gap: 14px">
+      <div style="font-size: 11px; font-weight: 700; color: #F26A2E; letter-spacing: 0.14em">02</div>
+      <div style="font-size: 24px; font-weight: 600; color: #17324D">Typography</div>
+      <div style="font-size: 14px; color: #626A73">Poppins for Latin, Noto Sans Devanagari for Hindi. Both self-hosted.</div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px">
+      <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
+          <div style="font-size: 32px; line-height: 40px; font-weight: 700; color: #17324D">Plan your journey</div>
+          <div class="num" style="font-size: 11px; color: #626A73; white-space: nowrap">H1 · 32/40 · 700</div>
+        </div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
+          <div style="font-size: 24px; line-height: 32px; font-weight: 600; color: #17324D">Trains to New Delhi</div>
+          <div class="num" style="font-size: 11px; color: #626A73; white-space: nowrap">H2 · 24/32 · 600</div>
+        </div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
+          <div style="font-size: 20px; line-height: 28px; font-weight: 600; color: #17324D">Passenger details</div>
+          <div class="num" style="font-size: 11px; color: #626A73; white-space: nowrap">H3 · 20/28 · 600</div>
+        </div>
+        <div style="height: 1px; background: #E3E1DA"></div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
+          <div style="font-size: 16px; line-height: 24px">You can board. Your final berth may change.</div>
+          <div class="num" style="font-size: 11px; color: #626A73; white-space: nowrap">Body · 16/24</div>
+        </div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
+          <div style="font-size: 14px; line-height: 20px; color: #626A73">Charting happens about four hours before departure.</div>
+          <div class="num" style="font-size: 11px; color: #626A73; white-space: nowrap">Body S · 14/20</div>
+        </div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
+          <div class="num" style="font-size: 12px; line-height: 16px; color: #626A73">Updated 14:32 · Simulated</div>
+          <div class="num" style="font-size: 11px; color: #626A73; white-space: nowrap">Caption · 12/16</div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+          <div style="font-size: 12px; font-weight: 600; color: #626A73; letter-spacing: 0.06em; text-transform: uppercase">Devanagari</div>
+          <div class="dev" style="font-size: 16px; line-height: 24px; font-weight: 500">आप ट्रैवल कर सकते हैं। चार्ट बनने तक बर्थ बदल सकती है।</div>
+          <div style="font-size: 13px; color: #626A73; text-wrap: pretty">Runs roughly 30% longer than the English line. Every layout is tested at that expansion before it is called done.</div>
+        </div>
+        <div style="background: #17324D; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+          <div style="font-size: 12px; font-weight: 600; color: #93A7BE; letter-spacing: 0.06em; text-transform: uppercase">Tabular numerals — mandatory</div>
+          <div style="display: flex; gap: 28px">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <div class="num" style="font-size: 24px; font-weight: 600; color: #FFFFFF; font-variant-numeric: tabular-nums">16:55 → 08:30</div>
+              <div class="num" style="font-size: 24px; font-weight: 600; color: #FFFFFF; font-variant-numeric: tabular-nums">₹2,545 · 15h 35m</div>
+            </div>
+          </div>
+          <div style="font-size: 13px; color: #93A7BE; text-wrap: pretty">Times, fares, PNRs, durations and countdowns. Without it a countdown jitters and a fare column will not align — the cheapest quality signal in the product.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATUS GRAMMAR -->
+  <div style="display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: baseline; gap: 14px">
+      <div style="font-size: 11px; font-weight: 700; color: #F26A2E; letter-spacing: 0.14em">03</div>
+      <div style="font-size: 24px; font-weight: 600; color: #17324D">Status grammar</div>
+      <div style="font-size: 14px; color: #626A73">The single most important pattern in the product.</div>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 22px">
+      <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+        <div style="padding: 8px 16px; border-radius: 999px; background: #17324D; color: #FFFFFF; font-size: 14px; font-weight: 600">Railway code</div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#626A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 7l5 5-5 5"/></svg>
+        <div style="padding: 8px 16px; border-radius: 999px; background: #EAF1FF; color: #17324D; font-size: 14px; font-weight: 600">What it means for you</div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#626A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 7l5 5-5 5"/></svg>
+        <div style="padding: 8px 16px; border-radius: 999px; background: #FFF1E9; color: #C2410C; font-size: 14px; font-weight: 600">The next safe action</div>
+      </div>
+      <div style="height: 1px; background: #E3E1DA"></div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px">
+        <div style="display: flex; gap: 14px; align-items: flex-start">
+          <div style="width: 12px; height: 12px; border-radius: 999px; background: #16A34A; margin-top: 6px; flex-shrink: 0"></div>
+          <div style="display: flex; flex-direction: column; gap: 3px">
+            <div style="font-size: 16px; font-weight: 600; color: #16A34A">CNF</div>
+            <div style="font-size: 15px">Confirmed. You have a berth.</div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: flex-start">
+          <div style="width: 12px; height: 12px; border-radius: 999px; background: linear-gradient(90deg, #2563EB 50%, #FFFFFF 50%); border: 1.5px solid #2563EB; box-sizing: border-box; margin-top: 6px; flex-shrink: 0"></div>
+          <div style="display: flex; flex-direction: column; gap: 3px">
+            <div style="font-size: 16px; font-weight: 600; color: #2563EB">RAC 8</div>
+            <div style="font-size: 15px">You can board. Your final berth may change.</div>
+            <a href="#" style="font-size: 14px; font-weight: 500">What happens at charting</a>
+          </div>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: flex-start">
+          <div style="width: 12px; height: 12px; border-radius: 999px; border: 2px solid #F59E0B; box-sizing: border-box; margin-top: 6px; flex-shrink: 0"></div>
+          <div style="display: flex; flex-direction: column; gap: 3px">
+            <div style="font-size: 16px; font-weight: 600; color: #B45309">WL 12 · Likely to confirm</div>
+            <div style="font-size: 15px">Not confirmed yet. Based on this train's last 30 days.</div>
+            <div style="font-size: 13px; color: #626A73">Not a guarantee. Simulated.</div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: flex-start">
+          <div style="width: 12px; height: 12px; border-radius: 999px; border: 2px dashed #64748B; box-sizing: border-box; margin-top: 6px; flex-shrink: 0"></div>
+          <div style="display: flex; flex-direction: column; gap: 3px">
+            <div style="font-size: 16px; font-weight: 600; color: #64748B">GNWL 45 · Unlikely</div>
+            <div style="font-size: 15px">General waitlist. Unlikely on this date.</div>
+            <a href="#" style="font-size: 14px; font-weight: 500">See alternatives</a>
+          </div>
+        </div>
+      </div>
+      <div style="height: 1px; background: #E3E1DA"></div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div style="font-size: 13px; font-weight: 600; color: #16A34A">Always</div></div>
+          <div style="font-size: 14px; color: #3F4750; line-height: 21px">Code first, so an experienced passenger still reads it fast. Meaning second, so a first-timer never has to ask. Action last, so nobody is left holding a fact they cannot use.</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><div style="font-size: 13px; font-weight: 600; color: #DC2626">Never</div></div>
+          <div style="font-size: 14px; color: #3F4750; line-height: 21px">A percentage on a prediction. An invented platform number. The word "Failed" while a payment state is genuinely unknown. A status with no next action.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPACE + SHAPE -->
+  <div style="display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: baseline; gap: 14px">
+      <div style="font-size: 11px; font-weight: 700; color: #F26A2E; letter-spacing: 0.14em">04</div>
+      <div style="font-size: 24px; font-weight: 600; color: #17324D">Space, shape, elevation</div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1.15fr 1fr 0.9fr; gap: 20px">
+      <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <div style="font-size: 12px; font-weight: 600; color: #626A73; letter-spacing: 0.06em; text-transform: uppercase">8px grid</div>
+        <div style="display: flex; align-items: flex-end; gap: 6px; height: 72px">
+          <div style="width: 4px; height: 4px; background: #2F6BFF; border-radius: 2px"></div>
+          <div style="width: 8px; height: 8px; background: #2F6BFF; border-radius: 2px"></div>
+          <div style="width: 12px; height: 12px; background: #2F6BFF; border-radius: 2px"></div>
+          <div style="width: 16px; height: 16px; background: #2F6BFF; border-radius: 2px"></div>
+          <div style="width: 24px; height: 24px; background: #2F6BFF; border-radius: 2px"></div>
+          <div style="width: 32px; height: 32px; background: #2F6BFF; border-radius: 2px"></div>
+          <div style="width: 40px; height: 40px; background: #2F6BFF; border-radius: 2px"></div>
+          <div style="width: 48px; height: 48px; background: #2F6BFF; border-radius: 2px"></div>
+          <div style="width: 64px; height: 64px; background: #17324D; border-radius: 2px"></div>
+        </div>
+        <div class="num" style="font-size: 12px; color: #626A73">4 · 8 · 12 · 16 · 24 · 32 · 40 · 48 · 64 · 80 · 96</div>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <div style="font-size: 12px; font-weight: 600; color: #626A73; letter-spacing: 0.06em; text-transform: uppercase">Radius</div>
+        <div style="display: flex; flex-direction: column; gap: 9px">
+          <div style="display: flex; align-items: center; gap: 12px"><div style="width: 44px; height: 26px; background: #EAF1FF; border: 1px solid #2F6BFF; border-radius: 8px"></div><div class="num" style="font-size: 13px; color: #3F4750">8px — buttons, chips, inputs</div></div>
+          <div style="display: flex; align-items: center; gap: 12px"><div style="width: 44px; height: 26px; background: #EAF1FF; border: 1px solid #2F6BFF; border-radius: 12px"></div><div class="num" style="font-size: 13px; color: #3F4750">12px — cards</div></div>
+          <div style="display: flex; align-items: center; gap: 12px"><div style="width: 44px; height: 26px; background: #EAF1FF; border: 1px solid #2F6BFF; border-radius: 20px"></div><div class="num" style="font-size: 13px; color: #3F4750">20px — sheets, modals</div></div>
+          <div style="display: flex; align-items: center; gap: 12px"><div style="width: 44px; height: 26px; background: #EAF1FF; border: 1px solid #2F6BFF; border-radius: 999px"></div><div class="num" style="font-size: 13px; color: #3F4750">full — pills, badges</div></div>
+        </div>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+        <div style="font-size: 12px; font-weight: 600; color: #626A73; letter-spacing: 0.06em; text-transform: uppercase">Banned</div>
+        <div style="display: flex; flex-direction: column; gap: 7px">
+          <div style="font-size: 14px; color: #3F4750">Decorative gradients</div>
+          <div style="font-size: 14px; color: #3F4750">Glassmorphism</div>
+          <div style="font-size: 14px; color: #3F4750">Shadow-heavy cards</div>
+          <div style="font-size: 14px; color: #3F4750">Cards nested in cards</div>
+          <div style="font-size: 14px; color: #3F4750">Train clip-art</div>
+        </div>
+        <div style="font-size: 13px; color: #626A73; line-height: 19px; margin-top: 4px; text-wrap: pretty">Hairlines carry structure. Shadows only on genuinely floating layers.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RAIL PRIMITIVE -->
+  <div style="display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: baseline; gap: 14px">
+      <div style="font-size: 11px; font-weight: 700; color: #F26A2E; letter-spacing: 0.14em">05</div>
+      <div style="font-size: 24px; font-weight: 600; color: #17324D">The rail</div>
+      <div style="font-size: 14px; color: #626A73">One primitive drives five surfaces. Functional, never decorative.</div>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="font-size: 12px; font-weight: 600; color: #626A73; letter-spacing: 0.06em; text-transform: uppercase">Booking steps</div>
+        <div style="display: flex; align-items: center; gap: 0">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 7px; width: 68px"><div style="width: 13px; height: 13px; border-radius: 999px; background: #16A34A"></div><div style="font-size: 12px; color: #16A34A; font-weight: 500">Train</div></div>
+          <div style="flex-grow: 1; height: 2px; background: #16A34A; margin-bottom: 20px"></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 7px; width: 68px"><div style="width: 13px; height: 13px; border-radius: 999px; background: #16A34A"></div><div style="font-size: 12px; color: #16A34A; font-weight: 500">Passengers</div></div>
+          <div style="flex-grow: 1; height: 2px; background: #2F6BFF; margin-bottom: 20px"></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 7px; width: 68px"><div style="width: 13px; height: 13px; border-radius: 999px; background: #FFFFFF; border: 3px solid #2F6BFF; box-sizing: border-box"></div><div style="font-size: 12px; color: #2F6BFF; font-weight: 600">Review</div></div>
+          <div style="flex-grow: 1; height: 2px; background: #E3E1DA; margin-bottom: 20px"></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 7px; width: 68px"><div style="width: 13px; height: 13px; border-radius: 999px; background: #FFFFFF; border: 2px solid #E3E1DA; box-sizing: border-box"></div><div style="font-size: 12px; color: #626A73">Pay</div></div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="font-size: 12px; font-weight: 600; color: #626A73; letter-spacing: 0.06em; text-transform: uppercase">Refund progress</div>
+        <div style="display: flex; align-items: center; gap: 0">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 7px; width: 72px"><div style="width: 13px; height: 13px; border-radius: 999px; background: #16A34A"></div><div style="font-size: 12px; color: #16A34A; font-weight: 500">Requested</div></div>
+          <div style="flex-grow: 1; height: 2px; background: #16A34A; margin-bottom: 20px"></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 7px; width: 72px"><div style="width: 13px; height: 13px; border-radius: 999px; background: #16A34A"></div><div style="font-size: 12px; color: #16A34A; font-weight: 500">Approved</div></div>
+          <div style="flex-grow: 1; height: 2px; background: #2F6BFF; margin-bottom: 20px"></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 7px; width: 72px"><div style="width: 13px; height: 13px; border-radius: 999px; background: #FFFFFF; border: 3px solid #2F6BFF; box-sizing: border-box"></div><div style="font-size: 12px; color: #2F6BFF; font-weight: 600">Bank</div></div>
+          <div style="flex-grow: 1; height: 2px; background: #E3E1DA; margin-bottom: 20px"></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 7px; width: 72px"><div style="width: 13px; height: 13px; border-radius: 999px; background: #FFFFFF; border: 2px solid #E3E1DA; box-sizing: border-box"></div><div style="font-size: 12px; color: #626A73">Refunded</div></div>
+        </div>
+      </div>
+      <div style="grid-column: span 2; height: 1px; background: #E3E1DA"></div>
+      <div style="grid-column: span 2; font-size: 14px; color: #3F4750; line-height: 21px; text-wrap: pretty">Booking steps · live route · payment reconciliation · refund progress · food and service delivery. If the primitive cannot drive all five, it gets rebuilt — not forked.</div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div style="border-top: 1px solid #E3E1DA; padding-top: 20px; display: flex; justify-content: space-between; align-items: center; gap: 24px">
+    <div style="font-size: 12px; color: #626A73; max-width: 720px; text-wrap: pretty">Yaatri is an independent hackathon prototype and a companion for Indian Railways passengers. Not affiliated with, endorsed by, or connected to Indian Railways or IRCTC. All data is simulated.</div>
+    <div class="num" style="font-size: 12px; color: #626A73; white-space: nowrap">Build What Moves India · 2026</div>
+  </div>
+
+</div>
+</x-dc>
+<script data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

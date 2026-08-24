@@ -1,0 +1,181 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <style>
+    body { margin: 0; font-family: 'Poppins', system-ui, sans-serif; }
+    a { color: #2F6BFF; text-decoration: none; }
+    a:hover { color: #17324D; }
+    .num { font-variant-numeric: tabular-nums; }
+  </style>
+</helmet>
+
+<div style="width: 360px; background: #F6F4EE; color: #13171B; display: flex; flex-direction: column">
+
+  <!-- header -->
+  <div style="background: #17324D; padding: 16px; display: flex; align-items: center; gap: 12px">
+    <div style="width: 44px; height: 44px; margin-left: -10px; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M10 17l-5-5 5-5"/></svg>
+    </div>
+    <div style="font-size: 17px; font-weight: 600; color: #FFFFFF">Payment status</div>
+  </div>
+
+  <div style="padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 16px">
+
+    <!-- what happened -->
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 9px">
+        <div style="width: 34px; height: 34px; border-radius: 999px; background: #EAF1FF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2F6BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 4.5V10h-5.5"/></svg>
+        </div>
+        <div style="font-size: 20px; font-weight: 600; color: #17324D; line-height: 26px">Checking with the bank</div>
+      </div>
+      <div style="font-size: 15px; color: #3F4750; line-height: 22px; text-wrap: pretty">Your payment left your account, but the railway has not confirmed a ticket yet. We are reconciling this now. Nothing is lost.</div>
+    </div>
+
+    <!-- DO NOT PAY AGAIN -->
+    <div style="background: #FFF7ED; border: 1.5px solid #F26A2E; border-radius: 12px; padding: 14px; display: flex; gap: 11px; align-items: flex-start">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><path d="M12 9v4"/><path d="M10.3 3.9 2.4 17.2A1.8 1.8 0 0 0 4 20h16a1.8 1.8 0 0 0 1.6-2.8L13.7 3.9a1.8 1.8 0 0 0-3.4 0Z"/><circle cx="12" cy="16.8" r="0.9" fill="#C2410C"/></svg>
+      <div style="display: flex; flex-direction: column; gap: 3px">
+        <div style="font-size: 15px; font-weight: 700; color: #7C2D12">Do not pay again</div>
+        <div style="font-size: 13px; color: #7C2D12; line-height: 19px">If a ticket was created, paying again will charge you twice. We will tell you either way.</div>
+      </div>
+    </div>
+
+    <!-- reconciliation rail -->
+    <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+      <div style="font-size: 12px; font-weight: 600; color: #626A73; letter-spacing: 0.06em; text-transform: uppercase">Progress</div>
+      <div style="display: flex; flex-direction: column; gap: 0">
+        <div style="display: flex; gap: 12px">
+          <div style="display: flex; flex-direction: column; align-items: center; width: 14px; flex-shrink: 0">
+            <div style="width: 12px; height: 12px; border-radius: 999px; background: #16A34A"></div>
+            <div style="width: 2px; flex-grow: 1; background: #16A34A; min-height: 22px"></div>
+          </div>
+          <div style="padding-bottom: 14px; display: flex; flex-direction: column; gap: 1px">
+            <div style="font-size: 14px; font-weight: 500; color: #13171B">Payment requested</div>
+            <div class="num" style="font-size: 12px; color: #626A73">14:28:04</div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 12px">
+          <div style="display: flex; flex-direction: column; align-items: center; width: 14px; flex-shrink: 0">
+            <div style="width: 12px; height: 12px; border-radius: 999px; background: #16A34A"></div>
+            <div style="width: 2px; flex-grow: 1; background: #2F6BFF; min-height: 22px"></div>
+          </div>
+          <div style="padding-bottom: 14px; display: flex; flex-direction: column; gap: 1px">
+            <div style="font-size: 14px; font-weight: 500; color: #13171B">Bank contacted</div>
+            <div class="num" style="font-size: 12px; color: #626A73">14:28:11</div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 12px">
+          <div style="display: flex; flex-direction: column; align-items: center; width: 14px; flex-shrink: 0">
+            <div style="width: 12px; height: 12px; border-radius: 999px; background: #FFFFFF; border: 3px solid #2F6BFF; box-sizing: border-box"></div>
+            <div style="width: 2px; flex-grow: 1; background: #E3E1DA; min-height: 22px"></div>
+          </div>
+          <div style="padding-bottom: 14px; display: flex; flex-direction: column; gap: 1px">
+            <div style="font-size: 14px; font-weight: 600; color: #2F6BFF">Reconciling</div>
+            <div style="font-size: 12px; color: #626A73">Usually under 2 minutes</div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 12px">
+          <div style="display: flex; flex-direction: column; align-items: center; width: 14px; flex-shrink: 0">
+            <div style="width: 12px; height: 12px; border-radius: 999px; background: #FFFFFF; border: 2px solid #E3E1DA; box-sizing: border-box"></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 1px">
+            <div style="font-size: 14px; color: #626A73">Outcome — ticket or refund</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- transaction reference -->
+    <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+        <div style="font-size: 12px; color: #626A73">Transaction reference</div>
+        <div class="num" style="font-size: 15px; font-weight: 600; color: #17324D; letter-spacing: 0.02em">TXN 8419 2274 0031</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 5px; padding: 9px 12px; border: 1px solid #C9D8F5; border-radius: 8px; flex-shrink: 0">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2F6BFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 5.5h-9a2 2 0 0 0-2 2v9"/></svg>
+        <div style="font-size: 13px; font-weight: 500; color: #2F6BFF">Copy</div>
+      </div>
+    </div>
+
+    <!-- what's preserved -->
+    <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; gap: 7px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        <div style="font-size: 14px; font-weight: 600; color: #16A34A">Everything is saved</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 9px">
+        <div style="display: flex; justify-content: space-between; gap: 12px">
+          <div style="font-size: 13px; color: #626A73">Train</div>
+          <div class="num" style="font-size: 13px; font-weight: 500; text-align: right">12951 Mumbai Rajdhani</div>
+        </div>
+        <div style="display: flex; justify-content: space-between; gap: 12px">
+          <div style="font-size: 13px; color: #626A73">Date · Class</div>
+          <div class="num" style="font-size: 13px; font-weight: 500; text-align: right">25 Aug · 3A Tatkal</div>
+        </div>
+        <div style="display: flex; justify-content: space-between; gap: 12px">
+          <div style="font-size: 13px; color: #626A73">Passenger</div>
+          <div style="font-size: 13px; font-weight: 500; text-align: right">Aarav Sharma, 23</div>
+        </div>
+        <div style="display: flex; justify-content: space-between; gap: 12px">
+          <div style="font-size: 13px; color: #626A73">Amount</div>
+          <div class="num" style="font-size: 13px; font-weight: 600; text-align: right">₹2,545</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- single safe action -->
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="background: #2F6BFF; border-radius: 8px; height: 50px; display: flex; align-items: center; justify-content: center; gap: 8px">
+        <div style="font-size: 16px; font-weight: 600; color: #FFFFFF">Check status</div>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: center; gap: 7px; height: 44px">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2F6BFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.7 4.4 4.4 1.7-4.4 1.7L12 15.7l-1.7-4.4L5.9 9.6l4.4-1.7z"/></svg>
+        <a href="#" style="font-size: 15px; font-weight: 500">Ask what this means</a>
+      </div>
+    </div>
+
+    <div class="num" style="font-size: 12px; color: #626A73; text-align: center">Updated 14:32 · Simulated</div>
+
+  </div>
+
+  <!-- bottom nav -->
+  <div style="background: #FFFFFF; border-top: 1px solid #E3E1DA; padding: 8px 4px 10px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#626A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/></svg>
+      <div style="font-size: 10px; color: #626A73">Home</div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#F26A2E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h5a4 4 0 0 0 0-8h-3a4 4 0 0 1 0-8h1"/></svg>
+      <div style="font-size: 10px; color: #F26A2E; font-weight: 600">Plan</div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#626A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="14" rx="3"/><path d="M8 7h8M8 11h8M8 17.5l-2 2M16 17.5l2 2"/></svg>
+      <div style="font-size: 10px; color: #626A73">Journey</div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#626A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 15.5h15a7.5 7.5 0 0 0-15 0Z"/><path d="M3 19h18"/><path d="M12 5v3"/></svg>
+      <div style="font-size: 10px; color: #626A73">Services</div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#626A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+      <div style="font-size: 10px; color: #626A73">Account</div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
