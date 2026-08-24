@@ -9,6 +9,7 @@
  */
 
 import { journeyMachine, type JourneyPhase } from '../../domain/journey/machine';
+import { chartMachine } from '../../domain/resolve/machine';
 import type { DemoSession, ScenarioSpec } from './types';
 
 /** FNV-1a, 32-bit. Not cryptographic — deterministic spread is all we need. */
@@ -86,6 +87,21 @@ export function assertScriptIsWalkable(spec: ScenarioSpec): void {
     if (!journeyMachine.reachableFrom(from).has(to)) {
       throw new Error(`${spec.id}: journey cannot go ${from} → ${to}`);
     }
+  }
+
+  if (!spec.chart) return;
+  const onboardAt = script.find(([, phase]) => phase === 'ONBOARD')?.[0];
+  let chartState = chartMachine.initial;
+  let previousChartMinute = -1;
+  for (const [minute, event] of spec.chart.events) {
+    if (minute <= previousChartMinute) {
+      throw new Error(`${spec.id}: chart event minutes must ascend (${previousChartMinute} → ${minute})`);
+    }
+    if (onboardAt !== undefined && minute >= onboardAt) {
+      throw new Error(`${spec.id}: chart event at ${minute} must occur before ONBOARD at ${onboardAt}`);
+    }
+    chartState = chartMachine.next(chartState, event);
+    previousChartMinute = minute;
   }
 }
 

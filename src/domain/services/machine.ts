@@ -1,8 +1,8 @@
 /**
  * Yaatri — service requests.
  *
- * One machine and one card for nine services: food, berth cleaning, drinking
- * water, linen, temperature, porter, wheelchair, medical, security.
+ * One machine and one card for ten services: food, berth cleaning, drinking
+ * water, linen, temperature, porter, wheelchair, elderly assistance, medical, security.
  *
  * This is the cheapest high-value decision in the build. Adding a service is a
  * fixture entry, not a new component and not a new state machine — which is
@@ -20,6 +20,7 @@ export type ServiceKind =
   | 'temperature'
   | 'porter'
   | 'wheelchair'
+  | 'elderly-assistance'
   | 'medical'
   | 'security';
 

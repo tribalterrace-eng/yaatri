@@ -11,6 +11,7 @@
 
 import type { BookingState } from '../../domain/booking/machine';
 import type { JourneyPhase } from '../../domain/journey/machine';
+import type { ChartEvent } from '../../domain/resolve/machine';
 import type { Confidence } from '../../domain/shared/primitives';
 
 export const SCENARIO_IDS = [
@@ -57,6 +58,12 @@ export interface JourneyScript {
   readonly platform?: string;
 }
 
+/** Chart transitions on the same deterministic demo clock as the journey. */
+export interface ChartScript {
+  /** Ordered chart-machine events. Every event must occur before ONBOARD. */
+  readonly events: ReadonlyArray<readonly [minute: number, event: ChartEvent]>;
+}
+
 export interface ScenarioSpec {
   readonly id: ScenarioId;
   /** Shown in /__demo so a human can pick without reading code. */
@@ -64,8 +71,8 @@ export interface ScenarioSpec {
   readonly payment: PaymentScript;
   readonly availability: SeedAvailability;
   readonly journey: JourneyScript;
-  /** Chart outcome for waitlist scenarios; undefined = chart is irrelevant. */
-  readonly chartOutcome?: 'CONFIRMED' | 'RAC' | 'STILL_WAITLISTED';
+  /** Chart progression for RAC/WL scenarios; absent = chart is irrelevant. */
+  readonly chart?: ChartScript;
   /** Force the deterministic assistant matcher even with a key present. */
   readonly forceAssistantFallback: boolean;
   /** Simulate no network for live data — the offline ticket moment. */

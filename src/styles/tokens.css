@@ -33,6 +33,7 @@
   --bg-page: var(--canvas);
   --bg-surface: var(--white);
   --bg-info: #EAF1FF;
+  --text-info: #1E3A8A;
   --text-primary: var(--ink);
   --text-secondary: var(--slate);
   --text-on-dark: var(--white);
