@@ -67,7 +67,7 @@ Update this at every session wrap. Detail lives in `05_BUILD_PLAN.md`.
 
 | Day | Date | Gate | Status |
 |---|---|---|---|
-| 0 | Mon 24 Aug | Repo runs. Contracts, state machines, fixtures, scenarios green under test. Deployed to Vercel (blank). | ☐ |
+| 0 | Mon 24 Aug | Repo runs. Contracts, state machines, fixtures, scenarios green under test. Deployed to Vercel (blank). | ✅ 154 tests · live URL public |
 | 1 | Tue 25 Aug | Shell + Home + Plan + **Compare** work at 360px. | ☐ |
 | 2 | Wed 26 Aug | Passengers → Review → Pay → **Recovery** → Ticket → **Journey Space**. | ☐ |
 | 3 | Thu 27 Aug | **Assistant** + Services/Food + Cancel/Refund + **Offline ticket** + **Trust panel**. | ☐ |

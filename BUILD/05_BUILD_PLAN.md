@@ -32,9 +32,10 @@ If a day runs over, cut from the bottom of the must-ship list. **Never** cut Com
   Next.js App Router + TS strict + Tailwind v4 + Vitest + Playwright. `pnpm dev/build/test/e2e` all work.
   *Test:* `pnpm build` clean.
 
-- [ ] **D0-3 · Deploy pipeline** — `S`
-  Vercel project, main branch auto-deploys. Env vars `OPENAI_API_KEY`, `OPENAI_MODEL` set (server-only).
-  *Acceptance:* public URL loads in incognito. **Save that URL now.**
+- [x] **D0-3 · Deploy pipeline** — `S`
+  Vercel project live, GitHub repo connected — pushes to main auto-deploy. Deployment Protection was ON by default (URL bounced to a Vercel login — would have failed the contest requirement); disabled 24 Aug, verified 200 with zero redirects, no auth.
+  **Production URL: https://yaatri-tribalterrace-8221s-projects.vercel.app**
+  Env vars OPENAI_API_KEY / OPENAI_MODEL deliberately NOT set yet — the assistant route lands Thursday (D3-1) and the demo passes on deterministic fallback without them. User adds the key themselves in the dashboard if wanted.
 
 - [x] **D0-4 · Design tokens** — `H`
   `src/styles/tokens.css` from `03_DESIGN.md §1–3`. Tailwind v4 theme mapped to the CSS vars. Poppins + Noto Sans Devanagari self-hosted, subset, `font-display: swap`.
