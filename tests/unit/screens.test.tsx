@@ -22,7 +22,7 @@ describe('screen behavior', () => {
   beforeEach(() => {
     push.mockReset();
     vi.unstubAllGlobals();
-    useSessionStore.setState({ session: freshSession(), demoJourneyActive: false, recentSearches: [], searchSelection });
+    useSessionStore.setState({ session: freshSession(), demoJourneyActive: false, recentSearches: [], searchSelection, hasSeenOnboarding: true });
   });
 
   it('landing starts a fresh no-journey session before navigation', () => {

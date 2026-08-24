@@ -48,6 +48,7 @@ const draft: BookingDraft = {
 function runJudgePath() {
   // 1. Landing
   useSessionStore.getState().reset();
+  useSessionStore.setState({ hasSeenOnboarding: true });
   const { unmount: unmountLanding } = render(<LandingPage />);
   expect(screen.getByText('Your railway journey, explained.')).toBeInTheDocument();
   unmountLanding();

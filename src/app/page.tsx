@@ -1,5 +1,6 @@
  'use client';
 
+import { useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
@@ -11,6 +12,15 @@ export default function LandingPage() {
   const router = useRouter();
   const t = useT();
   const startNoJourney = useSessionStore((state) => state.startNoJourney);
+  const hasSeenOnboarding = useSessionStore((state) => state.hasSeenOnboarding);
+
+  useEffect(() => {
+    if (!hasSeenOnboarding) {
+      router.push('/onboarding');
+    }
+  }, [hasSeenOnboarding, router]);
+
+  if (!hasSeenOnboarding) return null;
 
   function continueAsDemo() {
     startNoJourney();
@@ -50,7 +60,7 @@ export default function LandingPage() {
         </div>
         <Image
           className="min-h-[280px] h-full w-full object-cover"
-          src="/images/hero-station-bhartiya.png"
+          src="/images/station_platform_hero.png"
           alt="Passengers waiting at an Indian railway station"
           width={1200}
           height={900}

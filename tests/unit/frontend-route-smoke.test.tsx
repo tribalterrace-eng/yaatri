@@ -116,6 +116,7 @@ function resetStore() {
     foodCart: null,
     serviceRequests: [],
     assistant: null,
+    hasSeenOnboarding: true,
   });
 }
 

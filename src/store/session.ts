@@ -60,6 +60,7 @@ export interface SessionStore {
   savedPlaces: readonly SavedPlace[];
   enquiries: readonly EnquiryRecord[];
   simpleMode: boolean;
+  hasSeenOnboarding: boolean;
   setLocale: (locale: Locale) => void;
   setScenario: (scenarioId: ScenarioId) => void;
   setNoJourney: () => void;
@@ -85,6 +86,7 @@ export interface SessionStore {
   toggleSavedPlace: (place: SavedPlace) => void;
   addEnquiry: (record: EnquiryRecord) => void;
   setSimpleMode: (enabled: boolean) => void;
+  completeOnboarding: () => void;
   resetFrontendProgress: () => void;
 }
 
@@ -150,6 +152,7 @@ export const useSessionStore = create<SessionStore>()(
       searchSelection: initialSearch,
       recentSearches: [],
       ...initialFrontendProgress,
+      hasSeenOnboarding: false,
       setLocale: (locale) => set({ locale }),
       setScenario: (scenarioId) =>
         set({ session: freshSession(scenarioId), demoJourneyActive: true, ...initialFrontendProgress }),
@@ -213,6 +216,7 @@ export const useSessionStore = create<SessionStore>()(
           enquiries: [record, ...state.enquiries.filter((existing) => existing.id !== record.id)].slice(0, 20),
         })),
       setSimpleMode: (simpleMode) => set({ simpleMode }),
+      completeOnboarding: () => set({ hasSeenOnboarding: true }),
       resetFrontendProgress: () =>
         set((state) => ({
           ...initialFrontendProgress,
@@ -242,6 +246,7 @@ export const useSessionStore = create<SessionStore>()(
         savedPlaces: state.savedPlaces,
         enquiries: state.enquiries,
         simpleMode: state.simpleMode,
+        hasSeenOnboarding: state.hasSeenOnboarding,
       }),
     },
   ),
