@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360">
+  <rect width="720" height="360" rx="24" fill="#F6F4EE"/>
+  <text x="32" y="42" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#17324D">AC Chair Car · CC</text>
+  <text x="32" y="66" font-family="Arial, sans-serif" font-size="13" fill="#626A73">Functional 3+2 seating schematic; coach layouts can vary</text>
+  
+  <rect x="28" y="88" width="664" height="212" rx="18" fill="#FFFFFF" stroke="#DADDE1" stroke-width="2"/>
+  <text x="52" y="112" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#626A73">TYPICAL 3 + 2 SEATING</text>
+  <path d="M350 120V278" stroke="#DADDE1" stroke-width="2" stroke-dasharray="5 6"/>
+  <text x="350" y="195" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#626A73">AISLE</text>
+  
+    <rect x="76" y="134" width="38" height="32" rx="9" fill="#FFFFFF" stroke="#2F6BFF" stroke-width="2"/>
+    <text x="95" y="154" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#17324D">A1</text>
+    
+  
+    <rect x="126" y="134" width="38" height="32" rx="9" fill="#FFFFFF" stroke="#2F6BFF" stroke-width="2"/>
+    <text x="145" y="154" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#17324D">A2</text>
+    
+  
+    <rect x="176" y="134" width="38" height="32" rx="9" fill="#FFFFFF" stroke="#2F6BFF" stroke-width="2"/>
+    <text x="195" y="154" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#17324D">A3</text>
+    
+  
+    <rect x="481" y="134" width="38" height="32" rx="9" fill="#FFFFFF" stroke="#2F6BFF" stroke-width="2"/>
+    <text x="500" y="154" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#17324D">B1</text>
+    
+  
+    <rect x="531" y="134" width="38" height="32" rx="9" fill="#FFFFFF" stroke="#2F6BFF" stroke-width="2"/>
+    <text x="550" y="154" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#17324D">B2</text>
+    
+  
+    <rect x="76" y="199" width="38" height="32" rx="9" fill="#FFFFFF" stroke="#2F6BFF" stroke-width="2"/>
+    <text x="95" y="219" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#17324D">C1</text>
+    
+  
+    <rect x="126" y="199" width="38" height="32" rx="9" fill="#FFFFFF" stroke="#2F6BFF" stroke-width="2"/>
+    <text x="145" y="219" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#17324D">C2</text>
+    
+  
+    <rect x="176" y="199" width="38" height="32" rx="9" fill="#FFFFFF" stroke="#2F6BFF" stroke-width="2"/>
+    <text x="195" y="219" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#17324D">C3</text>
+    
+  
+    <rect x="481" y="199" width="38" height="32" rx="9" fill="#FFFFFF" stroke="#2F6BFF" stroke-width="2"/>
+    <text x="500" y="219" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#17324D">D1</text>
+    
+  
+    <rect x="531" y="199" width="38" height="32" rx="9" fill="#FFFFFF" stroke="#2F6BFF" stroke-width="2"/>
+    <text x="550" y="219" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#17324D">D2</text>
+    
+  <path d="M63 272h160M470 272h110" stroke="#626A73" stroke-width="5" stroke-linecap="round"/>
+  <text x="143" y="292" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#626A73">Window side</text>
+  <text x="525" y="292" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#626A73">Window side</text>
+
+  <rect x="32" y="315" width="14" height="14" rx="4" fill="#2F6BFF"/>
+<text x="54" y="326" font-family="Arial, sans-serif" font-size="11" fill="#626A73">Seat</text>
+<rect x="152" y="315" width="14" height="14" rx="4" fill="#F26A2E"/>
+<text x="174" y="326" font-family="Arial, sans-serif" font-size="11" fill="#626A73">Selected</text>
+</svg>
