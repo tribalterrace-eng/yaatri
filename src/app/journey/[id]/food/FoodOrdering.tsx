@@ -46,6 +46,24 @@ export function FoodOrdering({ journeyId }: FoodOrderingProps) {
     assistant: state.assistant,
   });
 
+  // Invariant 5 (BUILD/NEXT_SESSION_PICKUP.md §4): `getDemoFrontendState`
+  // derives a journey from the scenario alone and never consults
+  // `demoJourneyActive`, so without this check a journey viewed earlier keeps
+  // rendering food ordering here even after the user has returned to
+  // "Continue as demo" (which sets `demoJourneyActive: false`) and has no
+  // journey. Same gate as `journey/page.tsx`, `/account` and `/services`.
+  if (!state.demoJourneyActive) {
+    return (
+      <Shell>
+        <EmptyState
+          title="No active journey"
+          body="Food ordering is available once you have a journey. Search and book a train to see it here."
+          action={{ label: 'Plan a journey', href: '/plan' }}
+        />
+      </Shell>
+    );
+  }
+
   if (frontend.kind === 'unavailable') {
     return (
       <Shell>

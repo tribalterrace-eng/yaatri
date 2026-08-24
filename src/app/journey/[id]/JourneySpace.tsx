@@ -4,13 +4,12 @@ import type { ReactNode } from 'react';
 
 import Link from 'next/link';
 
-import { JourneySummaryCard, TicketCard } from '@/components/journey';
+import { JourneySummaryCard, StationTimeline, TicketCard } from '@/components/journey';
 import { FoodIcon, SupportIcon } from '@/components/icons';
-import { Freshness, RailProgress, type RailStep } from '@/components/rail';
-import { ErrorState } from '@/components/ui';
+import { Freshness } from '@/components/rail';
+import { EmptyState, ErrorState } from '@/components/ui';
 import { isRefundOpen } from '@/domain/resolve/machine';
 import { formatTimeIST } from '@/domain/shared/primitives';
-import type { StopCall } from '@/domain/journey/types';
 import { getDemoFrontendState } from '@/lib/demo-view-models';
 import { useSessionStore } from '@/store/session';
 
@@ -18,15 +17,12 @@ export interface JourneySpaceProps {
   readonly journeyId: string;
 }
 
-function routeSteps(route: readonly StopCall[]): RailStep[] {
-  const nextIndex = route.findIndex((stop) => stop.isNext);
-  return route.map((stop, index) => ({
-    key: stop.stationCode,
-    label: stop.stationName,
-    sublabel: formatTimeIST(stop.expected),
-    state: nextIndex < 0 ? 'todo' : index < nextIndex ? 'done' : index === nextIndex ? 'current' : 'todo',
-  }));
-}
+/**
+ * The canonical demo journey date whenever no booking draft supplies one —
+ * the same literal `src/lib/demo-view-models.ts`'s frozen `bookingContext`
+ * falls back to for this exact case, not a new invented value.
+ */
+const DEFAULT_JOURNEY_DATE = '2026-08-24';
 
 function Shell({ children }: { children: ReactNode }) {
   return <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:px-6">{children}</div>;
@@ -42,6 +38,24 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
     serviceRequests: state.serviceRequests,
     assistant: state.assistant,
   });
+
+  // Invariant 5 (BUILD/NEXT_SESSION_PICKUP.md §4): `getDemoFrontendState`
+  // derives a journey from the scenario alone and never consults
+  // `demoJourneyActive`, so without this check a journey viewed earlier keeps
+  // rendering full live status, PNR and route here even after the user has
+  // returned to "Continue as demo" (which sets `demoJourneyActive: false`) and
+  // has no journey. Same gate as `journey/page.tsx`, `/account` and `/services`.
+  if (!state.demoJourneyActive) {
+    return (
+      <Shell>
+        <EmptyState
+          title="No active journey"
+          body="Your journey space is available once you have a journey. Search and book a train to see it here."
+          action={{ label: 'Plan a journey', href: '/plan' }}
+        />
+      </Shell>
+    );
+  }
 
   if (frontend.kind === 'unavailable') {
     return (
@@ -100,7 +114,15 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
           {delayMin > 0 ? `Running ${delayMin} minutes late. ` : 'Running on the simulated schedule. '}
           {nextStop ? `Next station: ${nextStop.stationName}, expected ${formatTimeIST(nextStop.expected)}.` : 'No further stop is tracked for this journey.'}
         </p>
-        <RailProgress orientation="vertical" steps={routeSteps(activeJourney.snapshot.route)} className="mt-4" />
+        <StationTimeline
+          trainNumber={activeJourney.trainNumber}
+          from={activeJourney.from}
+          to={activeJourney.to}
+          journeyDate={state.draft?.selection.date ?? DEFAULT_JOURNEY_DATE}
+          delayMin={delayMin}
+          nextStationCode={nextStop?.stationCode ?? null}
+          className="mt-4"
+        />
         <Freshness observed={activeJourney.snapshot.nextStop} now={now} className="mt-4" />
       </section>
 

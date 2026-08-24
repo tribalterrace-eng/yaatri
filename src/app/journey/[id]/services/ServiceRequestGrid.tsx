@@ -83,6 +83,26 @@ export function ServiceRequestGrid({ journeyId }: ServiceRequestGridProps) {
     assistant: state.assistant,
   });
 
+  // Invariant 5 (BUILD/NEXT_SESSION_PICKUP.md §4): `getDemoFrontendState`
+  // derives a journey from the scenario alone and never consults
+  // `demoJourneyActive`, so without this check a journey viewed earlier keeps
+  // rendering onboard services here even after the user has returned to
+  // "Continue as demo" (which sets `demoJourneyActive: false`) and has no
+  // journey. Same gate as `journey/page.tsx`, `/account` and `/services` —
+  // `/services` already gates before rendering this grid, so this check is a
+  // no-op there and only bites the direct `/journey/[id]/services` route.
+  if (!state.demoJourneyActive) {
+    return (
+      <Shell>
+        <EmptyState
+          title="No active journey"
+          body="Onboard services are available once you have a journey. Search and book a train to see them here."
+          action={{ label: 'Plan a journey', href: '/plan' }}
+        />
+      </Shell>
+    );
+  }
+
   if (frontend.kind === 'unavailable') {
     return (
       <Shell>

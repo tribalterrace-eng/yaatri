@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { TicketCard } from '@/components/journey';
 import { Freshness } from '@/components/rail';
 import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Pill, type PillTone } from '@/components/ui/Pill';
 import { cancellationMachine, type CancellationState } from '@/domain/resolve/machine';
@@ -91,6 +92,24 @@ export function CancellationForm({ journeyId }: { journeyId: string }) {
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<DemoId<'passenger'>>>(new Set());
   const [phase, setPhase] = useState<CancellationState>(cancellationMachine.initial);
   const [confirmedEstimate, setConfirmedEstimate] = useState<CancellationEstimate | null>(null);
+
+  // Invariant 5 (BUILD/NEXT_SESSION_PICKUP.md §4): `getDemoFrontendState`
+  // derives a journey from the scenario alone and never consults
+  // `demoJourneyActive`, so without this check a journey viewed earlier keeps
+  // rendering the cancellation form here even after the user has returned to
+  // "Continue as demo" (which sets `demoJourneyActive: false`) and has no
+  // journey. Same gate as `journey/page.tsx`, `/account` and `/services`.
+  if (!store.demoJourneyActive) {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
+        <EmptyState
+          title="No active journey"
+          body="Cancellation is available once you have a journey. Search and book a train to see it here."
+          action={{ label: 'Plan a journey', href: '/plan' }}
+        />
+      </div>
+    );
+  }
 
   if (frontend.kind === 'unavailable') {
     return (
