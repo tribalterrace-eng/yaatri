@@ -1,17 +1,26 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+const mockPush = vi.fn();
+
 vi.mock('next/navigation', () => ({
   usePathname: () => '/home',
+  useRouter: () => ({
+    push: mockPush,
+  }),
 }));
 
 import { AppShell, BottomNav, Footer } from '@/components/shell';
+import { fireEvent } from '@testing-library/react';
 
 // This suite has no vitest `globals: true`, so testing-library's automatic
 // afterEach cleanup never registers — do it explicitly, or DOM from one
 // `render` call leaks into the next test and queries like getByRole start
 // matching duplicates (BottomNav + DesktopNav both render a "Home" link).
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  mockPush.mockClear();
+});
 
 describe('BottomNav', () => {
   it('renders exactly 5 links with the correct hrefs', () => {
@@ -54,6 +63,20 @@ describe('Footer', () => {
     render(<Footer />);
     const trustLink = screen.getByRole('link', { name: /what is real, what is mocked/i });
     expect(trustLink).toHaveAttribute('href', '/trust');
+  });
+
+  it('navigates to /__demo after 3 taps on the logo', () => {
+    render(<Footer />);
+    const logoButton = screen.getByRole('button', { name: /yaatri demo controls/i });
+
+    fireEvent.click(logoButton);
+    expect(mockPush).not.toHaveBeenCalled();
+
+    fireEvent.click(logoButton);
+    expect(mockPush).not.toHaveBeenCalled();
+
+    fireEvent.click(logoButton);
+    expect(mockPush).toHaveBeenCalledWith('/__demo');
   });
 });
 

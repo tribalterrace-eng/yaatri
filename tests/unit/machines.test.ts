@@ -198,6 +198,7 @@ describe('service machine', () => {
     expect(isUrgent('security')).toBe(true);
     expect(isUrgent('food')).toBe(false);
     expect(isUrgent('linen')).toBe(false);
+    expect(isUrgent('elderly-assistance')).toBe(false);
   });
 
   it('counts a request as open until it is done or cancelled', () => {
