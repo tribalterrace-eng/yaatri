@@ -72,12 +72,15 @@ export function DesktopNav() {
             हिं
           </span>
         </button>
-        <span
-          aria-hidden="true"
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white"
+        <Link
+          href="/account"
+          aria-label="My Account"
+          className={`flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-xs font-bold transition-all hover:border-orange hover:bg-orange/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] ${
+            pathname.startsWith('/account') ? 'bg-orange text-white border-orange shadow-xs' : 'bg-white/10 text-white'
+          }`}
         >
-          <CircleUserRound width={20} height={20} />
-        </span>
+          <span className="font-bold tracking-wider">AR</span>
+        </Link>
       </div>
     </header>
   );

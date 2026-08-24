@@ -207,95 +207,106 @@ export default function AccountPage() {
 
       {/* 2-Column Responsive Layout */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        {/* Left Column (6 cols): Profile, Quick Actions, & Passengers */}
+        {/* Left Column (6 cols): KYC Profile, Money & Verification */}
         <div className="flex flex-col gap-5 lg:col-span-6">
-          {/* Screen 10: Profile Header with Avatar & Premium Member badge */}
-          <section aria-label={copy.profile} className="flex items-center gap-4 rounded-xl border border-divider bg-white p-4 sm:p-5 shadow-xs">
-            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-orange bg-canvas shadow-xs">
-              <img
-                src="/images/persona/aarav_sharma.jpg"
-                alt={DEMO_USER.name}
-                className="h-full w-full object-cover"
-              />
-            </div>
-            <div className="flex flex-col gap-0.5">
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-semibold text-navy">{DEMO_USER.name}</h2>
-                <span className="rounded-full bg-[#FFF1E9] px-2 py-0.5 text-[11px] font-semibold text-orange">
-                  Premium Member
-                </span>
+          {/* Official Aadhaar & IRCTC KYC Profile Card */}
+          <section aria-label={copy.profile} className="rounded-xl border border-divider bg-white p-5 shadow-xs">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-navy text-white shadow-xs">
+                  <span className="text-xl font-bold">AR</span>
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-lg font-bold text-navy">{DEMO_USER.name}</h2>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-cnf/15 px-2.5 py-0.5 text-[11px] font-bold text-cnf">
+                      ✓ KYC Verified
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate">{DEMO_USER.maskedMobile} · {DEMO_USER.maskedEmail}</p>
+                </div>
               </div>
-              <p className="text-xs text-slate">{DEMO_USER.maskedMobile} · {DEMO_USER.maskedEmail}</p>
-              <p className="mt-1 text-[11px] text-slate">Member since May 2025</p>
             </div>
-          </section>
 
-          {/* Screen 10: 4-Column Stat Summary Grid */}
-          <section aria-label="Trip Summary Counters" className="rounded-xl border border-divider bg-white p-4 shadow-xs">
-            <div className="grid grid-cols-4 gap-2 text-center">
+            {/* KYC Verification Badges Grid */}
+            <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-divider pt-3.5 text-xs">
               <div className="rounded-lg bg-canvas p-2.5">
-                <p className="tabular text-xl font-bold text-navy">5</p>
-                <p className="mt-0.5 text-[11px] font-medium text-slate">Trips</p>
+                <p className="text-[11px] font-medium text-slate">Aadhaar Verification</p>
+                <p className="mt-0.5 font-bold text-navy">UIDAI Verified ✓</p>
               </div>
               <div className="rounded-lg bg-canvas p-2.5">
-                <p className="tabular text-xl font-bold text-navy">{upcomingCount}</p>
-                <p className="mt-0.5 text-[11px] font-medium text-slate">{copy.upcoming}</p>
+                <p className="text-[11px] font-medium text-slate">IRCTC Linked ID</p>
+                <p className="mt-0.5 font-mono font-bold text-navy">ANANYA_RAO_92</p>
               </div>
               <div className="rounded-lg bg-canvas p-2.5">
-                <p className="tabular text-xl font-bold text-navy">{completedCount}</p>
-                <p className="mt-0.5 text-[11px] font-medium text-slate">{copy.completed}</p>
+                <p className="text-[11px] font-medium text-slate">DigiLocker Identity</p>
+                <p className="mt-0.5 font-bold text-navy">Synced & Active</p>
               </div>
               <div className="rounded-lg bg-canvas p-2.5">
-                <p className="tabular text-xl font-bold text-navy">{savedPassengers.length}</p>
-                <p className="mt-0.5 text-[11px] font-medium text-slate">Saved</p>
+                <p className="text-[11px] font-medium text-slate">Tatkal Clearance</p>
+                <p className="mt-0.5 font-bold text-orange">Tier-1 Instant</p>
               </div>
             </div>
           </section>
 
-          {/* Screen 10: 4-Tile Quick Access Grid */}
-          <section aria-label="Quick Access" className="rounded-xl border border-divider bg-white p-4 shadow-xs">
-            <h2 className="text-base font-semibold text-navy">Quick Access</h2>
-            <div className="mt-3 grid grid-cols-4 gap-2 text-center">
-              <Link
-                href="/pnr"
-                className="flex flex-col items-center gap-1.5 rounded-lg bg-canvas p-2.5 text-navy transition-colors hover:bg-action/10 hover:text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-              >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-action shadow-xs">
-                  🎫
-                </span>
-                <span className="text-xs font-medium">My Tickets</span>
-              </Link>
+          {/* Money & Instant Refund Wallet */}
+          <section aria-label="Wallet & Refund Balance" className="rounded-xl border border-divider bg-white p-5 shadow-xs">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold uppercase tracking-wider text-slate">Refunds & eWallet</h3>
+                <p className="mt-1 text-2xl font-bold text-navy">₹1,240.00</p>
+              </div>
               <Link
                 href="/account/wallet"
-                className="flex flex-col items-center gap-1.5 rounded-lg bg-canvas p-2.5 text-navy transition-colors hover:bg-action/10 hover:text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                className="rounded-lg bg-action px-3 py-1.5 text-xs font-semibold text-white hover:bg-action/90"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-action shadow-xs">
-                  💳
-                </span>
-                <span className="text-xs font-medium">Wallet</span>
+                View Ledger
               </Link>
-              <Link
-                href="/account/loyalty"
-                className="flex flex-col items-center gap-1.5 rounded-lg bg-canvas p-2.5 text-navy transition-colors hover:bg-action/10 hover:text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-              >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-action shadow-xs">
-                  ⭐
-                </span>
-                <span className="text-xs font-medium">Loyalty</span>
-              </Link>
-              <Link
-                href="/account"
-                className="flex flex-col items-center gap-1.5 rounded-lg bg-canvas p-2.5 text-navy transition-colors hover:bg-action/10 hover:text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-              >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-action shadow-xs">
-                  👤
-                </span>
-                <span className="text-xs font-medium">Profile</span>
-              </Link>
+            </div>
+            <p className="mt-2 text-xs text-slate">
+              Auto-credited to original payment method or IRCTC eWallet within 24-48 hours.
+            </p>
+          </section>
+
+          {/* Cancellation Charges & Refund Rules Slabs */}
+          <section aria-label="Cancellation Rules" className="rounded-xl border border-divider bg-white p-5 shadow-xs">
+            <h3 className="text-base font-bold text-navy">Railway Cancellation & Refund Slabs</h3>
+            <p className="mt-1 text-xs text-slate">Official Indian Railways refund schedule for confirmed e-tickets:</p>
+
+            <div className="mt-3 flex flex-col divide-y divide-divider text-xs text-slate">
+              <div className="py-2.5 flex items-center justify-between">
+                <div>
+                  <p className="font-bold text-navy">&gt; 48 hours before departure</p>
+                  <p className="text-[11px]">Flat clerkage fee per passenger</p>
+                </div>
+                <span className="font-semibold text-navy">₹180 (3A) · ₹240 (1A/EC)</span>
+              </div>
+              <div className="py-2.5 flex items-center justify-between">
+                <div>
+                  <p className="font-bold text-navy">48 hrs to 12 hrs before</p>
+                  <p className="text-[11px]">25% of total ticket fare</p>
+                </div>
+                <span className="font-semibold text-orange">25% deducted</span>
+              </div>
+              <div className="py-2.5 flex items-center justify-between">
+                <div>
+                  <p className="font-bold text-navy">12 hrs to 4 hrs (charting)</p>
+                  <p className="text-[11px]">50% of total ticket fare</p>
+                </div>
+                <span className="font-semibold text-orange">50% deducted</span>
+              </div>
+              <div className="py-2.5 flex items-center justify-between">
+                <div>
+                  <p className="font-bold text-navy">After Chart Preparation</p>
+                  <p className="text-[11px]">No counter refund. File TDR online</p>
+                </div>
+                <span className="font-semibold text-action">TDR Required</span>
+              </div>
             </div>
           </section>
 
-          <section aria-label={copy.passengers} className="rounded-xl border border-divider bg-white p-4 shadow-xs">
+          {/* Saved Passengers Section */}
+          <section aria-label={copy.passengers} className="rounded-xl border border-divider bg-white p-5 shadow-xs">
             <h2 className="text-lg font-semibold text-navy">{copy.passengers}</h2>
             {savedPassengers.length > 0 ? (
               <ul className="mt-3 flex flex-col divide-y divide-divider">
@@ -312,9 +323,10 @@ export default function AccountPage() {
           </section>
         </div>
 
-        {/* Right Column (6 cols): Trips, Ticket Status, Refunds, & Grievances */}
+        {/* Right Column (6 cols): Trips, Ticket Status, Refund Timeline, & Grievances */}
         <div className="flex flex-col gap-5 lg:col-span-6">
-          <section aria-label={copy.trips} className="rounded-xl border border-divider bg-white p-4 shadow-xs">
+          {/* Trips Summary */}
+          <section aria-label={copy.trips} className="rounded-xl border border-divider bg-white p-5 shadow-xs">
             <h2 className="text-lg font-semibold text-navy">{copy.trips}</h2>
             <div className="mt-3 grid grid-cols-3 gap-3">
               <div className="rounded-lg bg-canvas p-3 text-center">
@@ -341,14 +353,44 @@ export default function AccountPage() {
             </div>
           </section>
 
-          <section aria-label={copy.ticket} className="rounded-xl border border-divider bg-white p-4 shadow-xs">
+          {/* Refund Status Codes Card */}
+          <section className="rounded-xl border border-divider bg-white p-5 shadow-xs">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-slate">IRCTC Refund Reference Codes</h3>
+            <div className="mt-3 grid gap-2 text-xs">
+              <div className="flex items-center justify-between rounded-lg bg-canvas p-2.5">
+                <div>
+                  <span className="font-mono font-bold text-navy">REFUND_APP_01</span>
+                  <p className="text-[11px] text-slate">Approved by Indian Railways</p>
+                </div>
+                <span className="rounded-full bg-cnf/15 px-2 py-0.5 text-[10px] font-bold text-cnf">Settled</span>
+              </div>
+              <div className="flex items-center justify-between rounded-lg bg-canvas p-2.5">
+                <div>
+                  <span className="font-mono font-bold text-navy">BANK_PROC_02</span>
+                  <p className="text-[11px] text-slate">Transfer in-transit via NPCI</p>
+                </div>
+                <span className="rounded-full bg-action/15 px-2 py-0.5 text-[10px] font-bold text-action">Processing</span>
+              </div>
+              <div className="flex items-center justify-between rounded-lg bg-canvas p-2.5">
+                <div>
+                  <span className="font-mono font-bold text-navy">TDR_TR_03</span>
+                  <p className="text-[11px] text-slate">TDR Claim review by Zonal CCM</p>
+                </div>
+                <span className="rounded-full bg-orange/15 px-2 py-0.5 text-[10px] font-bold text-orange">Under Review</span>
+              </div>
+            </div>
+          </section>
+
+          {/* Ticket Section */}
+          <section aria-label={copy.ticket} className="rounded-xl border border-divider bg-white p-5 shadow-xs">
             <h2 className="text-lg font-semibold text-navy">{copy.ticket}</h2>
             <div className="mt-3">
               <TicketSection frontend={frontend} hasJourney={ready} noTicketTitle={copy.ticketNoneTitle} unknownTitle={copy.ticketUnknownTitle} />
             </div>
           </section>
 
-          <section aria-label={copy.refund} className="rounded-xl border border-divider bg-white p-4 shadow-xs">
+          {/* Refund Section */}
+          <section aria-label={copy.refund} className="rounded-xl border border-divider bg-white p-5 shadow-xs">
             <h2 className="text-lg font-semibold text-navy">{copy.refund}</h2>
             <div className="mt-3">
               <RefundSection
@@ -361,7 +403,8 @@ export default function AccountPage() {
             </div>
           </section>
 
-          <section aria-label={copy.grievances} className="rounded-xl border border-divider bg-white p-4 shadow-xs">
+          {/* Grievances Section */}
+          <section aria-label={copy.grievances} className="rounded-xl border border-divider bg-white p-5 shadow-xs">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-navy">{copy.grievances}</h2>
               <Link
