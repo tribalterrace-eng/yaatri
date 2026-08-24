@@ -1,0 +1,108 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { RailProgress } from '@/components/rail/RailProgress';
+import { Freshness } from '@/components/rail/Freshness';
+import { Button } from '@/components/ui/Button';
+import { ErrorState } from '@/components/ui/ErrorState';
+import { isMoneyAtRisk } from '@/domain/booking/machine';
+import { observed } from '@/domain/shared/primitives';
+import { getDemoFrontendState } from '@/lib/demo-view-models';
+import { useSessionStore } from '@/store/session';
+
+/**
+ * Yaatri — Signature 2, the recovery screen.
+ *
+ * `isMoneyAtRisk` gates every affordance here: while it is true there is no
+ * second Pay button and no retry anywhere on this screen, full stop. Outside
+ * that window (CONFIRMED, REFUND_PENDING, and any state reached by a stray
+ * direct navigation) the single action still never reads as a payment.
+ */
+
+/** Demo-clock minutes advanced per "Check status" click — there is no real
+ * poll here, only the deterministic clock the whole demo runs on. */
+const CHECK_STATUS_ADVANCE_MIN = 3;
+
+function preservedSummary(preserved: readonly string[]): string {
+  if (preserved.length === 0) return 'Nothing further needs to be preserved for this outcome.';
+  if (preserved.length === 1) return `Your ${preserved[0]} is saved.`;
+  return `Your ${preserved.slice(0, -1).join(', ')} and ${preserved[preserved.length - 1]} are saved.`;
+}
+
+export function RecoveryPanel({ draftId }: { draftId: string }) {
+  const router = useRouter();
+  const state = useSessionStore();
+  const draft = state.draft?.id === draftId ? state.draft : null;
+  const frontend = getDemoFrontendState({ session: state.session, draft, savedPassengers: state.savedPassengers, foodCart: state.foodCart, serviceRequests: state.serviceRequests, assistant: state.assistant });
+
+  if (!draft) return <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6"><ErrorState title="This booking draft is not available" body="Choose a train again. Saved passenger profiles remain available." preserved={['saved passengers']} altAction={{ label: 'Choose a train', href: '/plan/results' }} /></div>;
+  if (frontend.kind === 'unavailable') return <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6"><ErrorState title="This journey is unavailable" body={frontend.error.message} preserved={frontend.error.preserved ?? []} altAction={{ label: 'Choose another train', href: '/plan/results' }} /></div>;
+
+  const payment = frontend.payment;
+  const atRisk = isMoneyAtRisk(payment.state);
+
+  let actionLabel = payment.safeActionLabel;
+  let onAction: () => void;
+  if (atRisk) {
+    onAction = () => state.advanceClock(CHECK_STATUS_ADVANCE_MIN);
+  } else if (payment.state === 'CONFIRMED') {
+    onAction = () => router.push('/journey');
+  } else if (payment.state === 'REFUND_PENDING') {
+    onAction = () => router.push(`/journey/${frontend.activeJourney.id}/refund`);
+  } else if (payment.state === 'INVENTORY_LOST') {
+    onAction = () => router.push('/plan/results');
+  } else {
+    // PAYMENT_FAILED (or any unreachable-here state) never gets a Pay
+    // button on this screen — the safe action is a plain route change.
+    actionLabel = 'Return to booking';
+    onAction = () => router.push(`/book/${draftId}/pay`);
+  }
+
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:px-6">
+      <div>
+        <p className="text-sm font-medium text-action">Payment recovery</p>
+        <h1 className="mt-1 text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">{payment.title}</h1>
+        <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-slate">{payment.state}</p>
+      </div>
+
+      {payment.doNotPayAgain ? (
+        <section aria-labelledby="do-not-pay-heading" className="rounded-xl border border-divider bg-white p-4">
+          <p id="do-not-pay-heading" className="text-base font-semibold text-navy">Do not pay again</p>
+          <p className="mt-2 text-sm text-slate">{payment.meaning}</p>
+        </section>
+      ) : (
+        <section className="rounded-xl border border-divider bg-white p-4">
+          <p className="text-sm text-slate">{payment.meaning}</p>
+        </section>
+      )}
+
+      <section aria-labelledby="transaction-heading" className="rounded-xl border border-divider bg-white p-4">
+        <h2 id="transaction-heading" className="text-lg font-semibold text-navy">Transaction details</h2>
+        <dl className="mt-3 flex flex-col gap-2 text-sm">
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-slate">Transaction reference</dt>
+            <dd className="break-all text-right font-medium text-navy">{payment.transactionRef}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-slate">Idempotency key</dt>
+            <dd className="break-all text-right text-xs text-slate">{payment.idempotencyKey}</dd>
+          </div>
+        </dl>
+        <Freshness className="mt-3" observed={observed(payment.state, frontend.paymentAttempt.at)} now={frontend.now} />
+      </section>
+
+      <section aria-labelledby="preserved-heading" className="rounded-xl border border-divider bg-white p-4">
+        <h2 id="preserved-heading" className="text-lg font-semibold text-navy">What is saved</h2>
+        <p className="mt-2 text-sm text-slate">{preservedSummary(payment.preserved)}</p>
+      </section>
+
+      <section aria-labelledby="reconciliation-heading" className="rounded-xl border border-divider bg-white p-4">
+        <h2 id="reconciliation-heading" className="text-lg font-semibold text-navy">Reconciliation</h2>
+        <RailProgress className="mt-4" orientation="vertical" steps={payment.reconciliation} />
+      </section>
+
+      <Button variant="primary" fullWidth onClick={onAction}>{actionLabel}</Button>
+    </div>
+  );
+}

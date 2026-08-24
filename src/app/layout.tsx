@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Noto_Sans_Devanagari, Poppins } from 'next/font/google';
 
 import { AppShell } from '@/components/shell';
+import { ServiceWorkerRegister } from '@/components/pwa/ServiceWorkerRegister';
 
 import './globals.css';
 
@@ -20,7 +21,11 @@ const devanagari = Noto_Sans_Devanagari({
 export const metadata: Metadata = {
   title: 'Yaatri',
   description:
-    'An independent companion for Indian Railways passengers — plan, compare, book, travel and resolve, in one continuous journey. Hackathon prototype; all data simulated.',
+    'Yaatri is an independent railway travel prototype — plan, compare, book, travel and resolve in one continuous journey. Not affiliated with Indian Railways or IRCTC; all data simulated.',
+  icons: {
+    icon: '/images/brand/bhartiya-rail-mark.png',
+  },
+  manifest: '/manifest.json',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
@@ -29,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body
         className={`${poppins.variable} ${devanagari.variable} font-[family-name:var(--font-poppins)] antialiased bg-canvas text-ink`}
       >
+        <ServiceWorkerRegister />
         <AppShell>{children}</AppShell>
       </body>
     </html>

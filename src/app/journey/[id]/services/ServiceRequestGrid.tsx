@@ -1,0 +1,203 @@
+'use client';
+
+import { useState, type ComponentType, type ReactNode, type SVGProps } from 'react';
+
+import {
+  CleaningIcon,
+  ElderlyAssistanceIcon,
+  FoodIcon,
+  LinenIcon,
+  MedicalIcon,
+  PorterIcon,
+  SecurityIcon,
+  TemperatureIcon,
+  WaterIcon,
+  WheelchairIcon,
+} from '@/components/icons';
+import { ServiceRequestCard } from '@/components/journey';
+import { BottomSheet, Button, EmptyState, ErrorState } from '@/components/ui';
+import { isServiceOpen, isUrgent, type ServiceKind } from '@/domain/services/machine';
+import type { ServiceRequest } from '@/domain/services/types';
+import { demoId } from '@/domain/shared/primitives';
+import { getDemoFrontendState } from '@/lib/demo-view-models';
+import { useSessionStore } from '@/store/session';
+
+export interface ServiceRequestGridProps {
+  readonly journeyId: string;
+}
+
+const ICON: Record<ServiceKind, ComponentType<SVGProps<SVGSVGElement>>> = {
+  food: FoodIcon,
+  cleaning: CleaningIcon,
+  water: WaterIcon,
+  linen: LinenIcon,
+  temperature: TemperatureIcon,
+  porter: PorterIcon,
+  wheelchair: WheelchairIcon,
+  'elderly-assistance': ElderlyAssistanceIcon,
+  medical: MedicalIcon,
+  security: SecurityIcon,
+};
+
+const ETA_MIN: Record<ServiceKind, number | null> = {
+  food: null,
+  cleaning: 10,
+  water: 6,
+  linen: 9,
+  temperature: 7,
+  porter: 12,
+  wheelchair: 8,
+  'elderly-assistance': 8,
+  medical: null,
+  security: null,
+};
+
+const MEANING: Record<ServiceKind, string> = {
+  food: 'Order a meal for delivery at an upcoming stop.',
+  cleaning: 'Staff will clean your berth area.',
+  water: 'A bottle of drinking water will be brought to your berth.',
+  linen: 'Fresh linen or a blanket will be brought to your berth.',
+  temperature: 'Staff will check and adjust the coach temperature.',
+  porter: 'A porter will help carry your luggage at the next stop.',
+  wheelchair: 'Staff will bring a wheelchair to assist you.',
+  'elderly-assistance': 'Staff will assist an elderly passenger at your berth.',
+  medical: 'Onboard medical help will be sent to your berth immediately.',
+  security: 'Onboard security will be sent to your berth immediately.',
+};
+
+function Shell({ children }: { children: ReactNode }) {
+  return <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:px-6">{children}</div>;
+}
+
+export function ServiceRequestGrid({ journeyId }: ServiceRequestGridProps) {
+  const state = useSessionStore();
+  const upsertServiceRequest = useSessionStore((store) => store.upsertServiceRequest);
+  const [openKind, setOpenKind] = useState<ServiceKind | null>(null);
+
+  const frontend = getDemoFrontendState({
+    session: state.session,
+    draft: state.draft,
+    savedPassengers: state.savedPassengers,
+    foodCart: state.foodCart,
+    serviceRequests: state.serviceRequests,
+    assistant: state.assistant,
+  });
+
+  if (frontend.kind === 'unavailable') {
+    return (
+      <Shell>
+        <ErrorState title="Onboard services are unavailable" body={frontend.error.message} preserved={frontend.error.preserved ?? []} altAction={{ label: 'Go to trips', href: '/journey' }} />
+      </Shell>
+    );
+  }
+
+  if (frontend.activeJourney.id !== journeyId) {
+    return (
+      <Shell>
+        <ErrorState title="This journey isn't available" body="It may have been reset in this demo." preserved={['saved trips']} altAction={{ label: 'Go to trips', href: '/journey' }} />
+      </Shell>
+    );
+  }
+
+  const { activeJourney, ticket, now, serviceCatalog, serviceRequests } = frontend;
+  const backHref = `/journey/${activeJourney.id}`;
+  const seat = ticket.kind === 'available' ? ticket.value.passengers[0]?.status : null;
+  const berthInfo = seat && (seat.kind === 'CNF' || seat.kind === 'RAC') ? { coach: seat.coach, berth: seat.berth } : null;
+  const pnr = ticket.kind === 'available' ? ticket.value.pnr : '';
+
+  const catalog = serviceCatalog.filter((item) => item.kind !== 'food');
+  const activeCatalogItem = catalog.find((item) => item.kind === openKind) ?? null;
+
+  function existingOpenRequest(kind: ServiceKind): ServiceRequest | null {
+    return serviceRequests.find((request) => request.kind === kind && isServiceOpen(request.state)) ?? null;
+  }
+
+  function submit(kind: ServiceKind) {
+    if (!berthInfo) return;
+    const request: ServiceRequest = {
+      id: demoId('service', `${activeJourney.id}-${kind}`),
+      idempotencyKey: `demo_service_${activeJourney.id}_${kind}`,
+      kind,
+      state: 'REQUESTED',
+      journeyId: activeJourney.id,
+      pnr,
+      coach: berthInfo.coach,
+      berth: berthInfo.berth,
+      requestedAt: now,
+      etaMin: ETA_MIN[kind],
+    };
+    upsertServiceRequest(request);
+    setOpenKind(null);
+  }
+
+  const activeRequests = serviceRequests.filter((request) => isServiceOpen(request.state));
+
+  return (
+    <Shell>
+      <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">Onboard services</h1>
+      <p className="text-sm leading-5 text-slate">
+        Your train, coach and berth are attached automatically — you never need to tell us where you are.
+      </p>
+
+      {!berthInfo ? (
+        <EmptyState title="Services need your seat" body="Requests open once your berth is confirmed." action={{ label: 'Back to journey', href: backHref }} />
+      ) : (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {catalog.map((item) => {
+            const Icon = ICON[item.kind];
+            const urgent = isUrgent(item.kind);
+            const open = existingOpenRequest(item.kind);
+            return (
+              <button
+                key={item.kind}
+                type="button"
+                onClick={() => setOpenKind(item.kind)}
+                className="flex min-h-11 flex-col items-center gap-2 rounded-xl border border-divider bg-white px-3 py-4 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              >
+                <Icon className="h-6 w-6 text-navy" aria-hidden="true" />
+                <span className="text-sm font-medium text-ink">{item.title}</span>
+                {urgent ? <span className="text-xs font-semibold text-emergency">Urgent</span> : null}
+                {open ? <span className="text-xs text-action">Requested</span> : null}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {activeRequests.length > 0 ? (
+        <section className="flex flex-col gap-3" aria-labelledby="active-requests-heading">
+          <h2 id="active-requests-heading" className="text-lg font-semibold text-navy">Your requests</h2>
+          {activeRequests.map((request) => (
+            <ServiceRequestCard key={request.id} request={request} now={now} />
+          ))}
+        </section>
+      ) : null}
+
+      {openKind ? (
+        <BottomSheet open onClose={() => setOpenKind(null)} title={activeCatalogItem?.title ?? 'Service'}>
+          {(() => {
+            const existing = existingOpenRequest(openKind);
+            if (existing) return <ServiceRequestCard request={existing} now={now} />;
+            return (
+              <div className="flex flex-col gap-4 pb-2">
+                <p className="text-sm leading-5 text-slate">{MEANING[openKind]}</p>
+                {isUrgent(openKind) ? <p className="text-sm font-semibold text-emergency">Urgent — sent to staff immediately.</p> : null}
+                <div className="rounded-lg bg-canvas p-3 text-sm text-ink">
+                  <p>{activeJourney.trainNumber} · {activeJourney.trainName}</p>
+                  {berthInfo ? (
+                    <p className="mt-1">
+                      Coach {berthInfo.coach} · Berth {berthInfo.berth}
+                    </p>
+                  ) : null}
+                </div>
+                <Button variant="primary" fullWidth onClick={() => submit(openKind)}>
+                  Request now
+                </Button>
+              </div>
+            );
+          })()}
+        </BottomSheet>
+      ) : null}
+    </Shell>
+  );
+}
