@@ -92,19 +92,19 @@ Reconcile that with "end-to-end thinking" like this: **do not build an admin con
 
 ## 5. Branding — decided, and why
 
-**Decision (24 Aug, confirmed):** the product is **Yaatri**, described as *an independent companion for Indian Railways passengers*. The railway visual world stays. The institutional identity goes.
+**Decision (24 Aug, approved):** the product is **Yaatri**, described as *an independent railway travel app for Indian Railways passengers*. Use only the abstract train-and-track symbol as the independent mark. The institutional identity stays out.
 
 That distinction is the whole point, so hold onto it:
 
 | Keep — this is context | Remove — this is impersonation |
 |---|---|
 | Navy `#17324D` + Signal Orange `#F26A2E` | The भारतीय रेल / INDIAN RAILWAY logotype lockup as *our* mark |
-| The swoosh/track motif, used as Yaatri's own mark | The Ashoka Chakra on the assistant mascot's cap |
+| The abstract train-and-track symbol, used as Yaatri's own mark | The Ashoka Chakra on the assistant mascot's cap |
 | Train and station photography, Vande Bharat livery included | "INDIAN RAILWAY" on the mascot's chest |
 | Real train numbers and names in fixtures (12951 Rajdhani etc.) | "Order through IRCTC eCatering" as if we were IRCTC |
 | Berth schematics, class codes, PNR format, railway grammar | Any framing that reads as an official or endorsed product |
 
-Naming the railway to say *what you work with* is fine. Wearing its logo to say *who you are* is not. Yaatri is a companion for Indian Railways travel; it is not Indian Railways.
+Naming the railway to say *what you work with* is fine. Wearing its logo to say *who you are* is not. Yaatri is an independent app for Indian Railways travel; it is not Indian Railways.
 
 **Why this was not optional.** The brand work already produced would, shipped unchanged, sit directly on the wrong side of two explicit rules.
 
@@ -121,15 +121,15 @@ Naming the railway to say *what you work with* is fine. Wearing its logo to say 
 
 | Change | From | To |
 |---|---|---|
-| Name | Bhartiya Rail / Indian Railway | **Yaatri** (यात्री) |
-| Mark | Railway logo lockup | Yaatri wordmark + the existing swoosh, no Devanagari government name |
+| Name | Bhartiya Rail / Indian Railway | **Yaatri** |
+| Mark | Railway logo lockup | Abstract train-and-track symbol only; no Devanagari government name |
 | Mascot | Cap with Ashoka Chakra, "INDIAN RAILWAY" on chest | Same mascot, plain navy cap, no national emblem, no chest wordmark |
 | Food footer | "Order through IRCTC eCatering" | "Simulated catering partner — demo data" |
-| Every page footer | — | *"Yaatri is an independent hackathon prototype and a companion for Indian Railways passengers. Not affiliated with, endorsed by, or connected to Indian Railways or IRCTC. All data is simulated."* |
+| Every page footer | — | *"Yaatri is an independent railway travel prototype. Not affiliated with, endorsed by, or connected to Indian Railways or IRCTC. All data is simulated."* |
 | Train photography | Coaches liveried "INDIAN RAILWAY" | **Keep.** Depicting real trains is fine — it is logo-as-our-identity that is the problem, not the existence of trains. |
 | Train numbers and names | 12951 Mumbai Rajdhani etc. | **Keep.** Naming real trains is descriptive, and it makes the fixtures feel true. |
 
-**"Yaatri" is also the better product name.** The thesis is that a passenger should never have to know which railway department owns a service. Naming the product after the *institution* contradicts that. Naming it after the *passenger* states it. The tagline follows for free: **"Your journey, end to end."**
+**"Yaatri" is the approved product name.** The thesis is that a passenger should never have to know which railway department owns a service. The product is an independent travel app, not the institution. The tagline follows for free: **"Your journey, end to end."**
 
 Palette, icon pack, berth schematics, food photography and hero imagery all survive untouched. This is a wordmark swap and a find-replace, not a redesign.
 

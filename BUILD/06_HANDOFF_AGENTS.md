@@ -123,7 +123,7 @@ Keyboard · visible focus · semantic controls · SR labels · live regions · 4
 
 ### Compliance
 
-No Ashoka Chakra. No Indian Railways logo lockup. No "IRCTC" used as our own service name. Independence disclaimer in the footer of every page. Every id `demo_`-prefixed. No real Aadhaar, PAN, passwords, OTPs, card numbers or health data — including in fixtures and placeholders.
+The abstract train-and-track symbol is the only approved product mark. Never use the भारतीय रेल / INDIAN RAILWAY lockup, Ashoka/government emblem, or language implying affiliation. No "IRCTC" used as our own service name. Independence disclaimer in the footer of every page. Every id `demo_`-prefixed. No real Aadhaar, PAN, passwords, OTPs, card numbers or health data — including in fixtures and placeholders.
 
 ---
 

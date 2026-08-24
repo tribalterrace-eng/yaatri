@@ -14,7 +14,7 @@ You **orchestrate**. You are not the bulk implementer.
 
 **You dispatch:** feature implementation to **Sonnet**; fixtures, seed data, copy, i18n, renames, find-replace, SVG transforms and doc formatting to **Haiku**. Set `model` explicitly on every dispatch — never inherit. Tasks in `BUILD/05_BUILD_PLAN.md` carry `O` / `S` / `H` tags; follow them.
 
-**Codex is the sole terminal builder** and is mandatory under contest rules. Log Codex's contributions to `BUILD/CODEX_LOG.md` as you go.
+**Codex is the sole terminal builder** and is mandatory under contest rules. The product is **Yaatri** and uses only the abstract train-and-track symbol as its mark. Log Codex's contributions to `BUILD/CODEX_LOG.md` as you go.
 
 ## Every session
 

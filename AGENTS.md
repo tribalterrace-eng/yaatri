@@ -14,7 +14,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Everything below is project law. It applies to Claude, Codex, Antigravity, and every other agent in this repo.
 
-**Project:** Yaatri — an independent companion for Indian Railways passengers.
+**Project:** Yaatri — an independent railway travel app for Indian Railways passengers.
 **Contest:** Build What Moves India (Varun Mayya × OpenAI).
 **Deadline:** Fri 28 Aug 2026, 20:00 IST. Ship by 18:00 IST.
 
@@ -87,7 +87,7 @@ Tasks in `BUILD/05_BUILD_PLAN.md` are tagged `O` / `S` / `H`. Follow the tags.
 
 **Shared primitives only.** No page-specific colours, arbitrary radii, one-off status widgets, locally invented domain types, or a second `TrainRow`.
 
-**Compliance.** No Ashoka Chakra. No भारतीय रेल logotype as our mark. No "IRCTC" used as our own service name. Independence disclaimer in every page footer. All ids `demo_`-prefixed. No real Aadhaar, PAN, passwords, OTPs or card numbers — including in fixtures.
+**Compliance.** The abstract train-and-track symbol is the only approved mark. Never use the भारतीय रेल / INDIAN RAILWAY lockup, Ashoka/government emblem, or any treatment implying affiliation. No "IRCTC" used as our own service name. Independence disclaimer in every page footer. All ids `demo_`-prefixed. No real Aadhaar, PAN, passwords, OTPs or card numbers — including in fixtures.
 
 ---
 

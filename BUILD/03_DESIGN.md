@@ -2,7 +2,7 @@
 
 Tokens, components, assets. Every conflict from the old documents is resolved here. This file wins.
 
-**The visual foundation is drawn:** [Yaatri Design Foundation](https://claude.ai/code/artifact/6d066c50-d0ee-49fe-bf3a-03585fc5ff83) — three pages. *Foundations* (the design system + component library) is what you build from; *Mobile* and *Desktop* show how it composes. Source artboards live in `design/*.dc.html`; re-seed from those to change anything.
+**The visual foundation is drawn:** [Yaatri Design Foundation](https://claude.ai/code/artifact/6d066c50-d0ee-49fe-bf3a-03585fc5ff83) — three pages. *Foundations* (the design system + component library) is what you build from; *Mobile* and *Desktop* show how it composes. Source artboards live in `design/*.dc.html`; re-seed from those to change anything. The only approved product mark is the abstract train-and-track symbol; never ship an institutional lockup or government emblem.
 
 ---
 
@@ -199,8 +199,8 @@ Use on `/train/[trainId]` to explain what a class *is*. **They are explanatory s
 Several hero images, two pairs of exact duplicates. Pick **two** and delete the rest from the build — a 2MB hero on 3G is a usability failure the judges will feel directly. Convert to WebP, ≤200KB, `loading="lazy"` below the fold.
 
 ### Do not ship as-is
-- **Logo lockup sheet** — carries the Indian Railways name and mark. See `01_BRIEF.md §5`.
-- **Assistant mascot sheet** — remove the Ashoka Chakra from the cap and "INDIAN RAILWAY" from the chest before use. The mascot itself is good and worth keeping.
+- **Logo lockup sheet** — carries the Indian Railways name and mark; do not ship it. Use only the approved abstract train-and-track symbol.
+- **Assistant mascot sheet** — sanitize before use: remove the Ashoka/government emblem from the cap and all institutional chest wording. The mascot itself is good and worth keeping.
 - **Food menu sheet footer** — reads "Order through IRCTC eCatering". Replace with "Simulated catering partner".
 
 ---

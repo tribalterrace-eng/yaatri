@@ -44,7 +44,7 @@ Changing any of these costs a rebuild. They are closed unless a rule forces them
 
 | ID | Decision | Value | Why |
 |---|---|---|---|
-| D1 | Product name | **Yaatri** (यात्री — "passenger") — *an independent companion for Indian Railways passengers* | **Confirmed 24 Aug.** The railway visual world stays: navy/orange, the swoosh, trains, stations, berth schematics. What goes is only what claims to *be* the institution — the भारतीय रेल logotype lockup, the Ashoka Chakra on the mascot, "Order through IRCTC eCatering". See 01_BRIEF §5. |
+| D1 | Product name | **Yaatri** — *an independent railway travel app for Indian Railways passengers* | **Approved 24 Aug.** Use only the abstract train-and-track symbol as the independent mark. Never use the भारतीय रेल / INDIAN RAILWAY lockup, Ashoka/government emblem, or language implying affiliation. See 01_BRIEF §5. |
 | D2 | Primary build agent | **Codex** | Codex is **mandatory** per contest FAQ. Not a preference. |
 | D3 | Build process | **Codex is the sole terminal builder**; Claude orchestrates | Required by the contest; any additional tools are disclosed in the submission. See 06. |
 | D4 | Runtime AI | **OpenAI model, server-side only**, with deterministic fallback | Reinforces "powered by an OpenAI model". Demo must survive an API outage. |
@@ -97,7 +97,7 @@ If a day runs short, protect these in order. Everything else is negotiable.
 1. **Train comparison** — the surface the judge spends the most time on.
 2. **Payment uncertainty recovery** — the emotional core, and the thing no other entry will build.
 3. **Journey Space + offline ticket** — the signature, and the on-stage money shot.
-4. **Assistant → native UI handoff** — proof the AI is a companion, not a chatbot wrapper.
+4. **Assistant → native UI handoff** — proof the AI supports the product, rather than wrapping it in a chatbot.
 
 ---
 
@@ -110,5 +110,6 @@ Live in `../assets/`. Inventory and usage rules in `03_DESIGN.md §7`.
 - 12 food photos, 800×400 WebP (`Indian_Railway_Food_Assets_12_WebP/`)
 - Design-system sheet, iconography sheet, 10-screen UI concept sheet
 - Hero photography (several near-duplicates — pick 2, ignore the rest)
-- Assistant mascot sheet — **needs the Ashoka Chakra removed before use**
+- Approved mark — abstract train-and-track symbol only; never use the भारतीय रेल / INDIAN RAILWAY lockup or government emblem
+- Assistant mascot sheet — **sanitize before use: remove the Ashoka/government emblem and institutional chest wording**
 - Logo lockup sheet — **do not ship as-is.** See D1.
