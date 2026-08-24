@@ -53,11 +53,11 @@ If a day runs over, cut from the bottom of the must-ship list. **Never** cut Com
   Transform all 25 SVGs: `#17324D` → `currentColor`, `#F26A2E` → `var(--icon-accent, #F26A2E)`. Export as React components. Wire Lucide per `ICON_MAPPING.json`.
   *Test:* an icon rendered inside a coloured parent inherits that colour.
 
-- [ ] **D0-8 · Fixtures** — `H`
+- [x] **D0-8 · Fixtures** — `H`
   4 routes, ~20 stations, ~12 trains with real-shaped timetables, class/quota matrix, fares in paise, 12 food items mapped to the existing WebP files.
   *Acceptance:* no real PNRs, no real personal data, every id `demo_`-prefixed.
 
-- [ ] **D0-9 · Scenario engine + reset** — `O`
+- [x] **D0-9 · Scenario engine + reset** — `O`
   Immutable fixtures + deterministic overlay + session state. All 12 scenarios from `02_SPEC.md §5`. No `Math.random()`, no `Date.now()` in scenario logic.
   *Test:* same scenario twice from reset produces byte-identical state.
 
