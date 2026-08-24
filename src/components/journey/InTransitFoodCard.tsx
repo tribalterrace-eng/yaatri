@@ -1,0 +1,150 @@
+'use client';
+
+import type { ReactElement } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+
+import { FoodIcon } from '@/components/icons';
+import type { DemoJourneyViewModel, DemoTicketState } from '@/lib/demo-view-models';
+import { FOOD_ITEMS, FOOD_OUTLETS } from '@/mocks/fixtures/food';
+import { formatINR } from '@/domain/shared/primitives';
+import { useSessionStore } from '@/store/session';
+
+export interface InTransitFoodCardProps {
+  readonly journey: DemoJourneyViewModel;
+  readonly ticket?: DemoTicketState;
+}
+
+export function InTransitFoodCard({ journey, ticket }: InTransitFoodCardProps): ReactElement {
+  const foodCart = useSessionStore((state) => state.foodCart);
+  const setFoodCart = useSessionStore((state) => state.setFoodCart);
+
+  const nextStop = journey.snapshot.nextStop.value;
+  const cutoffMin = journey.snapshot.foodCutoffMin;
+  const outlet = nextStop ? FOOD_OUTLETS.find((candidate) => candidate.stationCode === nextStop.stationCode) ?? FOOD_OUTLETS[0] : FOOD_OUTLETS[0];
+
+  const featuredItems = FOOD_ITEMS.filter((item) => outlet.items.includes(item.id)).slice(0, 4);
+
+  // Derive passenger seat if available
+  const seat = ticket && ticket.kind === 'available' ? ticket.value.passengers[0]?.status : null;
+  const berthLabel = seat && (seat.kind === 'CNF' || seat.kind === 'RAC') ? `Coach ${seat.coach} · Berth ${seat.berth}` : null;
+
+  const targetStationName = nextStop?.stationName ?? 'Next Station';
+
+  const cartLines = foodCart?.lines ?? [];
+
+  const addItemToCart = (itemId: string) => {
+    const item = FOOD_ITEMS.find((f) => f.id === itemId);
+    const unitPriceP = item?.priceP ?? 0;
+    const existing = cartLines.find((line) => line.itemId === itemId);
+    const nextLines = existing
+      ? cartLines.map((line) => (line.itemId === itemId ? { ...line, quantity: line.quantity + 1 } : line))
+      : [...cartLines, { itemId, quantity: 1, unitPriceP }];
+
+    setFoodCart({
+      journeyId: journey.id,
+      deliveryStation: nextStop?.stationCode ?? outlet.stationCode,
+      outletId: outlet.id,
+      lines: nextLines,
+    });
+  };
+
+  return (
+    <section className="flex flex-col gap-3 rounded-xl border border-divider bg-white p-4 sm:p-5" aria-labelledby="in-transit-food-heading">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FFF1E9]">
+            <FoodIcon className="h-5 w-5 text-orange" aria-hidden="true" />
+          </div>
+          <div>
+            <h2 id="in-transit-food-heading" className="text-base font-semibold text-navy sm:text-lg">
+              Order food to {targetStationName}
+            </h2>
+            <p className="tabular text-xs text-slate">
+              {cutoffMin > 0 ? `${cutoffMin} minutes left to order` : 'Cutoff approaching'} · {outlet.name}
+            </p>
+          </div>
+        </div>
+
+        <Link
+          href={`/journey/${journey.id}/food`}
+          className="shrink-0 text-xs font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] sm:text-sm"
+        >
+          View full menu →
+        </Link>
+      </div>
+
+      {berthLabel ? (
+        <div className="flex items-center gap-2 rounded-lg bg-[var(--canvas)] px-3 py-1.5 text-xs text-slate">
+          <span className="h-2 w-2 rounded-full bg-cnf" aria-hidden="true" />
+          <span>
+            Delivering directly to your seat: <strong className="font-medium text-navy">{berthLabel}</strong>
+          </span>
+        </div>
+      ) : null}
+
+      {/* Featured Items Horizontal Carousel */}
+      <div className="mt-1 flex gap-3 overflow-x-auto pb-2 pt-1" role="region" aria-label="Popular Meals for Next Stop">
+        {featuredItems.map((item) => {
+          const inCart = cartLines.find((line) => line.itemId === item.id);
+          return (
+            <div
+              key={item.id}
+              className="flex w-[160px] shrink-0 flex-col justify-between rounded-lg border border-divider bg-white p-2.5 transition-shadow hover:shadow-sm sm:w-[180px]"
+            >
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-[var(--canvas)]">
+                <Image
+                  src={`/images/food/${item.image}`}
+                  alt={item.name}
+                  fill
+                  sizes="180px"
+                  className="object-cover"
+                  loading="lazy"
+                />
+                <span
+                  className={`absolute left-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded bg-white shadow-xs ${
+                    item.veg ? 'text-cnf' : 'text-cancelled'
+                  }`}
+                  title={item.veg ? 'Pure Veg' : 'Non-Veg'}
+                  aria-label={item.veg ? 'Pure Vegetarian' : 'Non-Vegetarian'}
+                >
+                  <span className={`h-2 w-2 rounded-full ${item.veg ? 'bg-cnf' : 'bg-cancelled'}`} />
+                </span>
+              </div>
+
+              <div className="mt-2 flex flex-col gap-1">
+                <h3 className="line-clamp-1 text-xs font-medium text-navy" title={item.name}>
+                  {item.name}
+                </h3>
+                <div className="flex items-center justify-between pt-1">
+                  <span className="tabular text-xs font-bold text-navy">{formatINR(item.priceP)}</span>
+                  <button
+                    type="button"
+                    onClick={() => addItemToCart(item.id)}
+                    className="flex h-7 items-center rounded-md border border-[#C9D8F5] bg-white px-2 text-[11px] font-semibold text-action hover:bg-[rgba(47,107,255,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                  >
+                    {inCart ? `Add (${inCart.quantity})` : '+ Add'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {cartLines.length > 0 ? (
+        <div className="mt-1 flex items-center justify-between rounded-lg bg-[#EAF1FF] px-3.5 py-2.5 text-xs text-[#1E3A8A]">
+          <span>
+            <strong className="font-semibold">{cartLines.reduce((sum, l) => sum + l.quantity, 0)} items</strong> in cart
+          </span>
+          <Link
+            href={`/journey/${journey.id}/food`}
+            className="font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          >
+            Review Cart & Checkout →
+          </Link>
+        </div>
+      ) : null}
+    </section>
+  );
+}

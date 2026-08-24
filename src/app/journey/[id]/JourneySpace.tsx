@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import Link from 'next/link';
 
-import { JourneySummaryCard, StationTimeline, TicketCard, WakeUpAlertCard } from '@/components/journey';
+import { InTransitFoodCard, JourneyLiveHeader, JourneySummaryCard, StationTimeline, TicketCard, WakeUpAlertCard } from '@/components/journey';
 import { FoodIcon, SupportIcon } from '@/components/icons';
 import { Freshness } from '@/components/rail';
 import { EmptyState, ErrorState } from '@/components/ui';
@@ -91,6 +91,8 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
     <Shell>
       <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">Journey Space</h1>
 
+      <JourneyLiveHeader journey={activeJourney} />
+
       {activeJourney.offline ? (
         <p role="status" className="rounded-lg bg-[var(--bg-info)] px-3 py-2 text-sm leading-5 text-info-text">
           Offline · Live position, delay and platform may not reflect the latest update. Your ticket below is safe.
@@ -107,6 +109,9 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
           <p className="mt-2 text-sm leading-5 text-slate">{ticket.meaning}</p>
         </section>
       )}
+
+      {/* In-Transit Dining Tray with Station Cutoff & Dishes */}
+      <InTransitFoodCard journey={activeJourney} ticket={ticket} />
 
       <section className="rounded-xl border border-divider bg-white p-4" aria-labelledby="route-heading">
         <h2 id="route-heading" className="text-lg font-semibold text-navy">Route</h2>

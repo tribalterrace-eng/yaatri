@@ -170,6 +170,32 @@ describe('Onboard services', () => {
     expect(requests).toHaveLength(1);
     expect(requests[0]).toMatchObject({ kind: 'women-safety', coach: status.coach, berth: status.berth, state: 'REQUESTED' });
   });
+
+  it('renders the dark navy live header and in-transit food card with quick add', () => {
+    const session = freshSession('happy_path_confirmed');
+    useSessionStore.setState({ session, demoJourneyActive: true });
+    const frontend = getDemoFrontendState(session);
+    if (frontend.kind !== 'ready') throw new Error('scenario setup failed');
+
+    render(<JourneySpace journeyId={frontend.activeJourney.id} />);
+
+    // 1. Live Header rendered with train info and phase
+    expect(screen.getByText('Live Status')).toBeInTheDocument();
+    expect(screen.getAllByText(/12951 · Mumbai Rajdhani/).length).toBeGreaterThan(0);
+
+    // 2. In-Transit Food Card rendered with station cutoff and dish carousel
+    expect(screen.getByRole('heading', { name: /Order food to/i })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /Popular Meals for Next Stop/i })).toBeInTheDocument();
+
+    // 3. Quick-adding a meal updates store foodCart
+    const addButtons = screen.getAllByRole('button', { name: /\+ Add/i });
+    expect(addButtons.length).toBeGreaterThan(0);
+    fireEvent.click(addButtons[0]);
+
+    const updatedCart = useSessionStore.getState().foodCart;
+    expect(updatedCart).not.toBeNull();
+    expect(updatedCart?.lines.length).toBeGreaterThan(0);
+  });
 });
 
 describe('Top-level Services', () => {
