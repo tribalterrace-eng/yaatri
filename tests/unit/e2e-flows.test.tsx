@@ -33,9 +33,11 @@ import FoodPage from '@/app/journey/[id]/food/page';
 import OnboardServicesPage from '@/app/journey/[id]/services/page';
 import CancelPage from '@/app/journey/[id]/cancel/page';
 import RefundPage from '@/app/journey/[id]/refund/page';
+import { PaymentForm } from '@/app/book/[draftId]/pay/PaymentForm';
 import { AssistantSheet } from '@/components/assistant/AssistantSheet';
 
 import type { BookingDraft } from '@/domain/booking/types';
+import { quoteFor } from '@/domain/rail/service';
 import type { SearchSelection } from '@/domain/rail/types';
 import { demoId, formatINR, iso } from '@/domain/shared/primitives';
 import { getDemoFrontendState, type DemoFrontendReadyState } from '@/lib/demo-view-models';
@@ -244,6 +246,53 @@ describe('Yaatri E2E Flow Verification (Flows A–F)', () => {
       const foodLink = screen.getByRole('link', { name: /See food options/i });
       expect(foodLink).toBeInTheDocument();
       expect(foodLink).toHaveAttribute('href', expect.stringContaining('/food'));
+    });
+  });
+
+  describe('Flow G: Booking Payment Commits Journey to Session Store', () => {
+    it('commits booking on payment success, activates demoJourneyActive, and enables /journey and /services', () => {
+      const quotedDraft: BookingDraft = {
+        ...defaultDraft,
+        state: 'QUOTED',
+        quote: quoteFor({ trainId: defaultDraft.trainId, selection: defaultDraft.selection }, freshSession('happy_path_confirmed')),
+      };
+
+      useSessionStore.setState({
+        session: freshSession('happy_path_confirmed'),
+        draft: quotedDraft,
+        savedPassengers: [],
+        foodCart: null,
+        serviceRequests: [],
+        assistant: null,
+        demoJourneyActive: false,
+      });
+
+      expect(useSessionStore.getState().demoJourneyActive).toBe(false);
+
+      // 1. Render PaymentForm and submit payment
+      const { unmount: unmountPayment } = render(<PaymentForm draftId={quotedDraft.id} />);
+      fireEvent.click(screen.getByRole('button', { name: /^Pay/i }));
+
+      // Assert state committed to session
+      const state = useSessionStore.getState();
+      expect(state.demoJourneyActive).toBe(true);
+      expect(state.session.bookingState).toBe('CONFIRMED');
+      expect(state.session.bookingId).toBe('demo_booking_12951');
+      expect(screen.getByRole('heading', { name: 'Booking confirmed' })).toBeInTheDocument();
+      unmountPayment();
+
+      // 2. /journey now renders the active trip (Mumbai Rajdhani + CNF)
+      setRouteParams({ id: 'demo_journey_booking-12951' });
+      const { unmount: unmountJourney } = render(<JourneyDetailPage />);
+      expect(screen.getByRole('heading', { name: 'Journey Space' })).toBeInTheDocument();
+      expect(screen.getAllByText(/Mumbai Rajdhani/i).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/CNF/i).length).toBeGreaterThan(0);
+      unmountJourney();
+
+      // 3. /services now renders the service catalog
+      render(<OnboardServicesPage />);
+      expect(screen.getByRole('heading', { name: 'Onboard services' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Water/i })).toBeInTheDocument();
     });
   });
 });

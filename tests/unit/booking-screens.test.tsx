@@ -48,6 +48,88 @@ describe('PassengersForm', () => {
   });
 });
 
+import { PaymentForm } from '@/app/book/[draftId]/pay/PaymentForm';
+
+describe('PaymentForm — recordBooking commitment', () => {
+  const quotedDraft: BookingDraft = {
+    ...draft,
+    state: 'QUOTED',
+    quote: quoteFor({ trainId: draft.trainId, selection: draft.selection }, freshSession('happy_path_confirmed')),
+    passengers: [
+      {
+        id: demoId('passenger', '1'),
+        name: 'Asha Demo',
+        age: 28,
+        gender: 'female',
+        berthPreference: 'lower',
+        nationality: 'IN',
+        isInfant: false,
+      },
+    ],
+  };
+
+  it('commits booking to session store on success and activates demo journey', () => {
+    useSessionStore.setState({
+      session: freshSession('happy_path_confirmed'),
+      draft: quotedDraft,
+      savedPassengers: [],
+      demoJourneyActive: false,
+    });
+
+    render(<PaymentForm draftId={quotedDraft.id} />);
+    expect(useSessionStore.getState().demoJourneyActive).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: /^Pay/i }));
+
+    const state = useSessionStore.getState();
+    expect(state.demoJourneyActive).toBe(true);
+    expect(state.session.bookingState).toBe('CONFIRMED');
+    expect(state.session.bookingId).toBe('demo_booking_12951');
+
+    expect(screen.getByRole('heading', { name: 'Booking confirmed' })).toBeInTheDocument();
+    expect(screen.getByText('Your simulated ticket is ready.')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'View ticket' }));
+    expect(push).toHaveBeenCalledWith('/journey');
+  });
+
+  it('does not record booking on failed payment and preserves demoJourneyActive: false', () => {
+    useSessionStore.setState({
+      session: { ...freshSession('payment_failed_retry_success'), clockMin: 0 },
+      draft: quotedDraft,
+      savedPassengers: [],
+      demoJourneyActive: false,
+    });
+
+    render(<PaymentForm draftId={quotedDraft.id} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /^Pay/i }));
+
+    const state = useSessionStore.getState();
+    expect(state.demoJourneyActive).toBe(false);
+    expect(state.session.bookingState).toBe(null);
+    expect(screen.getByRole('heading', { name: 'Payment did not complete' })).toBeInTheDocument();
+  });
+
+  it('does not record booking on lost inventory and preserves demoJourneyActive: false', () => {
+    useSessionStore.setState({
+      session: freshSession('tatkal_inventory_lost'),
+      draft: quotedDraft,
+      savedPassengers: [],
+      demoJourneyActive: false,
+    });
+
+    render(<PaymentForm draftId={quotedDraft.id} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /^Pay/i }));
+
+    const state = useSessionStore.getState();
+    expect(state.demoJourneyActive).toBe(false);
+    expect(state.session.bookingState).toBe(null);
+    expect(screen.getByRole('heading', { name: 'This berth is no longer available' })).toBeInTheDocument();
+  });
+});
+
 describe('TrainDetail booking entry', () => {
   it('creates a persisted quoted draft and enters its passenger route', async () => {
     const selection = { from: 'BCT', to: 'NDLS', date: '2026-08-24', trainClass: '3A' as const, quota: 'GN' as const, passengers: 1 };

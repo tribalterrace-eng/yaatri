@@ -35,9 +35,9 @@ function recoveryFrontend(scenarioId: ScenarioId, clockMin: number): { readonly 
   return { session, frontend };
 }
 
-function setRecoverySession(scenarioId: ScenarioId, clockMin: number) {
+function setRecoverySession(scenarioId: ScenarioId, clockMin: number, demoJourneyActive = false) {
   const { session, frontend } = recoveryFrontend(scenarioId, clockMin);
-  useSessionStore.setState({ session, draft, savedPassengers: [], foodCart: null, serviceRequests: [], assistant: null, demoJourneyActive: true });
+  useSessionStore.setState({ session, draft, savedPassengers: [], foodCart: null, serviceRequests: [], assistant: null, demoJourneyActive });
   return frontend;
 }
 
@@ -47,7 +47,7 @@ describe('RecoveryPanel', () => {
   });
 
   it('shows "Do not pay again", the transaction reference, preserved data, the reconciliation rail, a Check status action, and no Pay button while payment is unknown', () => {
-    const frontend = setRecoverySession('payment_unknown_reconciled_confirmed', 0);
+    const frontend = setRecoverySession('payment_unknown_reconciled_confirmed', 0, false);
     render(<RecoveryPanel draftId={draft.id} />);
 
     expect(screen.getByText('Do not pay again')).toBeInTheDocument();
@@ -59,10 +59,11 @@ describe('RecoveryPanel', () => {
     expect(screen.getByText('Outcome')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Check status' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /pay/i })).not.toBeInTheDocument();
+    expect(useSessionStore.getState().demoJourneyActive).toBe(false);
   });
 
   it('never shows a pay or retry affordance while reconciling either', () => {
-    setRecoverySession('payment_unknown_reconciled_confirmed', 2);
+    setRecoverySession('payment_unknown_reconciled_confirmed', 2, false);
     render(<RecoveryPanel draftId={draft.id} />);
 
     expect(screen.getByText('RECONCILING')).toBeInTheDocument();
@@ -71,14 +72,19 @@ describe('RecoveryPanel', () => {
     expect(screen.queryByRole('button', { name: /pay/i })).not.toBeInTheDocument();
   });
 
-  it('reaches CONFIRMED by clicking Check status, dropping the do-not-pay banner in favour of View ticket, with no pay button at any point', () => {
-    setRecoverySession('payment_unknown_reconciled_confirmed', 0);
+  it('reaches CONFIRMED by clicking Check status, activating journey in session, with no pay button at any point', () => {
+    setRecoverySession('payment_unknown_reconciled_confirmed', 0, false);
     render(<RecoveryPanel draftId={draft.id} />);
 
     expect(screen.getByText('PAYMENT_UNKNOWN')).toBeInTheDocument();
+    expect(useSessionStore.getState().demoJourneyActive).toBe(false);
+
     fireEvent.click(screen.getByRole('button', { name: 'Check status' }));
 
     expect(useSessionStore.getState().session.clockMin).toBe(3);
+    expect(useSessionStore.getState().demoJourneyActive).toBe(true);
+    expect(useSessionStore.getState().session.bookingState).toBe('CONFIRMED');
+
     expect(screen.getByText('CONFIRMED')).toBeInTheDocument();
     expect(screen.queryByText('Do not pay again')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /pay/i })).not.toBeInTheDocument();
@@ -87,11 +93,15 @@ describe('RecoveryPanel', () => {
     expect(push).toHaveBeenCalledWith('/journey');
   });
 
-  it('reaches REFUND_PENDING with a View refund timeline action and no pay button', () => {
-    setRecoverySession('payment_unknown_refund_pending', 3);
+  it('reaches REFUND_PENDING with a View refund timeline action and no pay button and does not activate journey', () => {
+    setRecoverySession('payment_unknown_refund_pending', 0, false);
     render(<RecoveryPanel draftId={draft.id} />);
 
+    fireEvent.click(screen.getByRole('button', { name: 'Check status' }));
+
     expect(screen.getByText('REFUND_PENDING')).toBeInTheDocument();
+    expect(useSessionStore.getState().demoJourneyActive).toBe(false);
+    expect(useSessionStore.getState().session.bookingState).not.toBe('CONFIRMED');
     expect(screen.queryByText('Do not pay again')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /pay/i })).not.toBeInTheDocument();
 

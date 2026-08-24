@@ -19,7 +19,22 @@ export function PaymentForm({ draftId }: { draftId: string }) {
   const [method, setMethod] = useState<PaymentMethod>('upi'); const [result, setResult] = useState<Result>('selecting');
   if (!draft) return <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6"><ErrorState title={t('booking.draftUnavailableTitle')} body={t('booking.draftUnavailableForPayment')} preserved={['saved passengers']} altAction={{ label: 'Choose a train', href: '/plan/results' }} /></div>;
   if (frontend.kind === 'unavailable' || !draft.quote) return <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6"><ErrorState title={t('booking.paymentCannotStart')} body={frontend.kind === 'unavailable' ? frontend.error.message : t('booking.quoteExpiredTitle')} preserved={['journey', 'passengers', 'contact']} altAction={{ label: t('booking.reviewBookingAction'), href: `/book/${draftId}/review` }} /></div>;
-  const submit = () => { if (frontend.payment.state === 'PAYMENT_UNKNOWN' || frontend.payment.state === 'RECONCILING') { router.push(`/book/${draftId}/recovery`); return; } if (frontend.payment.state === 'INVENTORY_LOST') { setResult('inventory-lost'); return; } if (frontend.payment.state === 'PAYMENT_FAILED') { setResult('failed'); return; } setResult('success'); };
+  const submit = () => {
+    if (frontend.payment.state === 'PAYMENT_UNKNOWN' || frontend.payment.state === 'RECONCILING') {
+      router.push(`/book/${draftId}/recovery`);
+      return;
+    }
+    if (frontend.payment.state === 'INVENTORY_LOST') {
+      setResult('inventory-lost');
+      return;
+    }
+    if (frontend.payment.state === 'PAYMENT_FAILED') {
+      setResult('failed');
+      return;
+    }
+    state.recordBooking(frontend.activeJourney.snapshot.bookingId, 'CONFIRMED');
+    setResult('success');
+  };
   if (result === 'success') return <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:px-6"><h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">{t('booking.confirmBooking')}</h1><section className="rounded-xl border border-divider bg-white p-4"><p className="font-medium text-navy">{t('booking.ticketReady')}</p><p className="mt-2 text-sm text-slate">Payment reference: {frontend.payment.transactionRef}</p></section><Button variant="primary" fullWidth onClick={() => router.push('/journey')}>{t('booking.viewTicket')}</Button></div>;
   if (result === 'failed') return <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:px-6"><h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">{t('booking.paymentFailed')}</h1><section className="rounded-xl border border-divider bg-white p-4"><p className="text-sm text-slate">{t('booking.noTicketCreated')}</p><p className="mt-2 text-sm text-slate">Reference: {frontend.payment.transactionRef}</p></section><Button variant="primary" fullWidth onClick={() => setResult('selecting')}>{t('booking.tryAgain')}</Button></div>;
   if (result === 'inventory-lost') return <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:px-6"><h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">{t('booking.berthUnavailableTitle')}</h1><section className="rounded-xl border border-divider bg-white p-4"><p className="text-sm text-slate">{t('booking.detailsStillSaved')}</p></section><Button variant="primary" fullWidth onClick={() => router.push('/plan/results')}>{t('booking.seeAlternatives')}</Button></div>;

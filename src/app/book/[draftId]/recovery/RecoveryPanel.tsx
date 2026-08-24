@@ -44,9 +44,27 @@ export function RecoveryPanel({ draftId }: { draftId: string }) {
   let actionLabel = payment.safeActionLabel;
   let onAction: () => void;
   if (atRisk) {
-    onAction = () => state.advanceClock(CHECK_STATUS_ADVANCE_MIN);
+    onAction = () => {
+      const nextClockMin = state.session.clockMin + CHECK_STATUS_ADVANCE_MIN;
+      const nextSession = { ...state.session, clockMin: nextClockMin };
+      const nextFrontend = getDemoFrontendState({
+        session: nextSession,
+        draft,
+        savedPassengers: state.savedPassengers,
+        foodCart: state.foodCart,
+        serviceRequests: state.serviceRequests,
+        assistant: state.assistant,
+      });
+      state.advanceClock(CHECK_STATUS_ADVANCE_MIN);
+      if (nextFrontend.kind === 'ready' && nextFrontend.payment.state === 'CONFIRMED') {
+        state.recordBooking(nextFrontend.activeJourney.snapshot.bookingId, 'CONFIRMED');
+      }
+    };
   } else if (payment.state === 'CONFIRMED') {
-    onAction = () => router.push('/journey');
+    onAction = () => {
+      state.recordBooking(frontend.activeJourney.snapshot.bookingId, 'CONFIRMED');
+      router.push('/journey');
+    };
   } else if (payment.state === 'REFUND_PENDING') {
     onAction = () => router.push(`/journey/${frontend.activeJourney.id}/refund`);
   } else if (payment.state === 'INVENTORY_LOST') {
