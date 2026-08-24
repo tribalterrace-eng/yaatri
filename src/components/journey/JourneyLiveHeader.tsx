@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import type { DemoJourneyViewModel } from '@/lib/demo-view-models';
-import { formatTimeIST } from '@/domain/shared/primitives';
+import { TRAINS } from '@/mocks/fixtures/trains';
 
 export interface JourneyLiveHeaderProps {
   readonly journey: DemoJourneyViewModel;
@@ -28,8 +28,17 @@ const PHASE_DOT: Record<DemoJourneyViewModel['snapshot']['phase'], string> = {
 
 export function JourneyLiveHeader({ journey }: JourneyLiveHeaderProps): ReactElement {
   const phase = journey.snapshot.phase;
-  const departureTime = journey.train ? formatTimeIST(journey.train.departsAt) : '16:55';
-  const arrivalTime = journey.train ? formatTimeIST(journey.train.arrivesAt) : '08:30';
+  const train = TRAINS.find((t) => t.number === journey.trainNumber);
+  const departureTime = train?.departsAt ?? '16:55';
+  // Compute arrival from last stop's arrival offset
+  const lastStop = train?.stops[train.stops.length - 1];
+  const arrivalOffsetMin = lastStop?.arrivalOffsetMin ?? null;
+  let arrivalTime = '08:30';
+  if (train && arrivalOffsetMin !== null) {
+    const [h, m] = train.departsAt.split(':').map(Number);
+    const total = h * 60 + m + arrivalOffsetMin;
+    arrivalTime = `${String(Math.floor((total % 1440) / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  }
 
   return (
     <div className="flex flex-col gap-3.5 rounded-xl bg-navy p-4 text-white sm:p-5">

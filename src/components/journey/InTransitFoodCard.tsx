@@ -6,6 +6,7 @@ import Link from 'next/link';
 
 import { FoodIcon } from '@/components/icons';
 import type { DemoJourneyViewModel, DemoTicketState } from '@/lib/demo-view-models';
+import type { FoodOrderLine } from '@/domain/food/types';
 import { FOOD_ITEMS, FOOD_OUTLETS } from '@/mocks/fixtures/food';
 import { formatINR } from '@/domain/shared/primitives';
 import { useSessionStore } from '@/store/session';
@@ -33,11 +34,11 @@ export function InTransitFoodCard({ journey, ticket }: InTransitFoodCardProps): 
 
   const cartLines = foodCart?.lines ?? [];
 
-  const addItemToCart = (itemId: string) => {
+  const addItemToCart = (itemId: FoodOrderLine['itemId']) => {
     const item = FOOD_ITEMS.find((f) => f.id === itemId);
-    const unitPriceP = item?.priceP ?? 0;
+    const unitPriceP = item?.priceP ?? (0 as FoodOrderLine['unitPriceP']);
     const existing = cartLines.find((line) => line.itemId === itemId);
-    const nextLines = existing
+    const nextLines: FoodOrderLine[] = existing
       ? cartLines.map((line) => (line.itemId === itemId ? { ...line, quantity: line.quantity + 1 } : line))
       : [...cartLines, { itemId, quantity: 1, unitPriceP }];
 
@@ -61,7 +62,7 @@ export function InTransitFoodCard({ journey, ticket }: InTransitFoodCardProps): 
               Order food to {targetStationName}
             </h2>
             <p className="tabular text-xs text-slate">
-              {cutoffMin > 0 ? `${cutoffMin} minutes left to order` : 'Cutoff approaching'} · {outlet.name}
+              {cutoffMin !== null && cutoffMin > 0 ? `${cutoffMin} minutes left to order` : 'Cutoff approaching'} · {outlet.name}
             </p>
           </div>
         </div>
