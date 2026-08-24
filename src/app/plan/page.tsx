@@ -11,7 +11,10 @@ import { ClassQuotaSwitch } from '@/components/rail/ClassQuotaSwitch';
 import { DateStrip } from '@/components/rail/DateStrip';
 import { useT } from '@/lib/use-t';
 import { addDays } from '@/lib/rail-display';
-import { TRAIN_CLASSES, type SearchSelection, type Station } from '@/domain/rail/types';
+import { MultiCityLegBuilder } from '@/components/plan/MultiCityLegBuilder';
+import { ReturnDatePicker } from '@/components/plan/ReturnDatePicker';
+import { TripTypeTabs } from '@/components/plan/TripTypeTabs';
+import { TRAIN_CLASSES, type SearchSelection, type Station, type TripType } from '@/domain/rail/types';
 import { useSessionStore } from '@/store/session';
 
 function stationLabel(station: Station): string { return `${station.name} (${station.code})`; }
@@ -50,6 +53,8 @@ export default function PlanPage() {
   const setSearchSelection = useSessionStore((state) => state.setSearchSelection);
   const addRecentSearch = useSessionStore((state) => state.addRecentSearch);
   const [selection, setSelection] = useState<SearchSelection>(saved);
+  const [tripType, setTripType] = useState<TripType>(saved.tripType ?? 'one-way');
+  const [returnDate, setReturnDate] = useState<string>(saved.returnDate ?? addDays(saved.date, 3));
   const [activeField, setActiveField] = useState<'from' | 'to' | null>(null);
   const [stations, setStations] = useState<Station[]>([]);
   const [stationError, setStationError] = useState('');
@@ -82,8 +87,15 @@ export default function PlanPage() {
   function chooseStation(station: Station) { if (activeField) update(activeField, station.code); setActiveField(null); setStations([]); }
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (selection.from === selection.to) { setStationError(t('plan.sameStationError')); return; }
-    setSearchSelection(selection); addRecentSearch(selection); router.push('/plan/results');
+    if (tripType !== 'multi-city' && selection.from === selection.to) { setStationError(t('plan.sameStationError')); return; }
+    const updatedSelection: SearchSelection = {
+      ...selection,
+      tripType,
+      returnDate: tripType === 'return' ? returnDate : null,
+    };
+    setSearchSelection(updatedSelection);
+    addRecentSearch(updatedSelection);
+    router.push('/plan/results');
   }
 
   return (
@@ -91,22 +103,49 @@ export default function PlanPage() {
       <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">{t('plan.title')}</h1>
       <p className="mt-1 text-sm text-slate">{t('plan.description')}</p>
       <form className="mt-6 flex flex-col gap-4 rounded-xl border border-divider bg-white p-4 sm:p-6" onSubmit={submit}>
-        <div className="relative">
-          <Input label={t('plan.from')} value={selection.from} onFocus={() => setActiveField('from')} onChange={(event) => update('from', event.target.value.toUpperCase())} error={stationError} required role="combobox" aria-autocomplete="list" aria-expanded={activeField === 'from' && activeValue.length >= 2} aria-controls="station-suggestions" />
-          {fromName ? <p className="mt-1 text-xs text-slate">{fromName}</p> : null}
-          {activeField === 'from' && visibleStations.length > 0 ? <StationOptions stations={visibleStations} onChoose={chooseStation} /> : null}
-        </div>
-        <Button variant="text" size="compact" className="self-center" aria-label="Swap origin and destination" onClick={() => { const next = { ...selection, from: selection.to, to: selection.from }; setSelection(next); setSearchSelection(next); }}><ArrowDownUp aria-hidden="true" size={18} />{t('plan.swap')}</Button>
-        <div className="relative">
-          <Input label={t('plan.to')} value={selection.to} onFocus={() => setActiveField('to')} onChange={(event) => update('to', event.target.value.toUpperCase())} error={stationError} required role="combobox" aria-autocomplete="list" aria-expanded={activeField === 'to' && activeValue.length >= 2} aria-controls="station-suggestions" />
-          {toName ? <p className="mt-1 text-xs text-slate">{toName}</p> : null}
-          {activeField === 'to' && visibleStations.length > 0 ? <StationOptions stations={visibleStations} onChoose={chooseStation} /> : null}
-        </div>
-        <p aria-live="polite" className="text-sm text-slate">{stationLoading ? t('plan.loadingStations') : stationRequestError || (activeField && activeValue.length >= 2 && visibleStations.length === 0 ? t('plan.noStations') : '')}</p>
-        <div className="flex flex-col gap-1.5">
-          <span id="plan-date-label" className="text-[13px] font-medium text-ink">{t('plan.date')}</span>
-          <div role="group" aria-labelledby="plan-date-label"><DateStrip dates={dates} selected={selection.date} onSelect={(date) => update('date', date)} tone="light" /></div>
-        </div>
+        <TripTypeTabs
+          activeType={tripType}
+          onChange={(type) => {
+            setTripType(type);
+            update('tripType', type);
+          }}
+        />
+
+        {tripType === 'multi-city' ? (
+          <MultiCityLegBuilder
+            legs={selection.legs ?? [{ from: selection.from, to: selection.to, date: selection.date }]}
+            baseDate={selection.date}
+            onChangeLegs={(legs) => update('legs', legs)}
+          />
+        ) : (
+          <>
+            <div className="relative">
+              <Input label={t('plan.from')} value={selection.from} onFocus={() => setActiveField('from')} onChange={(event) => update('from', event.target.value.toUpperCase())} error={stationError} required role="combobox" aria-autocomplete="list" aria-expanded={activeField === 'from' && activeValue.length >= 2} aria-controls="station-suggestions" />
+              {fromName ? <p className="mt-1 text-xs text-slate">{fromName}</p> : null}
+              {activeField === 'from' && visibleStations.length > 0 ? <StationOptions stations={visibleStations} onChoose={chooseStation} /> : null}
+            </div>
+            <Button variant="text" size="compact" className="self-center" aria-label="Swap origin and destination" onClick={() => { const next = { ...selection, from: selection.to, to: selection.from }; setSelection(next); setSearchSelection(next); }}><ArrowDownUp aria-hidden="true" size={18} />{t('plan.swap')}</Button>
+            <div className="relative">
+              <Input label={t('plan.to')} value={selection.to} onFocus={() => setActiveField('to')} onChange={(event) => update('to', event.target.value.toUpperCase())} error={stationError} required role="combobox" aria-autocomplete="list" aria-expanded={activeField === 'to' && activeValue.length >= 2} aria-controls="station-suggestions" />
+              {toName ? <p className="mt-1 text-xs text-slate">{toName}</p> : null}
+              {activeField === 'to' && visibleStations.length > 0 ? <StationOptions stations={visibleStations} onChoose={chooseStation} /> : null}
+            </div>
+            <p aria-live="polite" className="text-sm text-slate">{stationLoading ? t('plan.loadingStations') : stationRequestError || (activeField && activeValue.length >= 2 && visibleStations.length === 0 ? t('plan.noStations') : '')}</p>
+            <div className="flex flex-col gap-1.5">
+              <span id="plan-date-label" className="text-[13px] font-medium text-ink">{t('plan.date')}</span>
+              <div role="group" aria-labelledby="plan-date-label"><DateStrip dates={dates} selected={selection.date} onSelect={(date) => update('date', date)} tone="light" /></div>
+            </div>
+
+            {tripType === 'return' ? (
+              <ReturnDatePicker
+                departureDate={selection.date}
+                returnDate={returnDate}
+                onSelectReturnDate={setReturnDate}
+              />
+            ) : null}
+          </>
+        )}
+
         <ClassQuotaSwitch classes={TRAIN_CLASSES} selectedClass={selection.trainClass} onClassChange={(trainClass) => update('trainClass', trainClass)} selectedQuota={selection.quota} onQuotaChange={(quota) => update('quota', quota)} />
         <Select label={t('plan.passengers')} value={selection.passengers} onChange={(event) => update('passengers', Number(event.target.value))}>{[1,2,3,4,5,6].map((count) => <option key={count} value={count}>{count}</option>)}</Select>
         <Button variant="primary" fullWidth type="submit">{t('action.search')}</Button>
