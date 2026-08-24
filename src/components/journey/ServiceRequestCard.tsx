@@ -1,6 +1,19 @@
 import type { ReactElement } from 'react';
 
-import { CleaningIcon, ElderlyAssistanceIcon, FoodIcon, LinenIcon, MedicalIcon, PorterIcon, SecurityIcon, TemperatureIcon, WaterIcon, WheelchairIcon } from '@/components/icons';
+import {
+  CleaningIcon,
+  ElderlyAssistanceIcon,
+  FoodIcon,
+  LinenIcon,
+  MedicalIcon,
+  PorterIcon,
+  SafetyIcon,
+  SecurityIcon,
+  TemperatureIcon,
+  ToiletIcon,
+  WaterIcon,
+  WheelchairIcon,
+} from '@/components/icons';
 import { Freshness, RailProgress } from '@/components/rail';
 import { Pill } from '@/components/ui';
 import type { FoodOrder } from '@/domain/food/types';
@@ -24,13 +37,17 @@ function iconFor(kind: ServiceKind | 'food'): ReactElement {
   switch (kind) {
     case 'food': return <FoodIcon className={className} />;
     case 'cleaning': return <CleaningIcon className={className} />;
+    case 'toilet': return <ToiletIcon className={className} />;
     case 'water': return <WaterIcon className={className} />;
     case 'linen': return <LinenIcon className={className} />;
+    case 'blanket': return <LinenIcon className={className} />;
+    case 'pillow': return <LinenIcon className={className} />;
     case 'porter': return <PorterIcon className={className} />;
     case 'wheelchair': return <WheelchairIcon className={className} />;
     case 'elderly-assistance': return <ElderlyAssistanceIcon className={className} />;
     case 'medical': return <MedicalIcon className={className} />;
     case 'security': return <SecurityIcon className={className} />;
+    case 'women-safety': return <SafetyIcon className={className} />;
     case 'temperature': return <TemperatureIcon className={className} />;
   }
 }
@@ -38,6 +55,7 @@ function iconFor(kind: ServiceKind | 'food'): ReactElement {
 function labelFor(kind: ServiceKind | 'food'): string {
   if (kind === 'food') return 'Food order';
   if (kind === 'elderly-assistance') return 'Elderly assistance';
+  if (kind === 'women-safety') return "Women's safety assistance";
   return `${kind.charAt(0).toUpperCase()}${kind.slice(1)} request`;
 }
 

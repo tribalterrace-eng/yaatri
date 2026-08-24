@@ -9,3 +9,6 @@ export type { ServiceRequestCardProps } from './ServiceRequestCard';
 
 export { StationTimeline } from './StationTimeline';
 export type { StationTimelineProps } from './StationTimeline';
+
+export { WakeUpAlertCard } from './WakeUpAlertCard';
+export type { WakeUpAlertCardProps } from './WakeUpAlertCard';

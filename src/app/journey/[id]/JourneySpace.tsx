@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import Link from 'next/link';
 
-import { JourneySummaryCard, StationTimeline, TicketCard } from '@/components/journey';
+import { JourneySummaryCard, StationTimeline, TicketCard, WakeUpAlertCard } from '@/components/journey';
 import { FoodIcon, SupportIcon } from '@/components/icons';
 import { Freshness } from '@/components/rail';
 import { EmptyState, ErrorState } from '@/components/ui';
@@ -133,6 +133,14 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
         <Freshness observed={activeJourney.platform} now={now} className="mt-3" />
       </section>
 
+      <WakeUpAlertCard
+        journeyId={activeJourney.id}
+        destinationStation={activeJourney.to}
+        arrivalOffsetMin={180}
+        currentClockMin={state.session.clockMin}
+        now={now}
+      />
+
       <section className="grid grid-cols-2 gap-3" aria-label="Onboard help">
         <Link
           href={`/journey/${activeJourney.id}/food`}
@@ -147,6 +155,16 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
           <SupportIcon className="h-5 w-5" aria-hidden="true" /> Onboard services
         </Link>
       </section>
+
+      <div className="flex items-center justify-between rounded-xl border border-divider bg-white p-3.5 text-xs text-slate">
+        <span>Journey disrupted or chart prepared before cancellation?</span>
+        <Link
+          href={`/journey/${activeJourney.id}/tdr`}
+          className="font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+        >
+          File TDR claim →
+        </Link>
+      </div>
 
       <p className="text-sm leading-5 text-slate">
         Need help with this journey? Use <strong className="font-medium text-navy">Ask</strong> in the corner for prepared questions.

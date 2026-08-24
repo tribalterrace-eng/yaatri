@@ -137,7 +137,7 @@ describe('Food ordering', () => {
 describe('Onboard services', () => {
   beforeEach(resetStore);
 
-  it('requests a service with journey context attached automatically, and marks medical/security urgent', () => {
+  it('requests a service with journey context attached automatically, and marks medical/security/women-safety urgent', () => {
     const session = { ...freshSession('happy_path_confirmed'), clockMin: 90 };
     useSessionStore.setState({ session, demoJourneyActive: true });
     const frontend = getDemoFrontendState(session);
@@ -147,17 +147,28 @@ describe('Onboard services', () => {
 
     render(<ServiceRequestGrid journeyId={frontend.activeJourney.id} />);
 
-    expect(screen.getAllByText('Urgent').length).toBeGreaterThanOrEqual(2);
+    // Urgent badge on medical, security, and women's safety
+    expect(screen.getAllByText('Urgent').length).toBeGreaterThanOrEqual(3);
 
-    fireEvent.click(screen.getByRole('button', { name: /Water/ }));
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    // Filter tabs work
+    fireEvent.click(screen.getByRole('tab', { name: /hygiene/i }));
+    expect(screen.getByRole('button', { name: /toilet cleaning/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /clean berth/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: /safety/i }));
+    expect(screen.getByRole('button', { name: /women's safety/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /medical/i })).toBeInTheDocument();
+
+    // Select and submit Women's safety request
+    fireEvent.click(screen.getByRole('button', { name: /women's safety/i }));
+    expect(screen.getByText(/sent to staff immediately/i)).toBeInTheDocument();
     expect(screen.getByText(new RegExp(`Coach ${status.coach}`))).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Request now' }));
 
     const requests = useSessionStore.getState().serviceRequests;
     expect(requests).toHaveLength(1);
-    expect(requests[0]).toMatchObject({ kind: 'water', coach: status.coach, berth: status.berth, state: 'REQUESTED' });
+    expect(requests[0]).toMatchObject({ kind: 'women-safety', coach: status.coach, berth: status.berth, state: 'REQUESTED' });
   });
 });
 
