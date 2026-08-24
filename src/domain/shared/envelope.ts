@@ -86,6 +86,12 @@ export function createIdempotencyStore<T>(): IdempotencyStore<T> {
  * The second call with the same key does not re-run anything — it returns what
  * the first call produced. One ticket, one charge, however many times the
  * passenger taps.
+ *
+ * ⚠ IN-PROCESS ONLY. Serverless instances share no memory — a Map in module
+ * scope works on localhost and silently fails in production. API routes must
+ * NOT rely on this across requests: they derive results deterministically from
+ * the idempotency key instead (04_ENGINEERING §6). This helper is for the
+ * client-side store and for tests.
  */
 export function once<T>(store: IdempotencyStore<T>, key: string, operation: () => T): T {
   const existing = store.get(key);
