@@ -59,11 +59,15 @@ function respond(
   frontend: DemoFrontendState,
   hasJourney: boolean,
 ): AssistantResponse {
+  const isHindi = context.locale === 'hi';
+
   // What RAC means is a definition, not a fact about this user's trip, so it
   // answers whether or not a journey exists.
   if (id === 'rac') {
     return {
-      text: 'Aap board kar sakte hain. Chart banne tak berth badal sakti hai.',
+      text: isHindi
+        ? 'आप ट्रेन में यात्रा कर सकते हैं। चार्ट बनने तक सीट या बर्थ बदल सकती है।'
+        : 'Aap board kar sakte hain. Chart banne tak berth badal sakti hai.',
       actions: [],
       fallback: true,
     };
@@ -74,7 +78,9 @@ function respond(
   // train number and an ETA read out of a scenario the user never started.
   if (!hasJourney) {
     return {
-      text: 'Abhi koi active journey nahi hai. Plan se ek journey shuru kijiye, phir live status, khana aur refund ke jawab yahan milenge.',
+      text: isHindi
+        ? 'अभी कोई सक्रिय यात्रा नहीं है। प्लान से एक यात्रा शुरू करें, फिर लाइव स्थिति, खाना और रिफंड के जवाब यहाँ मिलेंगे।'
+        : 'Abhi koi active journey nahi hai. Plan se ek journey shuru kijiye, phir live status, khana aur refund ke jawab yahan milenge.',
       actions: [],
       fallback: true,
     };
@@ -82,49 +88,93 @@ function respond(
 
   if (frontend.kind !== 'ready') {
     return {
-      text: 'Your journey details are not available right now. Try again once your journey loads.',
+      text: isHindi
+        ? 'आपकी यात्रा का विवरण अभी उपलब्ध नहीं है। यात्रा लोड होने के बाद पुनः प्रयास करें।'
+        : 'Your journey details are not available right now. Try again once your journey loads.',
       actions: [],
       fallback: true,
     };
   }
 
   switch (id) {
-
     case 'late': {
       const { trainNumber, snapshot } = frontend.activeJourney;
       const delay = snapshot.delayMin.value;
       const nextStop = snapshot.nextStop.value;
-      const delayText = delay > 0 ? `${trainNumber} is running ${delay} minutes late.` : `${trainNumber} is on time.`;
-      const stopText = nextStop ? ` Next stop ${nextStop.stationName}, ETA ${formatTimeIST(nextStop.expected)}.` : '';
-      const action: NavigationIntent = { kind: 'live', label: 'View live status', journeyId: context.journeyId ?? undefined };
+      const delayText = isHindi
+        ? delay > 0
+          ? `${trainNumber} ट्रेन ${delay} मिनट देरी से चल रही है।`
+          : `${trainNumber} ट्रेन समय पर चल रही है।`
+        : delay > 0
+          ? `${trainNumber} is running ${delay} minutes late.`
+          : `${trainNumber} is on time.`;
+      const stopText = nextStop
+        ? isHindi
+          ? ` अगला स्टेशन ${nextStop.stationName}, संभावित समय ${formatTimeIST(nextStop.expected)}।`
+          : ` Next stop ${nextStop.stationName}, ETA ${formatTimeIST(nextStop.expected)}.`
+        : '';
+      const action: NavigationIntent = {
+        kind: 'live',
+        label: isHindi ? 'लाइव स्थिति देखें' : 'View live status',
+        journeyId: context.journeyId ?? undefined,
+      };
       return { text: `${delayText}${stopText}`, actions: [action], fallback: true };
     }
 
     case 'food': {
       const cutoff = frontend.activeJourney.snapshot.foodCutoffMin;
-      const text = cutoff !== null
-        ? `Haan. Order karne ke liye ${cutoff} minutes bache hain.`
-        : 'Abhi khana order karne ka eligible stop nahi hai. Food screen kholo aur eligibility dekho.';
-      const action: NavigationIntent = { kind: 'food', label: 'See food options', journeyId: context.journeyId ?? undefined };
+      const text = isHindi
+        ? cutoff !== null
+          ? `हाँ, खाना ऑर्डर करने के लिए ${cutoff} मिनट शेष हैं।`
+          : 'अभी खाना ऑर्डर करने की सुविधा उपलब्ध नहीं है। फूड स्क्रीन खोलें और विकल्प देखें।'
+        : cutoff !== null
+          ? `Haan. Order karne ke liye ${cutoff} minutes bache hain.`
+          : 'Abhi khana order karne ka eligible stop nahi hai. Food screen kholo aur eligibility dekho.';
+      const action: NavigationIntent = {
+        kind: 'food',
+        label: isHindi ? 'भोजन के विकल्प देखें' : 'See food options',
+        journeyId: context.journeyId ?? undefined,
+      };
       return { text, actions: [action], fallback: true };
     }
 
     case 'payment': {
       const { title, meaning, doNotPayAgain } = frontend.payment;
-      const text = doNotPayAgain ? `${title}. ${meaning} Dobara pay mat kijiye.` : `${title}. ${meaning}`;
-      const action: NavigationIntent = { kind: 'recovery', label: 'Check payment status', draftId: context.draftId ?? undefined };
+      const text = isHindi
+        ? doNotPayAgain
+          ? `${title}। ${meaning} कृपया दोबारा भुगतान न करें।`
+          : `${title}। ${meaning}`
+        : doNotPayAgain
+          ? `${title}. ${meaning} Dobara pay mat kijiye.`
+          : `${title}. ${meaning}`;
+      const action: NavigationIntent = {
+        kind: 'recovery',
+        label: isHindi ? 'भुगतान स्थिति जांचें' : 'Check payment status',
+        draftId: context.draftId ?? undefined,
+      };
       return { text, actions: [action], fallback: true };
     }
 
     case 'refund': {
       const refund = frontend.refund;
       if (!refund) {
-        return { text: 'Abhi koi refund pending nahi hai.', actions: [], fallback: true };
+        return {
+          text: isHindi ? 'अभी कोई रिफंड लंबित नहीं है।' : 'Abhi koi refund pending nahi hai.',
+          actions: [],
+          fallback: true,
+        };
       }
-      const expectedBy = refund.timeline.at(-1)?.expectedBy ?? 'update pending';
+      const expectedBy = refund.timeline.at(-1)?.expectedBy ?? (isHindi ? 'अपडेट लंबित' : 'update pending');
       const stateLabel = REFUND_STATE_LABEL[refund.state] ?? refund.state;
-      const action: NavigationIntent = { kind: 'refund', label: 'See refund timeline', journeyId: context.journeyId ?? undefined };
-      return { text: `${formatINR(refund.amountP)} requested. ${stateLabel}. Expected by ${expectedBy}.`, actions: [action], fallback: true };
+      const text = isHindi
+        ? `${formatINR(refund.amountP)} का अनुरोध किया गया। ${stateLabel}। अपेक्षित तारीख: ${expectedBy}।`
+        : `${formatINR(refund.amountP)} requested. ${stateLabel}. Expected by ${expectedBy}.`;
+      const action: NavigationIntent = {
+        kind: 'refund',
+        label: isHindi ? 'रिफंड टाइमलाइन देखें' : 'See refund timeline',
+        journeyId: context.journeyId ?? undefined,
+      };
+      return { text, actions: [action], fallback: true };
     }
   }
 }

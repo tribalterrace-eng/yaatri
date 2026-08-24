@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
+import { PnrIcon, SafetyIcon, SupportIcon, TrainIcon } from '@/components/icons';
 import { Freshness } from '@/components/rail/Freshness';
 import { StatusExplained } from '@/components/rail/StatusExplained';
 import { Button } from '@/components/ui/Button';
@@ -69,6 +70,57 @@ export default function HomePage() {
           <span className="font-semibold text-navy">{t('home.refundUpdate')}</span><br />₹1,240 is being processed by your bank. Expected by 29 Aug · Simulated.
         </Link>
       ) : null}
+
+      <section aria-labelledby="quick-tools-heading" className="flex flex-col gap-3">
+        <h2 id="quick-tools-heading" className="text-xl font-semibold text-navy">
+          Quick actions & services
+        </h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Link
+            href="/pnr"
+            className="flex min-h-20 flex-col justify-between rounded-xl border border-divider bg-white p-3.5 transition-colors hover:border-slate/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          >
+            <PnrIcon className="h-6 w-6 text-navy" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-semibold text-navy">PNR Status</p>
+              <p className="text-xs text-slate">Live chart & berth</p>
+            </div>
+          </Link>
+
+          <Link
+            href="/plan"
+            className="flex min-h-20 flex-col justify-between rounded-xl border border-divider bg-white p-3.5 transition-colors hover:border-slate/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          >
+            <TrainIcon className="h-6 w-6 text-navy" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-semibold text-navy">Book Trains</p>
+              <p className="text-xs text-slate">Return & Multi-city</p>
+            </div>
+          </Link>
+
+          <Link
+            href="/services"
+            className="flex min-h-20 flex-col justify-between rounded-xl border border-divider bg-white p-3.5 transition-colors hover:border-slate/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          >
+            <SupportIcon className="h-6 w-6 text-navy" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-semibold text-navy">Onboard Help</p>
+              <p className="text-xs text-slate">Food & cleaning</p>
+            </div>
+          </Link>
+
+          <Link
+            href="/account/grievances"
+            className="flex min-h-20 flex-col justify-between rounded-xl border border-divider bg-white p-3.5 transition-colors hover:border-slate/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          >
+            <SafetyIcon className="h-6 w-6 text-navy" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-semibold text-navy">Rail Madad</p>
+              <p className="text-xs text-slate">Grievances & safety</p>
+            </div>
+          </Link>
+        </div>
+      </section>
 
       <section className="flex flex-col gap-3" aria-labelledby="plan-heading">
         <div><h2 id="plan-heading" className="text-xl font-semibold text-navy">{t('home.planAnotherJourney')}</h2><p className="mt-1 text-sm text-slate">{t('home.planDescription')}</p></div>

@@ -24,3 +24,16 @@
   --color-error: var(--error);
   --color-emergency: var(--emergency);
 }
+
+/* Simple Mode — High legibility & expanded touch targets for seniors */
+[data-simple-mode="true"] {
+  font-size: 110%;
+}
+
+[data-simple-mode="true"] button:not([role="switch"]):not([aria-label="Yaatri demo controls"]) {
+  min-height: 56px !important;
+}
+
+[data-simple-mode="true"] .text-slate {
+  color: #17324D !important;
+}

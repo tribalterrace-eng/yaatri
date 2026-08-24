@@ -4,6 +4,8 @@ import type { ReactElement } from 'react';
 
 import { QUOTAS, type Quota, type TrainClass } from '@/domain/rail/types';
 
+import { useT } from '@/lib/use-t';
+
 import { cx } from './cx';
 import { Chip } from '../ui/Chip';
 
@@ -26,19 +28,6 @@ export interface ClassQuotaSwitchProps {
   readonly className?: string;
 }
 
-function quotaLabel(quota: Quota): string {
-  switch (quota) {
-    case 'GN':
-      return 'General';
-    case 'TQ':
-      return 'Tatkal';
-    case 'LD':
-      return 'Ladies';
-    case 'SS':
-      return 'Senior citizen';
-  }
-}
-
 export function ClassQuotaSwitch({
   classes,
   selectedClass,
@@ -47,11 +36,28 @@ export function ClassQuotaSwitch({
   onQuotaChange,
   className,
 }: ClassQuotaSwitchProps): ReactElement {
+  const t = useT();
+
+  function getQuotaLabel(q: Quota): string {
+    switch (q) {
+      case 'GN':
+        return t('plan.quotaGN');
+      case 'TQ':
+        return t('plan.quotaTQ');
+      case 'LD':
+        return t('plan.quotaLD');
+      case 'SS':
+        return t('plan.quotaSS');
+    }
+  }
+
   return (
     <div className={cx('flex flex-col gap-4', className)}>
       <div className="flex flex-col gap-2">
-        <div className="text-xs font-semibold uppercase tracking-wide text-slate">Class</div>
-        <div role="group" aria-label="Class" className="grid grid-cols-3 gap-2">
+        <div className="text-xs font-semibold uppercase tracking-wide text-slate">
+          {t('plan.class')}
+        </div>
+        <div role="group" aria-label={t('plan.class')} className="grid grid-cols-3 gap-2">
           {classes.map((trainClass) => (
             <Chip
               key={trainClass}
@@ -66,8 +72,10 @@ export function ClassQuotaSwitch({
       </div>
 
       <div className="flex flex-col gap-2">
-        <div className="text-xs font-semibold uppercase tracking-wide text-slate">Quota</div>
-        <div role="group" aria-label="Quota" className="flex flex-wrap gap-2">
+        <div className="text-xs font-semibold uppercase tracking-wide text-slate">
+          {t('plan.quota')}
+        </div>
+        <div role="group" aria-label={t('plan.quota')} className="flex flex-wrap gap-2">
           {QUOTAS.map((quota) => (
             <Chip
               key={quota}
@@ -75,7 +83,7 @@ export function ClassQuotaSwitch({
               selected={quota === selectedQuota}
               onClick={() => onQuotaChange(quota)}
             >
-              {quotaLabel(quota)}
+              {getQuotaLabel(quota)}
             </Chip>
           ))}
         </div>

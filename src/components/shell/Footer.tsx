@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { useT } from '@/lib/use-t';
+import { SimpleModeToggle } from './SimpleModeToggle';
 
 /**
  * Independence disclaimer, present on every page per AGENTS.md. Mobile bottom
@@ -53,6 +54,9 @@ export function Footer() {
           />
           <span className="text-xs font-semibold tracking-wide text-navy">Yaatri</span>
         </button>
+        <div className="w-full max-w-md my-2">
+          <SimpleModeToggle />
+        </div>
         <p>{t('footer.disclaimer')}</p>
         <Link
           href="/trust"

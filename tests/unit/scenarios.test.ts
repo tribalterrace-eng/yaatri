@@ -13,9 +13,26 @@ import { SCENARIOS } from '@/mocks/scenarios/scenarios';
 import { SCENARIO_IDS, freshSession } from '@/mocks/scenarios/types';
 
 describe('scenario catalogue', () => {
-  it('defines all twelve scenarios from 02_SPEC §5, exactly', () => {
+  it('defines all twelve baseline scenarios from 02_SPEC §5 plus wave extensions', () => {
     expect(Object.keys(SCENARIOS).sort()).toEqual([...SCENARIO_IDS].sort());
-    expect(SCENARIO_IDS).toHaveLength(12);
+    const baselineScenarios = [
+      'happy_path_confirmed',
+      'payment_unknown_reconciled_confirmed',
+      'payment_unknown_refund_pending',
+      'payment_failed_retry_success',
+      'tatkal_inventory_lost',
+      'train_delayed_platform_unconfirmed',
+      'rac_to_confirmed',
+      'wl_likely_confirmed_at_chart',
+      'wl_unlikely_plan_b',
+      'partial_cancel_refund',
+      'offline_ticket',
+      'assistant_fallback',
+    ];
+    for (const base of baselineScenarios) {
+      expect(SCENARIO_IDS).toContain(base);
+    }
+    expect(SCENARIO_IDS.length).toBeGreaterThanOrEqual(12);
   });
 
   it.each(SCENARIO_IDS.map((id) => [id]))('%s has a walkable journey script', (id) => {

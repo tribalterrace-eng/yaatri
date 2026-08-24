@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { TicketCard } from '@/components/journey';
@@ -212,6 +213,27 @@ export default function AccountPage() {
         <p className="mt-3 text-xs text-slate">{copy.profileNote}</p>
       </section>
 
+      <section aria-label="Wallet and Loyalty" className="rounded-xl border border-divider bg-white p-4">
+        <h2 className="text-lg font-semibold text-navy">Wallet & Rewards</h2>
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <Link
+            href="/account/wallet"
+            className="flex flex-col justify-between rounded-lg border border-divider bg-canvas p-3 transition-colors hover:border-slate/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          >
+            <span className="text-sm font-semibold text-navy">FastPay Wallet</span>
+            <span className="text-xs text-slate">Instant balance & refunds →</span>
+          </Link>
+
+          <Link
+            href="/account/loyalty"
+            className="flex flex-col justify-between rounded-lg border border-divider bg-canvas p-3 transition-colors hover:border-slate/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          >
+            <span className="text-sm font-semibold text-navy">Rail Rewards</span>
+            <span className="text-xs text-slate">Points & tier benefits →</span>
+          </Link>
+        </div>
+      </section>
+
       <section aria-label={copy.passengers} className="rounded-xl border border-divider bg-white p-4">
         <h2 className="text-lg font-semibold text-navy">{copy.passengers}</h2>
         {savedPassengers.length > 0 ? (
@@ -244,7 +266,15 @@ export default function AccountPage() {
             <p className="mt-1 text-xs text-slate">{copy.openRefunds}</p>
           </div>
         </div>
-        <p className="mt-3 text-xs text-slate">{copy.tripsNote}</p>
+        <div className="mt-3 flex items-center justify-between">
+          <p className="text-xs text-slate">{copy.tripsNote}</p>
+          <Link
+            href="/account/history"
+            className="text-xs font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          >
+            View full history →
+          </Link>
+        </div>
       </section>
 
       <section aria-label={copy.ticket} className="rounded-xl border border-divider bg-white p-4">
@@ -268,7 +298,15 @@ export default function AccountPage() {
       </section>
 
       <section aria-label={copy.grievances} className="rounded-xl border border-divider bg-white p-4">
-        <h2 className="text-lg font-semibold text-navy">{copy.grievances}</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-navy">{copy.grievances}</h2>
+          <Link
+            href="/account/grievances"
+            className="text-xs font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          >
+            Rail Madad portal →
+          </Link>
+        </div>
         <div className="mt-3">
           <EmptyState title={copy.grievancesEmptyTitle} body={copy.grievancesEmptyBody} />
         </div>
