@@ -1,17 +1,46 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowDownUp } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
+import { ClassQuotaSwitch } from '@/components/rail/ClassQuotaSwitch';
+import { DateStrip } from '@/components/rail/DateStrip';
 import { useT } from '@/lib/use-t';
-import { QUOTAS, TRAIN_CLASSES, type SearchSelection, type Station } from '@/domain/rail/types';
+import { addDays } from '@/lib/rail-display';
+import { TRAIN_CLASSES, type SearchSelection, type Station } from '@/domain/rail/types';
 import { useSessionStore } from '@/store/session';
 
 function stationLabel(station: Station): string { return `${station.name} (${station.code})`; }
+
+/**
+ * Resolves the full name for a station code from the same `/api/stations`
+ * source the combobox already uses, matched exactly on `code` so a partial
+ * typed query never renders the wrong station's name underneath the field.
+ */
+function useStationName(code: string): string | null {
+  const [name, setName] = useState<string | null>(null);
+  const query = code.trim();
+  useEffect(() => {
+    if (!query) return undefined;
+    const controller = new AbortController();
+    fetch(`/api/stations?q=${encodeURIComponent(query)}`, { signal: controller.signal })
+      .then((response) => response.json().then((payload) => ({ response, payload })))
+      .then(({ response, payload }) => {
+        if (!response.ok || !payload.ok) { setName(null); return; }
+        const match = (payload.data as Station[]).find(
+          (station) => station.code.toLocaleUpperCase() === query.toLocaleUpperCase(),
+        );
+        setName(match ? match.name : null);
+      })
+      .catch(() => { if (!controller.signal.aborted) setName(null); });
+    return () => controller.abort();
+  }, [query]);
+  return query ? name : null;
+}
 
 export default function PlanPage() {
   const router = useRouter();
@@ -39,6 +68,10 @@ export default function PlanPage() {
   }, [activeField, activeValue, t]);
   const visibleStations = activeField && activeValue.trim().length >= 2 ? stations : [];
 
+  const fromName = useStationName(selection.from);
+  const toName = useStationName(selection.to);
+  const dates = useMemo(() => [-2, -1, 0, 1, 2].map((offset) => addDays(selection.date, offset)), [selection.date]);
+
   function update<K extends keyof SearchSelection>(key: K, value: SearchSelection[K]) {
     const next = { ...selection, [key]: value };
     setSelection(next);
@@ -58,12 +91,23 @@ export default function PlanPage() {
       <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">{t('plan.title')}</h1>
       <p className="mt-1 text-sm text-slate">{t('plan.description')}</p>
       <form className="mt-6 flex flex-col gap-4 rounded-xl border border-divider bg-white p-4 sm:p-6" onSubmit={submit}>
-        <div className="relative"><Input label={t('plan.from')} value={selection.from} onFocus={() => setActiveField('from')} onChange={(event) => update('from', event.target.value.toUpperCase())} error={stationError} required role="combobox" aria-autocomplete="list" aria-expanded={activeField === 'from' && activeValue.length >= 2} aria-controls="station-suggestions" />{activeField === 'from' && visibleStations.length > 0 ? <StationOptions stations={visibleStations} onChoose={chooseStation} /> : null}</div>
+        <div className="relative">
+          <Input label={t('plan.from')} value={selection.from} onFocus={() => setActiveField('from')} onChange={(event) => update('from', event.target.value.toUpperCase())} error={stationError} required role="combobox" aria-autocomplete="list" aria-expanded={activeField === 'from' && activeValue.length >= 2} aria-controls="station-suggestions" />
+          {fromName ? <p className="mt-1 text-xs text-slate">{fromName}</p> : null}
+          {activeField === 'from' && visibleStations.length > 0 ? <StationOptions stations={visibleStations} onChoose={chooseStation} /> : null}
+        </div>
         <Button variant="text" size="compact" className="self-center" aria-label="Swap origin and destination" onClick={() => { const next = { ...selection, from: selection.to, to: selection.from }; setSelection(next); setSearchSelection(next); }}><ArrowDownUp aria-hidden="true" size={18} />{t('plan.swap')}</Button>
-        <div className="relative"><Input label={t('plan.to')} value={selection.to} onFocus={() => setActiveField('to')} onChange={(event) => update('to', event.target.value.toUpperCase())} error={stationError} required role="combobox" aria-autocomplete="list" aria-expanded={activeField === 'to' && activeValue.length >= 2} aria-controls="station-suggestions" />{activeField === 'to' && visibleStations.length > 0 ? <StationOptions stations={visibleStations} onChoose={chooseStation} /> : null}</div>
+        <div className="relative">
+          <Input label={t('plan.to')} value={selection.to} onFocus={() => setActiveField('to')} onChange={(event) => update('to', event.target.value.toUpperCase())} error={stationError} required role="combobox" aria-autocomplete="list" aria-expanded={activeField === 'to' && activeValue.length >= 2} aria-controls="station-suggestions" />
+          {toName ? <p className="mt-1 text-xs text-slate">{toName}</p> : null}
+          {activeField === 'to' && visibleStations.length > 0 ? <StationOptions stations={visibleStations} onChoose={chooseStation} /> : null}
+        </div>
         <p aria-live="polite" className="text-sm text-slate">{stationLoading ? t('plan.loadingStations') : stationRequestError || (activeField && activeValue.length >= 2 && visibleStations.length === 0 ? t('plan.noStations') : '')}</p>
-        <Input label={t('plan.date')} type="date" value={selection.date} onChange={(event) => update('date', event.target.value)} required />
-        <div className="grid grid-cols-2 gap-3"><Select label={t('plan.class')} value={selection.trainClass} onChange={(event) => update('trainClass', event.target.value as SearchSelection['trainClass'])}>{TRAIN_CLASSES.map((trainClass) => <option key={trainClass}>{trainClass}</option>)}</Select><Select label={t('plan.quota')} value={selection.quota} onChange={(event) => update('quota', event.target.value as SearchSelection['quota'])}>{QUOTAS.map((quota) => <option key={quota}>{quota}</option>)}</Select></div>
+        <div className="flex flex-col gap-1.5">
+          <span id="plan-date-label" className="text-[13px] font-medium text-ink">{t('plan.date')}</span>
+          <div role="group" aria-labelledby="plan-date-label"><DateStrip dates={dates} selected={selection.date} onSelect={(date) => update('date', date)} tone="light" /></div>
+        </div>
+        <ClassQuotaSwitch classes={TRAIN_CLASSES} selectedClass={selection.trainClass} onClassChange={(trainClass) => update('trainClass', trainClass)} selectedQuota={selection.quota} onQuotaChange={(quota) => update('quota', quota)} />
         <Select label={t('plan.passengers')} value={selection.passengers} onChange={(event) => update('passengers', Number(event.target.value))}>{[1,2,3,4,5,6].map((count) => <option key={count} value={count}>{count}</option>)}</Select>
         <Button variant="primary" fullWidth type="submit">{t('action.search')}</Button>
       </form>
