@@ -45,6 +45,16 @@ const variants: Record<ButtonVariant, string> = {
     'border border-error text-error bg-white hover:bg-[rgba(220,38,38,0.06)]',
 };
 
+export function buttonClasses(
+  variant: ButtonVariant,
+  size: ButtonSize = 'default',
+  className?: string
+): string {
+  return [base, sizes[size], variants[variant], className ?? '']
+    .filter(Boolean)
+    .join(' ');
+}
+
 function Spinner() {
   return (
     <span
@@ -74,11 +84,8 @@ export function Button({
       disabled={isDisabled}
       aria-busy={loading || undefined}
       className={[
-        base,
-        sizes[size],
-        variants[variant],
+        buttonClasses(variant, size, className),
         fullWidth ? 'w-full' : '',
-        className ?? '',
       ]
         .filter(Boolean)
         .join(' ')}

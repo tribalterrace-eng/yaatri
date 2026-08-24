@@ -1,3 +1,6 @@
+import Link from 'next/link';
+import { Button, buttonClasses } from './Button';
+
 export interface EmptyStateAction {
   label: string;
   onClick?: () => void;
@@ -25,21 +28,24 @@ export function EmptyState({ title, body, action, className }: EmptyStateProps) 
       {body && <p className="text-[13px] leading-[19px] text-[#3F4750]">{body}</p>}
       {action &&
         (action.href ? (
-          <a
+          <Link
             href={action.href}
             onClick={action.onClick}
-            className="inline-flex min-h-11 w-fit items-center text-[13px] font-medium text-action"
+            className={[buttonClasses('secondary', 'compact'), 'w-fit'].join(' ')}
           >
             {action.label}
-          </a>
+          </Link>
         ) : (
-          <button
-            type="button"
-            onClick={action.onClick}
-            className="inline-flex min-h-11 w-fit items-center text-[13px] font-medium text-action"
-          >
-            {action.label}
-          </button>
+          <div className="w-fit">
+            <Button
+              variant="secondary"
+              size="compact"
+              onClick={action.onClick}
+              type="button"
+            >
+              {action.label}
+            </Button>
+          </div>
         ))}
     </div>
   );

@@ -6,6 +6,7 @@ import {
   Input,
   Pill,
   BottomSheet,
+  EmptyState,
   ErrorState,
   type ErrorStateProps,
 } from '../../src/components/ui';
@@ -171,3 +172,63 @@ describe('ErrorState', () => {
     expect(missingAction.title).toBe('Something went wrong');
   });
 });
+
+describe('EmptyState', () => {
+  it('renders the action as a single interactive link with secondary button styling and href navigation', () => {
+    const onClick = vi.fn();
+    render(
+      <EmptyState
+        title="No active journey"
+        body="Your journey space is available once you have a journey."
+        action={{ label: 'Plan a journey', href: '/plan', onClick }}
+      />
+    );
+
+    const link = screen.getByRole('link', { name: 'Plan a journey' });
+    expect(link).toHaveAttribute('href', '/plan');
+    // Enforce Button secondary styling & min 44px (h-11) height directly on the link
+    expect(link.className).toContain('border-[#C9D8F5]');
+    expect(link.className).toContain('text-action');
+    expect(link.className).toContain('h-11');
+
+    // Assert there is NO nested or redundant button
+    expect(screen.queryByRole('button', { name: 'Plan a journey' })).toBeNull();
+
+    fireEvent.click(link);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders the action with onClick callback and secondary button styling when no href is given', () => {
+    const onClick = vi.fn();
+    render(
+      <EmptyState
+        title="No saved places"
+        body="Bookmark places to view them later."
+        action={{ label: 'Explore sights', onClick }}
+      />
+    );
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    const button = screen.getByRole('button', { name: 'Explore sights' });
+    expect(button).toBeInTheDocument();
+    expect(button.className).toContain('border-[#C9D8F5]');
+    expect(button.className).toContain('text-action');
+    expect(button.className).toContain('h-11');
+
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders no button when action is omitted', () => {
+    render(
+      <EmptyState
+        title="No notifications"
+        body="You are all caught up."
+      />
+    );
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+});
+
