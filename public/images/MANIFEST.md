@@ -38,3 +38,7 @@ Generated: 2026-08-24
 - Total directory size ≤ 1.5 MB ✓ (844 KB)
 - Source assets preserved (no modifications) ✓
 - 12 food WebP files copied ✓
+
+## Rights and provenance gate
+
+This manifest records file origins and transformations; it does **not** by itself prove usage rights. Before submission, record the creator or generation tool and the applicable licence/permission for every shipped asset. Replace this note with the completed review rather than assuming that possession of a source file grants publication rights.

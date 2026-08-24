@@ -20,31 +20,31 @@ If a day runs over, cut from the bottom of the must-ship list. **Never** cut Com
 
 # Day 0 — Mon 24 Aug · Foundation
 
-**Gate:** repo installs, runs, builds. State machines and scenarios pass tests with no UI. Blank app deployed to a live Vercel URL.
+**Gate:** repo installs, runs, builds. State machines and scenarios pass tests with no UI. A foundation deployment is live; feature work continues.
 
-> Deploy on Day 0 with nothing in it. A deploy that first runs on Friday afternoon is how submissions get missed.
+> Deploy early. A deploy that first runs on Friday afternoon is how submissions get missed.
 
 - [x] **D0-1 · Register** — `O`
   Solo entry, name confirmed as Yaatri. Register on the contest site with **the exact email you will submit from** — it is your identity for the whole contest and entries cannot be moved.
   *Acceptance:* registration confirmation email received and the address written down somewhere you will not lose it.
 
 - [x] **D0-2 · Scaffold** — `S`
-  Next.js App Router + TS strict + Tailwind v4 + Vitest + Playwright. `pnpm dev/build/test/e2e` all work.
-  *Test:* `pnpm build` clean.
+  Next.js App Router + TS strict + Tailwind v4 + Vitest. The checked-in npm scripts are `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`, and `npm test`; no Playwright/e2e script is currently checked in.
+  *Test:* `npm run build` clean (verified 24 Aug after the rail API engine landed).
 
 - [x] **D0-3 · Deploy pipeline** — `S`
   Vercel project live, GitHub repo connected — pushes to main auto-deploy. Deployment Protection was ON by default (URL bounced to a Vercel login — would have failed the contest requirement); disabled 24 Aug, verified 200 with zero redirects, no auth.
   **Production URL: https://yaatri-tribalterrace-8221s-projects.vercel.app**
   Env vars OPENAI_API_KEY / OPENAI_MODEL deliberately NOT set yet — the assistant route lands Thursday (D3-1) and the demo passes on deterministic fallback without them. User adds the key themselves in the dashboard if wanted.
 
-- [x] **D0-4 · Design tokens** — `H`
+- [ ] **D0-4 · Design tokens** — `H`
   `src/styles/tokens.css` from `03_DESIGN.md §1–3`. Tailwind v4 theme mapped to the CSS vars. Poppins + Noto Sans Devanagari self-hosted, subset, `font-display: swap`.
-  *Test:* a token demo page renders every colour, type style and radius.
+  *Test:* add and verify a token demo page rendering every colour, type style and radius. (Pending; no token demo route is currently checked in.)
 
-- [x] **D0-5 · Domain contracts** — `O`
+- [ ] **D0-5 · Domain contracts** — `O`
   Every type in `04_ENGINEERING.md §4`, with Zod schemas. Integer paise, ISO dates, `demo_` prefix, and the `{ value, source, updatedAt, confidence }` wrapper for all time-sensitive values.
-  *Acceptance:* nothing else is built until this compiles. This is the file six agents will all depend on.
-  *Progress 24 Aug:* shared primitives done — `Paise`, `IsoInstant`, `Maybe`, `Observed`, `ApiEnvelope`, idempotency store. **Still to do:** the entity types (Station, Train, TrainStop, BookingDraft, Ticket, JourneySnapshot, FoodOrder, ServiceRequest, Refund, AssistantContext, NavigationIntent) and their Zod schemas.
+  *Acceptance:* nothing else is built until this compiles. This is the file six agents will all depend on. (Types compile, but the specified Zod schemas are not yet present.)
+  *Progress 24 Aug:* entity types and shared primitives are present — `Paise`, `IsoInstant`, `Maybe`, `Observed`, `ApiEnvelope`, Station, Train, TrainStop, BookingDraft, Ticket, JourneySnapshot, FoodOrder, ServiceRequest, Refund, AssistantContext and NavigationIntent. **Still to do:** the specified Zod schemas.
 
 - [x] **D0-6 · State machines + tests** — `O`
   Booking/payment, journey, resolution, service request. Pure functions. Invalid transitions throw. No transition from `PAYMENT_UNKNOWN` to anything named failed.

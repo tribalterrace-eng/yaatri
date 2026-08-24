@@ -14,7 +14,7 @@ You **orchestrate**. You are not the bulk implementer.
 
 **You dispatch:** feature implementation to **Sonnet**; fixtures, seed data, copy, i18n, renames, find-replace, SVG transforms and doc formatting to **Haiku**. Set `model` explicitly on every dispatch — never inherit. Tasks in `BUILD/05_BUILD_PLAN.md` carry `O` / `S` / `H` tags; follow them.
 
-**Codex is the primary builder** and is mandatory under contest rules. Antigravity is the second seat on non-critical-path lanes. Log Codex's contributions to `BUILD/CODEX_LOG.md` as you go.
+**Codex is the sole terminal builder** and is mandatory under contest rules. Log Codex's contributions to `BUILD/CODEX_LOG.md` as you go.
 
 ## Every session
 
@@ -26,5 +26,5 @@ You **orchestrate**. You are not the bulk implementer.
 
 - Deadline **Fri 28 Aug 2026, 20:00 IST**. Ship by 18:00. Solo entry — partner-email field stays blank.
 - Round 1 is scored on three artifacts: a live public URL, a ≤2 min video, and under 250 words. Judges will not clone the repo.
-- Never read `_archive/` — superseded and self-contradictory.
+- `_archive/` is historical and superseded; do not use it as product or engineering authority.
 - Do not expand scope. If the spec looks wrong, say so and stop rather than fixing it silently.

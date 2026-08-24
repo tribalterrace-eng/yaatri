@@ -8,7 +8,7 @@
  */
 
 import { demoId } from '../../domain/shared/primitives';
-import type { Train, TrainStop } from '../../domain/rail/types';
+import type { Train } from '../../domain/rail/types';
 
 export const TRAINS: readonly Train[] = [
   // 1. Deccan Express — Pune↔Mumbai (slower, all classes)

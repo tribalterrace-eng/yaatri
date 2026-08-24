@@ -193,7 +193,7 @@ Use on `/train/[trainId]` to explain what a class *is*. **They are explanatory s
 ### Reference sheets — read, do not ship
 - Design-system sheet (`11_06_40`) — source for tokens above
 - Iconography sheet (`11_24_09`) — source for icon inventory
-- **10-screen UI concept sheet** (`Codex Image 23 Aug 2026, 21_40_27.png`) — **the most useful asset in the folder.** Home · Plan · Compare · Journey Live · Onboard Services · Food · Assistant · Ticket · Payment Recovery · Profile. Give this to any builder before they touch a screen.
+- **10-screen UI concept sheet** (`Codex Image 23 Aug 2026, 21_40_27.png`) — composition reference only. It contains superseded branding, navigation, service language and recovery states. Builders may study its information density and hierarchy, but must use this document and `02_SPEC.md` for every product, brand and state decision.
 
 ### Photography
 Several hero images, two pairs of exact duplicates. Pick **two** and delete the rest from the build — a 2MB hero on 3G is a usability failure the judges will feel directly. Convert to WebP, ≤200KB, `loading="lazy"` below the fold.

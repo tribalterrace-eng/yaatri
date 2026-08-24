@@ -1,6 +1,6 @@
 # 06 — Agent Handoff
 
-Operating rules for Codex, Antigravity, and every other agent that touches this repo.
+Operating rules for Codex and every other agent that touches this repo.
 
 ---
 
@@ -12,17 +12,16 @@ The contest FAQ is unambiguous:
 
 This is a rule, not a preference. It changes the plan you may have had.
 
-**How we satisfy it without giving up the second seat:**
+**Current operating model:**
 
 | Agent | Owns | Rationale |
 |---|---|---|
-| **Codex** | `src/domain/**` · `src/app/api/**` · `src/mocks/**` · every ⭐ signature surface | The engine and the scored surfaces. Makes "Codex was meaningfully involved" unambiguously true, and gives you a concrete, honest answer in minute 2 of the video. |
-| **Antigravity** | `src/components/ui/**` · `src/styles/**` · `src/i18n/**` · `tests/**` · fixtures | Real, separable, parallel work that never blocks the critical path. Explicitly permitted, and disclosed in the submission. |
+| **Codex** | `src/domain/**` · `src/app/api/**` · `src/mocks/**` · every ⭐ signature surface · shared UI and tests as dispatched | The sole terminal builder; owns implementation and the scored surfaces. Makes "Codex was meaningfully involved" unambiguous. |
 | **Claude** | Orchestration, contracts, state machines, review gates | Decomposition and the calls that cost a rebuild if wrong. |
 
 **Keep a running log.** Start `BUILD/CODEX_LOG.md` on Day 0 and append one line per Codex session — what it built. On Friday you need a truthful, specific sentence for the video and the summary. Reconstructing it from memory on submission day produces something vague, and vague reads as untrue.
 
-**Disclose everything.** The 250-word summary names Codex, the OpenAI model, Antigravity, Claude, and any library beyond the standard stack. Disclosure costs nothing under *Honesty* and non-disclosure is a rule breach.
+**Disclose everything.** The 250-word summary names Codex, the OpenAI model, Claude, and any library beyond the standard stack. Disclosure costs nothing under *Honesty* and non-disclosure is a rule breach.
 
 ---
 
@@ -48,7 +47,7 @@ Every task in `05_BUILD_PLAN.md` is tagged `O` / `S` / `H`. Follow the tags.
 
 > Read `BUILD/01_BRIEF.md`, `BUILD/02_SPEC.md`, `BUILD/03_DESIGN.md`, `BUILD/04_ENGINEERING.md`, and this file. Then open `BUILD/05_BUILD_PLAN.md`, find the first unchecked task, and execute **only that task**. Do not redesign the product. Do not expand scope. Do not touch files outside your lane.
 
-**Never** feed `WHOLE CONTEXT/_archive/` to an agent. It contains superseded palettes, a dead typeface, a different nav, and three incompatible state-machine definitions. It exists only so a human can trace where a decision came from.
+`_archive/` contains superseded palettes, a dead typeface, a different nav, and incompatible state-machine definitions. It is historical reference only and is not a source of product or engineering requirements.
 
 **Per task, in order:**
 
@@ -128,23 +127,11 @@ No Ashoka Chakra. No Indian Railways logo lockup. No "IRCTC" used as our own ser
 
 ---
 
-## 5. For Antigravity specifically
+## 5. Codex implementation priorities
 
-You are the second seat. Your lane is real, and it is separable by design so you never block the critical path.
+Codex owns the full terminal implementation. Keep work separable by lane and avoid overlapping edits between active tasks.
 
-**Your files:**
-
-```
-src/components/ui/**      shared primitives
-src/styles/**             tokens, typography, layout
-src/i18n/**               en.json, hi.json
-src/mocks/fixtures/**     stations, trains, timetables, food
-tests/**                  unit and component tests
-```
-
-**Do not touch** `src/domain/**`, `src/app/api/**`, or any ⭐ signature surface. Those are Codex's, and parallel edits there produce merge pain you cannot afford on a four-day build.
-
-**Your build priority, in order:**
+**Build priority, in order:**
 
 1. **Tier A — must be exceptional.** The primitives that Compare, Recovery, Journey Space and the Assistant all depend on: `RailProgress`, `StatusExplained`, `TrainRow`, `Freshness`, `Confidence`, `Ticket`.
 2. **Tier B — must work strongly.** Buttons, inputs, sheets, chips, skeletons, empty and error states, `ServiceRequestCard`, `FareBreakdown`, `PassengerRow`.
