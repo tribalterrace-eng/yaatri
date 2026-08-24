@@ -7,3 +7,4 @@ submission day — vague reads as untrue.
 | Date | What Codex built |
 |---|---|
 | | |
+| 2026-08-24 | Built the deterministic rail read engine: fixture-backed station/train lookup, date/class/weekday search, scenario-aware availability/freshness, deterministic fare quotes, and validated stations/search/quotes route handlers. |
