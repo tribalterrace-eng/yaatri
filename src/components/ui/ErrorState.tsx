@@ -16,7 +16,7 @@ interface ErrorStateCommonProps {
    * naming what is preserved is not optional, even when the list is empty
    * because nothing was worth preserving — pass [] to say so explicitly.
    */
-  preserved: string[];
+  preserved: readonly string[];
   className?: string;
 }
 

@@ -3,6 +3,7 @@ import type { ComponentType, SVGProps } from 'react';
 import { CircleUserRound, House, Route } from 'lucide-react';
 
 import { FoodIcon, TrainIcon } from '@/components/icons';
+import type { MessageKey } from '@/lib/i18n';
 
 /**
  * Shared icon signature — every icon we hand to the nav is either a lucide
@@ -14,6 +15,7 @@ export type NavIcon = ComponentType<SVGProps<SVGSVGElement>>;
 export interface NavItem {
   href: string;
   label: string;
+  key: MessageKey;
   Icon: NavIcon;
 }
 
@@ -22,11 +24,11 @@ export interface NavItem {
  * two surfaces never drift apart.
  */
 export const NAV_ITEMS: NavItem[] = [
-  { href: '/home', label: 'Home', Icon: House },
-  { href: '/plan', label: 'Plan', Icon: Route },
-  { href: '/journey', label: 'Journey', Icon: TrainIcon },
-  { href: '/services', label: 'Services', Icon: FoodIcon },
-  { href: '/account', label: 'Account', Icon: CircleUserRound },
+  { href: '/home', label: 'Home', key: 'nav.home', Icon: House },
+  { href: '/plan', label: 'Plan', key: 'nav.plan', Icon: Route },
+  { href: '/journey', label: 'Journey', key: 'nav.journey', Icon: TrainIcon },
+  { href: '/services', label: 'Services', key: 'nav.services', Icon: FoodIcon },
+  { href: '/account', label: 'Account', key: 'nav.account', Icon: CircleUserRound },
 ];
 
 /** True when `pathname` is on `href` or on a route nested under it. */

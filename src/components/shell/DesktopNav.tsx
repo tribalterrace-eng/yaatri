@@ -1,8 +1,11 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CircleUserRound } from 'lucide-react';
+
+import { useT, useLocale } from '@/lib/use-t';
 
 import { isNavItemActive, NAV_ITEMS } from './nav-items';
 
@@ -12,18 +15,28 @@ import { isNavItemActive, NAV_ITEMS } from './nav-items';
  */
 export function DesktopNav() {
   const pathname = usePathname();
+  const t = useT();
+  const [locale, setLocale] = useLocale();
 
   return (
     <header className="sticky top-0 z-40 hidden h-16 items-center justify-between gap-6 bg-navy px-6 md:flex">
       <div className="flex items-center gap-8">
         <Link
           href="/home"
-          className="rounded-lg text-xl font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)]"
+          className="flex items-center gap-2 rounded-lg text-lg font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)]"
         >
-          Yaatri
+          <Image
+            src="/images/brand/bhartiya-rail-mark.png"
+            alt=""
+            aria-hidden="true"
+            width={40}
+            height={40}
+            className="h-10 w-10 rounded-md bg-white object-contain p-1"
+          />
+          <span>Yaatri</span>
         </Link>
         <nav aria-label="Primary" className="flex items-center gap-1">
-          {NAV_ITEMS.map(({ href, label, Icon }) => {
+          {NAV_ITEMS.map(({ href, key, Icon }) => {
             const active = isNavItemActive(pathname, href);
             return (
               <Link
@@ -35,7 +48,7 @@ export function DesktopNav() {
                 }`}
               >
                 <Icon width={18} height={18} aria-hidden="true" />
-                {label}
+                {t(key)}
               </Link>
             );
           })}
@@ -45,14 +58,19 @@ export function DesktopNav() {
       <div className="flex items-center gap-3">
         <button
           type="button"
-          aria-pressed="false"
+          onClick={() => setLocale(locale === 'en' ? 'hi' : 'en')}
+          aria-label={locale === 'en' ? 'Switch language to Hindi' : 'Switch language to English'}
           className="flex min-h-11 items-center gap-1.5 rounded-full border border-white/24 px-3 text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)]"
         >
-          <span>EN</span>
+          <span className={locale === 'en' ? 'text-white' : 'text-[#7E93AC]'}>EN</span>
           <span aria-hidden="true" className="text-[#7E93AC]">
             ·
           </span>
-          <span className="font-[family-name:var(--font-devanagari)] text-[#9DB2C9]">हिं</span>
+          <span
+            className={`font-[family-name:var(--font-devanagari)] ${locale === 'hi' ? 'text-white' : 'text-[#9DB2C9]'}`}
+          >
+            हिं
+          </span>
         </button>
         <span
           aria-hidden="true"

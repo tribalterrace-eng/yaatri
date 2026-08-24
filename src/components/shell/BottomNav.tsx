@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { useT } from '@/lib/use-t';
 import { isNavItemActive, NAV_ITEMS } from './nav-items';
 
 /**
@@ -12,13 +13,14 @@ import { isNavItemActive, NAV_ITEMS } from './nav-items';
  */
 export function BottomNav() {
   const pathname = usePathname();
+  const t = useT();
 
   return (
     <nav
       aria-label="Primary"
       className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-divider bg-white px-1 pt-2 pb-[calc(10px+env(safe-area-inset-bottom))] md:hidden"
     >
-      {NAV_ITEMS.map(({ href, label, Icon }) => {
+      {NAV_ITEMS.map(({ href, key, Icon }) => {
         const active = isNavItemActive(pathname, href);
         return (
           <Link
@@ -30,7 +32,7 @@ export function BottomNav() {
             }`}
           >
             <Icon width={21} height={21} aria-hidden="true" />
-            <span className="text-[11px] leading-none">{label}</span>
+            <span className="text-[11px] leading-none">{t(key)}</span>
           </Link>
         );
       })}
