@@ -6,3 +6,6 @@ export type { TicketCardProps } from './TicketCard';
 
 export { ServiceRequestCard } from './ServiceRequestCard';
 export type { ServiceRequestCardProps } from './ServiceRequestCard';
+
+export { StationTimeline } from './StationTimeline';
+export type { StationTimelineProps } from './StationTimeline';
