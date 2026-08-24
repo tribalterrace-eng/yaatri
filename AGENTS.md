@@ -46,8 +46,8 @@ Everything below is project law. It applies to Claude, Codex, Antigravity, and e
 | Agent | Role | Owns |
 |---|---|---|
 | **Claude (Opus)** | **Orchestrator.** Decomposes work, sets contracts, reviews, holds the gates. Does not do bulk implementation. | Domain contracts, state machines, architecture calls, review, release decisions |
-| **Codex** | Primary builder. **Mandatory** under contest rules — the submission must explain how Codex contributed. | `src/domain/**`, `src/app/api/**`, `src/mocks/**`, all signature surfaces |
-| **Antigravity** | Second seat, non-critical-path lanes only. Disclosed in the submission. | `src/components/ui/**`, `src/styles/**`, `src/i18n/**`, `tests/**`, fixtures |
+| **Codex** | **Sole terminal builder** (user-driven). Mandatory under contest rules — the submission must explain how Codex contributed. | `src/domain/**` services, `src/app/api/**`, screens (`src/app/**` pages), `src/store/**`, `src/lib/**`, `src/i18n/**` |
+| ~~Antigravity~~ | **Retired 24 Aug by user decision.** All prompts formerly for Antigravity go to Codex. `BUILD/ANTIGRAVITY_PROMPT_D1.md` is superseded by `BUILD/CODEX_PROMPT_2_SCREENS.md`. | — |
 
 Log every Codex session in `BUILD/CODEX_LOG.md` — one line, what it built. You need a specific, truthful sentence for the demo video.
 

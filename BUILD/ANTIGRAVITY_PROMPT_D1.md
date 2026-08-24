@@ -1,4 +1,4 @@
-# Antigravity — Day 1 screens handoff
+# ⚠️ SUPERSEDED — Antigravity seat retired 24 Aug. Use BUILD/CODEX_PROMPT_2_SCREENS.md instead.
 
 **Paste the PROMPT section below into Antigravity verbatim. Do not start it until the orchestrator has said "GREEN — fire Antigravity" (the shell, ui and rail component lanes must be committed first, or you will collide with running builders).**
 
