@@ -9,3 +9,12 @@ export type { FreshnessProps } from './Freshness';
 
 export { ConfidenceNote } from './ConfidenceNote';
 export type { ConfidenceNoteProps } from './ConfidenceNote';
+
+export { TrainRow } from './TrainRow';
+export type { TrainRowProps } from './TrainRow';
+
+export { DateStrip } from './DateStrip';
+export type { DateStripProps, DateStripTone } from './DateStrip';
+
+export { ClassQuotaSwitch } from './ClassQuotaSwitch';
+export type { ClassQuotaSwitchProps } from './ClassQuotaSwitch';
