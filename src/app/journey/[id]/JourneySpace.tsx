@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 
 import Link from 'next/link';
 
-import { InTransitFoodCard, JourneyLiveHeader, JourneyPhaseGuide, ServiceRequestCard, StationTimeline, TicketCard, WakeUpAlertCard } from '@/components/journey';
+import { CoachPositionVisualizer, InTransitFoodCard, JourneyLiveHeader, JourneyPhaseGuide, ServiceRequestCard, StationNavigator, StationTimeline, TicketCard, WakeUpAlertCard } from '@/components/journey';
 import { FoodIcon, RefundIcon, SupportIcon } from '@/components/icons';
 import { Freshness, RailProgress } from '@/components/rail';
 import { buttonClasses } from '@/components/ui/Button';
@@ -643,6 +643,30 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
               />
             ) : null}
           </section>
+
+          {/* Station & Coach Positioning Experience */}
+          {!caseView ? (
+            <>
+              <CoachPositionVisualizer
+                trainNumber={activeJourney.trainNumber}
+                trainName={activeJourney.trainName}
+                platform={activeJourney.platform.value ?? null}
+                targetCoach={ticket.kind === 'available' && ticket.value.passengers[0]?.status.kind === 'CNF' ? ticket.value.passengers[0].status.coach : (state.draft?.coachPreference ?? 'B1')}
+                targetBerth={ticket.kind === 'available' && ticket.value.passengers[0]?.status.kind === 'CNF' ? ticket.value.passengers[0].status.berth : undefined}
+                stationName={activeJourney.from}
+              />
+
+              <StationNavigator
+                stationCode={activeJourney.from}
+                stationName={activeJourney.from}
+                platform={activeJourney.platform.value ?? null}
+              />
+            </>
+          ) : null}
+
+
+
+
 
           {/* Secondary continuations of this one journey — never a marketplace grid.
               Each row either opens its native flow or plainly states why it is not

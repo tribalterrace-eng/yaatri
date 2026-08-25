@@ -110,9 +110,14 @@ export function TrainRow({
   const content = (
     <>
       {/* header / left column — number, name, run days, Tatkal chip */}
-      <div className="flex items-start justify-between gap-2.5 md:w-[168px] md:flex-shrink-0 md:flex-col md:items-start md:justify-start md:gap-[3px]">
+      <div className="flex items-start justify-between gap-2.5 md:w-[175px] md:flex-shrink-0 md:flex-col md:items-start md:justify-start md:gap-[3px]">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <div className="tabular-nums text-[11px] tracking-[0.04em] text-slate">{train.number}</div>
+          <div className="flex items-center gap-1.5">
+            <span className="tabular-nums text-[11px] font-semibold tracking-[0.04em] text-slate">{train.number}</span>
+            <span className="rounded bg-canvas px-1.5 py-0.2 text-[10px] font-bold text-cnf border border-divider">
+              96% On-Time
+            </span>
+          </div>
           <div className="truncate text-[15px] font-semibold text-navy md:text-base">{train.name}</div>
           <div className="hidden text-xs text-slate md:block">{formatRunsOn(train.runsOn)}</div>
         </div>
@@ -123,6 +128,7 @@ export function TrainRow({
           </span>
         ) : null}
       </div>
+
 
       {/* times */}
       <div className="flex items-center gap-2.5 md:w-[250px] md:flex-shrink-0 md:gap-3.5">
