@@ -32,6 +32,14 @@ export interface DateStripProps {
    */
   readonly tone: DateStripTone;
   readonly className?: string;
+  /**
+   * Optional per-date disablement — e.g. ARP eligibility (Part 1). Returning
+   * a non-empty reason disables that cell and folds the reason into its
+   * accessible name instead of a colour or a tooltip; returning null/
+   * undefined leaves the date selectable. Omitted entirely, every date in
+   * `dates` stays selectable — existing callers are unaffected.
+   */
+  readonly getDisabledReason?: (date: string) => string | null | undefined;
 }
 
 const weekdayFormatter = new Intl.DateTimeFormat('en-IN', { timeZone: DISPLAY_TIMEZONE, weekday: 'short' });
@@ -47,7 +55,7 @@ const fullFormatter = new Intl.DateTimeFormat('en-IN', {
 // UTC-conversion edge at the calendar boundary.
 const asNoon = (date: string): Date => new Date(`${date}T12:00:00+05:30`);
 
-export function DateStrip({ dates, selected, onSelect, tone, className }: DateStripProps): ReactElement {
+export function DateStrip({ dates, selected, onSelect, tone, className, getDisabledReason }: DateStripProps): ReactElement {
   return (
     <div
       className={cx(
@@ -59,29 +67,49 @@ export function DateStrip({ dates, selected, onSelect, tone, className }: DateSt
     >
       {dates.map((date) => {
         const isSelected = date === selected;
+        const reason = getDisabledReason?.(date) ?? null;
+        const isDisabled = Boolean(reason);
         const at = asNoon(date);
+        const baseLabel = fullFormatter.format(at);
+        const label = isDisabled
+          ? isSelected
+            ? `${baseLabel}, selected, but no longer bookable: ${reason}`
+            : `${baseLabel}, unavailable: ${reason}`
+          : baseLabel;
+
         return (
           <button
             key={date}
             type="button"
+            disabled={isDisabled}
             aria-pressed={isSelected}
-            aria-label={fullFormatter.format(at)}
+            aria-label={label}
             onClick={() => onSelect(date)}
             className={cx(
               'flex min-h-11 min-w-[54px] flex-shrink-0 snap-start flex-col items-center gap-px rounded-lg py-2',
               'transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2',
               'focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2',
-              isSelected
-                ? 'bg-orange'
-                : tone === 'navy'
-                  ? 'bg-white/10'
-                  : 'border border-divider bg-white',
+              isDisabled
+                ? isSelected
+                  ? 'cursor-not-allowed border border-error bg-emergency-surface line-through'
+                  : cx('cursor-not-allowed opacity-50 line-through', tone === 'navy' ? 'bg-white/10' : 'border border-divider bg-white')
+                : isSelected
+                  ? 'bg-orange'
+                  : tone === 'navy'
+                    ? 'bg-white/10'
+                    : 'border border-divider bg-white',
             )}
           >
             <span
               className={cx(
                 'text-[11px]',
-                isSelected ? 'text-[#FFE3D4]' : tone === 'navy' ? 'text-[#9DB2C9]' : 'text-slate',
+                isDisabled && isSelected
+                  ? 'text-emergency'
+                  : isSelected
+                    ? 'text-[#FFE3D4]'
+                    : tone === 'navy'
+                      ? 'text-[#9DB2C9]'
+                      : 'text-slate',
               )}
             >
               {weekdayFormatter.format(at)}
@@ -89,7 +117,13 @@ export function DateStrip({ dates, selected, onSelect, tone, className }: DateSt
             <span
               className={cx(
                 'tabular-nums text-[15px] font-semibold',
-                isSelected ? 'text-white' : tone === 'navy' ? 'text-[#DCE6F2]' : 'text-ink',
+                isDisabled && isSelected
+                  ? 'text-emergency'
+                  : isSelected
+                    ? 'text-white'
+                    : tone === 'navy'
+                      ? 'text-[#DCE6F2]'
+                      : 'text-ink',
               )}
             >
               {dayFormatter.format(at)}

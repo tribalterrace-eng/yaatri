@@ -59,7 +59,7 @@ export function Input({
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={error ? errorId : undefined}
           className={[
-            'w-full min-w-0 border-0 bg-transparent text-[15px] text-ink outline-none placeholder:text-[#9BA1A8]',
+            'h-full w-full min-w-0 border-0 bg-transparent text-[15px] text-ink outline-none placeholder:text-[#9BA1A8]',
             className ?? '',
           ]
             .filter(Boolean)

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Button, Input, Select } from '@/components/ui';
 import type { GrievanceCategory, GrievanceRecord } from '@/domain/grievance/types';
 import { demoId, type IsoInstant } from '@/domain/shared/primitives';
+import { useT } from '@/lib/use-t';
 
 export interface GrievanceFormProps {
   readonly activeTrainNumber?: string;
@@ -14,17 +15,7 @@ export interface GrievanceFormProps {
   readonly onCancel?: () => void;
 }
 
-const CATEGORIES: readonly { readonly id: GrievanceCategory; readonly label: string }[] = [
-  { id: 'cleanliness', label: 'Coach / Berth Cleanliness' },
-  { id: 'electrical', label: 'AC / Fan / Charging Point Issue' },
-  { id: 'catering', label: 'Food Quality / Overcharging' },
-  { id: 'punctuality', label: 'Train Delay / Punctuality' },
-  { id: 'staff_behaviour', label: 'Staff Assistance / Behaviour' },
-  { id: 'security', label: 'Security / Theft / Harassment' },
-  { id: 'medical', label: 'Medical Assistance' },
-  { id: 'refund', label: 'Refund / Fare Deduction' },
-  { id: 'other', label: 'Other Concern' },
-];
+const CATEGORY_IDS: readonly GrievanceCategory[] = ['cleanliness', 'electrical', 'catering', 'punctuality', 'staff_behaviour', 'security', 'medical', 'refund', 'other'];
 
 export function GrievanceForm({
   activeTrainNumber,
@@ -33,6 +24,7 @@ export function GrievanceForm({
   onSubmit,
   onCancel,
 }: GrievanceFormProps) {
+  const t = useT();
   const [category, setCategory] = useState<GrievanceCategory>('cleanliness');
   const [description, setDescription] = useState('');
   const [trainNumber, setTrainNumber] = useState(activeTrainNumber ?? '');
@@ -42,11 +34,11 @@ export function GrievanceForm({
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!description.trim()) {
-      setError('Please describe your concern or incident.');
+      setError(t('grievance.describeError'));
       return;
     }
 
-    const refNum = `RM-${Math.floor(100000 + Math.random() * 900000)}`;
+    const refNum = `demo_support_${now.slice(11, 16).replace(':', '')}_${description.trim().length}`;
     const record: GrievanceRecord = {
       id: demoId('grievance', refNum.toLowerCase()),
       referenceNumber: refNum,
@@ -59,8 +51,8 @@ export function GrievanceForm({
       updates: [
         {
           at: now,
-          message: 'Grievance registered. Transmitted to division control room.',
-          by: 'Rail Madad Automated Desk',
+          message: t('grievance.savedMessage'),
+          by: t('grievance.savedBy'),
         },
       ],
     };
@@ -71,26 +63,26 @@ export function GrievanceForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <Select
-        label="Incident category"
+        label={t('grievance.category')}
         value={category}
         onChange={(e) => setCategory(e.target.value as GrievanceCategory)}
       >
-        {CATEGORIES.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.label}
+        {CATEGORY_IDS.map((id) => (
+          <option key={id} value={id}>
+            {t(`grievance.category.${id}` as Parameters<typeof t>[0])}
           </option>
         ))}
       </Select>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Input
-          label="Train number (optional)"
+          label={t('grievance.trainNumber')}
           value={trainNumber}
           onChange={(e) => setTrainNumber(e.target.value)}
           placeholder="e.g. 12951"
         />
         <Input
-          label="PNR (optional)"
+          label={t('grievance.pnr')}
           value={pnr}
           onChange={(e) => setPnr(e.target.value)}
           placeholder="e.g. 3573882181"
@@ -98,8 +90,8 @@ export function GrievanceForm({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="grievance-desc" className="text-[13px] font-medium text-ink">
-          Description
+        <label htmlFor="grievance-desc" className="text-sm font-medium text-ink">
+          {t('grievance.description')}
         </label>
         <textarea
           id="grievance-desc"
@@ -109,7 +101,7 @@ export function GrievanceForm({
             setDescription(e.target.value);
             setError('');
           }}
-          placeholder="Provide specific details (coach number, berth, time of incident)..."
+          placeholder={t('grievance.descriptionPlaceholder')}
           className="w-full rounded-lg border border-divider bg-canvas p-3 text-sm text-ink focus:border-action focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]"
         />
         {error ? <p className="text-xs font-semibold text-emergency">{error}</p> : null}
@@ -117,11 +109,11 @@ export function GrievanceForm({
 
       <div className="mt-2 flex gap-3">
         <Button variant="primary" type="submit" fullWidth>
-          Submit grievance
+          {t('grievance.save')}
         </Button>
         {onCancel ? (
           <Button variant="secondary" type="button" onClick={onCancel}>
-            Cancel
+            {t('grievance.cancel')}
           </Button>
         ) : null}
       </div>

@@ -8,10 +8,12 @@ import { Button, EmptyState } from '@/components/ui';
 import type { GrievanceRecord } from '@/domain/grievance/types';
 import { getDemoFrontendState } from '@/lib/demo-view-models';
 import { useSessionStore } from '@/store/session';
+import { useT } from '@/lib/use-t';
 
 import { GrievanceForm } from './GrievanceForm';
 
 export function GrievancesClient() {
+  const t = useT();
   const store = useSessionStore();
   const [showForm, setShowForm] = useState(false);
 
@@ -35,45 +37,45 @@ export function GrievancesClient() {
   const grievances = store.grievances;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">
-            Rail Madad Grievances
+          <h1 className="text-3xl font-bold leading-10 tracking-tight text-navy">
+            {t('grievance.heading')}
           </h1>
           <p className="mt-1 text-sm text-slate">
-            File complaints, report onboard issues, and track official railway resolution.
+            {t('grievance.descriptionPage')}
           </p>
         </div>
         <Link
           href="/account"
-          className="rounded-lg border border-divider bg-white px-3.5 py-2 text-xs font-semibold text-navy hover:bg-canvas"
+          className="inline-flex min-h-11 items-center rounded-lg border border-divider bg-white px-4 text-xs font-semibold text-navy hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
-          Back to Account
+          {t('grievance.backToAccount')}
         </Link>
       </div>
 
       {!showForm ? (
-        <div className="flex items-center justify-between rounded-xl border border-divider bg-white p-4">
+        <div className="flex items-center justify-between rounded-xl border border-divider bg-white p-6">
           <div>
-            <h2 className="text-sm font-semibold text-navy">Need official assistance?</h2>
+            <h2 className="text-sm font-semibold text-navy">{t('grievance.needRecord')}</h2>
             <p className="text-xs text-slate">
-              Complaints are registered with Indian Railways operations and tracked with a unique reference.
+              {t('grievance.localRecordNote')}
             </p>
           </div>
           <Button variant="primary" onClick={() => setShowForm(true)}>
-            File grievance
+            {t('grievance.file')}
           </Button>
         </div>
       ) : (
-        <section className="rounded-xl border border-divider bg-white p-5" aria-labelledby="form-heading">
+        <section className="rounded-xl border border-divider bg-white p-6" aria-labelledby="form-heading">
           <h2 id="form-heading" className="text-lg font-semibold text-navy">
-            File a New Grievance
+            {t('grievance.newHeading')}
           </h2>
           <p className="mb-4 mt-0.5 text-xs text-slate">
             {activeJourney
               ? `Attached to your active journey on ${activeJourney.trainNumber} · ${activeJourney.trainName}`
-              : 'Enter your train details below'}
+              : t('grievance.enterDetails')}
           </p>
           <GrievanceForm
             activeTrainNumber={activeJourney?.trainNumber}
@@ -88,7 +90,7 @@ export function GrievancesClient() {
       {grievances.length > 0 ? (
         <section className="flex flex-col gap-4" aria-labelledby="history-heading">
           <h2 id="history-heading" className="text-lg font-semibold text-navy">
-            Your Grievances ({grievances.length})
+            {t('grievance.yourRecords')} ({grievances.length})
           </h2>
           {grievances.map((g) => (
             <GrievanceCard key={g.id} grievance={g} />
@@ -96,13 +98,13 @@ export function GrievancesClient() {
         </section>
       ) : (
         <EmptyState
-          title="No grievances filed"
-          body="Any complaints or assistance requests submitted to Rail Madad will appear here with live tracking."
+          title={t('grievance.none')}
+          body={t('grievance.noneBody')}
         />
       )}
 
       <p className="text-xs leading-4 text-slate">
-        Yaatri prototype simulates Rail Madad complaint tracking with realistic status workflows.
+        {t('grievance.footerNote')}
       </p>
     </div>
   );

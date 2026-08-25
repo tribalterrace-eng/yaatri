@@ -1,5 +1,7 @@
 # Complete Yaatri Frontend Implementation Plan
 
+> **Historical execution checklist.** The unchecked boxes below preserve the original red/green task script; they are not the current completion tracker. Current verified evidence is in `BUILD/CONSOLIDATED_UIUX_REDESIGN_HANDOFF_2026-08-25.md` and `BUILD/05_BUILD_PLAN.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build every approved Yaatri surface as a responsive, accessible, deterministic, fully clickable frontend before connecting additional backend behavior.

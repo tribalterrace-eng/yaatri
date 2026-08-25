@@ -3,9 +3,11 @@
 
 @theme inline {
   --color-navy: var(--navy);
+  --color-action-saffron: var(--action-saffron);
   --color-action: var(--action);
   --color-orange: var(--orange);
   --color-canvas: var(--canvas);
+  --color-warm-context: var(--warm-context);
   --color-white: var(--white);
   --color-ink: var(--ink);
   --color-slate: var(--slate);
@@ -23,6 +25,34 @@
   --color-warning: var(--warning);
   --color-error: var(--error);
   --color-emergency: var(--emergency);
+  --color-emergency-surface: var(--emergency-surface);
+  --color-emergency-tint: var(--emergency-tint);
+}
+
+html {
+  background: var(--bg-page);
+}
+
+body {
+  min-width: 320px;
+  font-family: var(--font-poppins), var(--font-devanagari), sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+/* Keep keyboard focus visible even when a component also uses a colour ring. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--focus-ring) !important;
+  outline-offset: var(--focus-ring-offset);
+}
+
+::selection {
+  background: var(--bg-info);
+  color: var(--text-primary);
 }
 
 /* Simple Mode — High legibility & expanded touch targets for seniors */
@@ -36,4 +66,28 @@
 
 [data-simple-mode="true"] .text-slate {
   color: #17324D !important;
+}
+
+/* Reduced motion.
+   The preference asks us to remove *movement*, not feedback. Killing every
+   transition would take away the colour and state changes a passenger relies
+   on to see that a control responded — so movement and looping animation stop,
+   while colour/opacity feedback is merely shortened to a single quick step. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* Stop travel and looping outright. */
+    animation-iteration-count: 1 !important;
+    transition-property: color, background-color, border-color, fill, stroke,
+      opacity, box-shadow !important;
+    transition-duration: 120ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Entrance/exit motion resolves immediately at its end state rather than
+     travelling — the sheet is simply there, already open. */
+  [class*="animate-"] {
+    animation-duration: 1ms !important;
+  }
 }

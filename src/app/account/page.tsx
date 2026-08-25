@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
 import { TicketCard } from '@/components/journey';
@@ -14,15 +15,15 @@ import type { Locale } from '@/lib/i18n';
 import { useSessionStore } from '@/store/session';
 
 /**
- * The demo account holder. Pre-masked in the fixture, per
- * `domain/identity/types.ts` — never derived from a real address or phone.
+ * The user-supplied competition profile. The email is display-only: it is
+ * not verified and is not connected to an operator account.
  * Shares an identity with the seeded default passenger (`demo-view-models.ts`
  * `defaultPassengers`) so the ticket and the profile tell one consistent story.
  */
 const DEMO_USER: DemoUser = {
-  id: demoId('user', 'ananya-rao'),
-  name: 'Ananya Rao',
-  maskedEmail: 'an•••@demo.yaatri',
+  id: demoId('user', 'kirti-bhardwaj'),
+  name: 'Kirti Bhardwaj',
+  maskedEmail: 'tribalterrace@gmail.com',
   maskedMobile: '+91 ••••• ••342',
   locale: 'en',
 };
@@ -46,7 +47,7 @@ const COPY: Record<AccountLocale, Record<string, string>> = {
     heading: 'Account',
     subheading: 'Profile, saved passengers, trips and support — all simulated.',
     profile: 'Profile',
-    profileNote: 'A fixed demo identity. Never a real Aadhaar, phone number or email, even in the underlying fixture.',
+    profileNote: 'A user-supplied competition profile. The email is display-only; no Aadhaar, KYC or operator account is connected.',
     passengers: 'Saved passengers',
     passengersEmptyTitle: 'No saved passengers yet',
     passengersEmptyBody: 'Passengers you add while booking are saved here for next time.',
@@ -64,15 +65,25 @@ const COPY: Record<AccountLocale, Record<string, string>> = {
     viewTimeline: 'View refund timeline',
     grievances: 'Grievances',
     grievancesEmptyTitle: 'No grievances filed',
-    grievancesEmptyBody: 'Grievance filing is not built in this demo. A real deployment would connect to the railway’s official grievance system.',
+    grievancesEmptyBody: 'A support record stays in this browser and is never submitted to an operator or emergency service.',
     primaryAction: 'Plan a journey',
     language: 'Language',
+    demoProfile: 'Demo profile',
+    identityNotVerified: 'Not verified in this prototype',
+    noOperatorAccount: 'No operator account is connected',
+    browserOnly: 'Stored in this browser only',
+    protectedNative: 'Always confirmed in native screens',
+    walletHeading: 'Wallet and refund ledger',
+    localRecords: 'Local simulated records only',
+    walletBoundary: 'No bank, wallet provider, or refund transfer is connected. Any amount shown in the ledger is a deterministic demo record.',
+    cancellationBoundary: 'Cancellation and refund boundary',
+    cancellationBoundaryBody: 'The prototype can show a deterministic cancellation or refund state, but it cannot quote an official rule, submit a claim, or move money. Review and confirmation remain in the native cancellation, refund, or TDR screen.',
   },
   hi: {
     heading: 'खाता',
     subheading: 'प्रोफ़ाइल, सेव किए यात्री, यात्राएं और सहायता — सभी सिम्युलेटेड।',
     profile: 'प्रोफ़ाइल',
-    profileNote: 'एक तय डेमो पहचान। कभी असली आधार, फोन नंबर या ईमेल नहीं, फिक्सचर में भी नहीं।',
+    profileNote: 'प्रतियोगिता के लिए उपयोगकर्ता द्वारा दी गई प्रोफ़ाइल। ईमेल केवल प्रदर्शन के लिए है; कोई आधार, KYC या ऑपरेटर खाता जुड़ा नहीं है।',
     passengers: 'सेव किए यात्री',
     passengersEmptyTitle: 'अभी कोई सेव किया यात्री नहीं',
     passengersEmptyBody: 'बुकिंग के दौरान जोड़े गए यात्री अगली बार के लिए यहां सेव होते हैं।',
@@ -90,9 +101,19 @@ const COPY: Record<AccountLocale, Record<string, string>> = {
     viewTimeline: 'रिफ़ंड टाइमलाइन देखें',
     grievances: 'शिकायतें',
     grievancesEmptyTitle: 'कोई शिकायत दर्ज नहीं',
-    grievancesEmptyBody: 'इस डेमो में शिकायत दर्ज करना नहीं बनाया गया है। असली प्रोडक्ट रेलवे के आधिकारिक शिकायत तंत्र से जुड़ता।',
+    grievancesEmptyBody: 'सहायता रिकॉर्ड इसी ब्राउज़र में रहता है और किसी ऑपरेटर या आपात सेवा को नहीं भेजा जाता।',
     primaryAction: 'यात्रा की योजना बनाएं',
     language: 'भाषा',
+    demoProfile: 'डेमो प्रोफ़ाइल',
+    identityNotVerified: 'इस प्रोटोटाइप में सत्यापित नहीं',
+    noOperatorAccount: 'कोई ऑपरेटर खाता जुड़ा नहीं है',
+    browserOnly: 'केवल इसी ब्राउज़र में सहेजा गया',
+    protectedNative: 'हमेशा मूल स्क्रीन पर पुष्टि होती है',
+    walletHeading: 'वॉलेट और रिफंड लेजर',
+    localRecords: 'केवल स्थानीय सिमुलेटेड रिकॉर्ड',
+    walletBoundary: 'कोई बैंक, वॉलेट प्रदाता या रिफंड ट्रांसफर जुड़ा नहीं है। लेजर में दिखी कोई भी राशि तय डेमो रिकॉर्ड है।',
+    cancellationBoundary: 'रद्दीकरण और रिफंड की सीमा',
+    cancellationBoundaryBody: 'प्रोटोटाइप तय रद्दीकरण या रिफंड स्थिति दिखा सकता है, पर आधिकारिक नियम नहीं बता सकता, दावा भेज नहीं सकता और पैसे नहीं हिला सकता। समीक्षा और पुष्टि मूल रद्दीकरण, रिफंड या TDR स्क्रीन पर रहती है।',
   },
 };
 
@@ -175,10 +196,10 @@ export default function AccountPage() {
   const openRefundCount = ready && frontend.refund && isRefundOpen(frontend.refund.state) ? 1 : 0;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">{copy.heading}</h1>
+          <h1 className="text-3xl font-bold leading-10 tracking-tight text-navy">{copy.heading}</h1>
           <p className="mt-1 text-sm text-slate">{copy.subheading}</p>
         </div>
         <div className="flex shrink-0 gap-1 rounded-full border border-divider bg-white p-1" role="group" aria-label={copy.language}>
@@ -207,20 +228,25 @@ export default function AccountPage() {
 
       {/* 2-Column Responsive Layout */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        {/* Left Column (6 cols): KYC Profile, Money & Verification */}
-        <div className="flex flex-col gap-5 lg:col-span-6">
-          {/* Official Aadhaar & IRCTC KYC Profile Card */}
-          <section aria-label={copy.profile} className="rounded-xl border border-divider bg-white p-5 shadow-xs">
+        {/* Left column: profile context, local ledger and saved people. */}
+        <div className="flex flex-col gap-6 lg:col-span-6">
+          <section aria-label={copy.profile} className="rounded-xl border border-divider bg-white p-6">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3.5">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-navy text-white shadow-xs">
-                  <span className="text-xl font-bold">AR</span>
-                </div>
+                <Image
+                  src="/images/persona/kirti_bhardwaj.png"
+                  alt="Kirti Bhardwaj"
+                  width={64}
+                  height={64}
+                  sizes="(min-width: 1024px) 64px, 56px"
+                  className="h-14 w-14 shrink-0 rounded-full object-cover lg:h-16 lg:w-16"
+                  priority
+                />
                 <div>
                   <div className="flex items-center gap-2">
                     <h2 className="text-lg font-bold text-navy">{DEMO_USER.name}</h2>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-cnf/15 px-2.5 py-0.5 text-[11px] font-bold text-cnf">
-                      ✓ KYC Verified
+                    <span className="inline-flex items-center gap-1 rounded-full bg-canvas px-2.5 py-0.5 text-[11px] font-bold text-navy">
+                      {copy.demoProfile}
                     </span>
                   </div>
                   <p className="text-xs text-slate">{DEMO_USER.maskedMobile} · {DEMO_USER.maskedEmail}</p>
@@ -228,85 +254,61 @@ export default function AccountPage() {
               </div>
             </div>
 
-            {/* KYC Verification Badges Grid */}
-            <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-divider pt-3.5 text-xs">
-              <div className="rounded-lg bg-canvas p-2.5">
-                <p className="text-[11px] font-medium text-slate">Aadhaar Verification</p>
-                <p className="mt-0.5 font-bold text-navy">UIDAI Verified ✓</p>
+            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-divider pt-4 text-xs">
+              <div className="rounded-lg bg-canvas p-3">
+                <p className="text-xs font-medium text-slate">Identity</p>
+                <p className="mt-0.5 font-bold text-navy">{copy.identityNotVerified}</p>
               </div>
-              <div className="rounded-lg bg-canvas p-2.5">
-                <p className="text-[11px] font-medium text-slate">IRCTC Linked ID</p>
-                <p className="mt-0.5 font-mono font-bold text-navy">ANANYA_RAO_92</p>
+              <div className="rounded-lg bg-canvas p-3">
+                <p className="text-xs font-medium text-slate">Account link</p>
+                <p className="mt-0.5 font-bold text-navy">{copy.noOperatorAccount}</p>
               </div>
-              <div className="rounded-lg bg-canvas p-2.5">
-                <p className="text-[11px] font-medium text-slate">DigiLocker Identity</p>
-                <p className="mt-0.5 font-bold text-navy">Synced & Active</p>
+              <div className="rounded-lg bg-canvas p-3">
+                <p className="text-xs font-medium text-slate">Saved data</p>
+                <p className="mt-0.5 font-bold text-navy">{copy.browserOnly}</p>
               </div>
-              <div className="rounded-lg bg-canvas p-2.5">
-                <p className="text-[11px] font-medium text-slate">Tatkal Clearance</p>
-                <p className="mt-0.5 font-bold text-orange">Tier-1 Instant</p>
+              <div className="rounded-lg bg-canvas p-3">
+                <p className="text-xs font-medium text-slate">Protected actions</p>
+                <p className="mt-0.5 font-bold text-navy">{copy.protectedNative}</p>
               </div>
             </div>
           </section>
 
-          {/* Money & Instant Refund Wallet */}
-          <section aria-label="Wallet & Refund Balance" className="rounded-xl border border-divider bg-white p-5 shadow-xs">
+          {/* Ticket context stays with the passenger profile in the left rail. */}
+          <section aria-label={copy.ticket} className="rounded-xl border border-divider bg-white p-6">
+            <h2 className="text-lg font-semibold text-navy">{copy.ticket}</h2>
+            <div className="mt-3">
+              <TicketSection frontend={frontend} hasJourney={ready} noTicketTitle={copy.ticketNoneTitle} unknownTitle={copy.ticketUnknownTitle} />
+            </div>
+          </section>
+
+          <section aria-label="Wallet and refund ledger" className="rounded-xl border border-divider bg-white p-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate">Refunds & eWallet</h3>
-                <p className="mt-1 text-2xl font-bold text-navy">₹1,240.00</p>
+                <h3 className="text-sm font-bold uppercase tracking-wider text-slate">{copy.walletHeading}</h3>
+                <p className="mt-1 text-sm font-semibold text-navy">{copy.localRecords}</p>
               </div>
               <Link
                 href="/account/wallet"
-                className="rounded-lg bg-action px-3 py-1.5 text-xs font-semibold text-white hover:bg-action/90"
+                className="inline-flex min-h-11 items-center rounded-lg bg-action px-3 text-xs font-semibold text-navy hover:bg-action/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               >
                 View Ledger
               </Link>
             </div>
             <p className="mt-2 text-xs text-slate">
-              Auto-credited to original payment method or IRCTC eWallet within 24-48 hours.
+              {copy.walletBoundary}
             </p>
           </section>
 
-          {/* Cancellation Charges & Refund Rules Slabs */}
-          <section aria-label="Cancellation Rules" className="rounded-xl border border-divider bg-white p-5 shadow-xs">
-            <h3 className="text-base font-bold text-navy">Railway Cancellation & Refund Slabs</h3>
-            <p className="mt-1 text-xs text-slate">Official Indian Railways refund schedule for confirmed e-tickets:</p>
-
-            <div className="mt-3 flex flex-col divide-y divide-divider text-xs text-slate">
-              <div className="py-2.5 flex items-center justify-between">
-                <div>
-                  <p className="font-bold text-navy">&gt; 48 hours before departure</p>
-                  <p className="text-[11px]">Flat clerkage fee per passenger</p>
-                </div>
-                <span className="font-semibold text-navy">₹180 (3A) · ₹240 (1A/EC)</span>
-              </div>
-              <div className="py-2.5 flex items-center justify-between">
-                <div>
-                  <p className="font-bold text-navy">48 hrs to 12 hrs before</p>
-                  <p className="text-[11px]">25% of total ticket fare</p>
-                </div>
-                <span className="font-semibold text-orange">25% deducted</span>
-              </div>
-              <div className="py-2.5 flex items-center justify-between">
-                <div>
-                  <p className="font-bold text-navy">12 hrs to 4 hrs (charting)</p>
-                  <p className="text-[11px]">50% of total ticket fare</p>
-                </div>
-                <span className="font-semibold text-orange">50% deducted</span>
-              </div>
-              <div className="py-2.5 flex items-center justify-between">
-                <div>
-                  <p className="font-bold text-navy">After Chart Preparation</p>
-                  <p className="text-[11px]">No counter refund. File TDR online</p>
-                </div>
-                <span className="font-semibold text-action">TDR Required</span>
-              </div>
-            </div>
+          <section aria-label="Cancellation and refund boundary" className="rounded-xl border border-divider bg-canvas p-6">
+            <h3 className="text-base font-bold text-navy">{copy.cancellationBoundary}</h3>
+            <p className="mt-1 text-xs leading-5 text-slate">
+              {copy.cancellationBoundaryBody}
+            </p>
           </section>
 
           {/* Saved Passengers Section */}
-          <section aria-label={copy.passengers} className="rounded-xl border border-divider bg-white p-5 shadow-xs">
+          <section aria-label={copy.passengers} className="rounded-xl border border-divider bg-white p-6">
             <h2 className="text-lg font-semibold text-navy">{copy.passengers}</h2>
             {savedPassengers.length > 0 ? (
               <ul className="mt-3 flex flex-col divide-y divide-divider">
@@ -323,10 +325,10 @@ export default function AccountPage() {
           </section>
         </div>
 
-        {/* Right Column (6 cols): Trips, Ticket Status, Refund Timeline, & Grievances */}
-        <div className="flex flex-col gap-5 lg:col-span-6">
+        {/* Right column: trips, refund examples, refund timeline and grievances. */}
+        <div className="flex flex-col gap-6 lg:col-span-6">
           {/* Trips Summary */}
-          <section aria-label={copy.trips} className="rounded-xl border border-divider bg-white p-5 shadow-xs">
+          <section aria-label={copy.trips} className="rounded-xl border border-divider bg-white p-6">
             <h2 className="text-lg font-semibold text-navy">{copy.trips}</h2>
             <div className="mt-3 grid grid-cols-3 gap-3">
               <div className="rounded-lg bg-canvas p-3 text-center">
@@ -346,51 +348,42 @@ export default function AccountPage() {
               <p className="text-xs text-slate">{copy.tripsNote}</p>
               <Link
                 href="/account/history"
-                className="text-xs font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                className="inline-flex min-h-11 items-center text-xs font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               >
                 View full history →
               </Link>
             </div>
           </section>
 
-          {/* Refund Status Codes Card */}
-          <section className="rounded-xl border border-divider bg-white p-5 shadow-xs">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate">IRCTC Refund Reference Codes</h3>
+          <section className="rounded-xl border border-divider bg-white p-6">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-slate">Simulated refund state examples</h3>
             <div className="mt-3 grid gap-2 text-xs">
-              <div className="flex items-center justify-between rounded-lg bg-canvas p-2.5">
+              <div className="flex items-center justify-between rounded-lg bg-canvas p-3">
                 <div>
                   <span className="font-mono font-bold text-navy">REFUND_APP_01</span>
-                  <p className="text-[11px] text-slate">Approved by Indian Railways</p>
+                  <p className="text-xs text-slate">A deterministic record; not an operator approval</p>
                 </div>
                 <span className="rounded-full bg-cnf/15 px-2 py-0.5 text-[10px] font-bold text-cnf">Settled</span>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-canvas p-2.5">
+              <div className="flex items-center justify-between rounded-lg bg-canvas p-3">
                 <div>
                   <span className="font-mono font-bold text-navy">BANK_PROC_02</span>
-                  <p className="text-[11px] text-slate">Transfer in-transit via NPCI</p>
+                  <p className="text-xs text-slate">No bank or payment rail is connected</p>
                 </div>
                 <span className="rounded-full bg-action/15 px-2 py-0.5 text-[10px] font-bold text-action">Processing</span>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-canvas p-2.5">
+              <div className="flex items-center justify-between rounded-lg bg-canvas p-3">
                 <div>
                   <span className="font-mono font-bold text-navy">TDR_TR_03</span>
-                  <p className="text-[11px] text-slate">TDR Claim review by Zonal CCM</p>
+                  <p className="text-xs text-slate">A local TDR record has not been submitted externally</p>
                 </div>
                 <span className="rounded-full bg-orange/15 px-2 py-0.5 text-[10px] font-bold text-orange">Under Review</span>
               </div>
             </div>
           </section>
 
-          {/* Ticket Section */}
-          <section aria-label={copy.ticket} className="rounded-xl border border-divider bg-white p-5 shadow-xs">
-            <h2 className="text-lg font-semibold text-navy">{copy.ticket}</h2>
-            <div className="mt-3">
-              <TicketSection frontend={frontend} hasJourney={ready} noTicketTitle={copy.ticketNoneTitle} unknownTitle={copy.ticketUnknownTitle} />
-            </div>
-          </section>
-
           {/* Refund Section */}
-          <section aria-label={copy.refund} className="rounded-xl border border-divider bg-white p-5 shadow-xs">
+          <section aria-label={copy.refund} className="rounded-xl border border-divider bg-white p-6">
             <h2 className="text-lg font-semibold text-navy">{copy.refund}</h2>
             <div className="mt-3">
               <RefundSection
@@ -404,14 +397,14 @@ export default function AccountPage() {
           </section>
 
           {/* Grievances Section */}
-          <section aria-label={copy.grievances} className="rounded-xl border border-divider bg-white p-5 shadow-xs">
+          <section aria-label={copy.grievances} className="rounded-xl border border-divider bg-white p-6">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-navy">{copy.grievances}</h2>
               <Link
                 href="/account/grievances"
-                className="text-xs font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                className="inline-flex min-h-11 items-center text-xs font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               >
-                Rail Madad portal →
+                Open support records →
               </Link>
             </div>
             <div className="mt-3">

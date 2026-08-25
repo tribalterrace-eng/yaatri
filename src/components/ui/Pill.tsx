@@ -39,7 +39,7 @@ function Marker({ tone }: { tone: PillTone }) {
           className="inline-block h-[9px] w-[9px] shrink-0 rounded-full border-[1.4px] box-border"
           style={{
             borderColor: 'var(--rac)',
-            background: 'linear-gradient(90deg, var(--rac) 50%, #FFFFFF 50%)',
+            background: 'linear-gradient(90deg, var(--rac) 50%, var(--white) 50%)',
           }}
         />
       );
@@ -98,12 +98,12 @@ function Marker({ tone }: { tone: PillTone }) {
 // src/styles/tokens.css rather than inventing new hex values; their text
 // colour is the exact hex already used for that status in the design files.
 const surface: Record<PillTone, string> = {
-  cnf: 'bg-[#ECFDF3] text-[#15803D]',
-  rac: 'bg-[rgba(37,99,235,0.12)] text-[#2563EB]',
-  wl: 'bg-[rgba(245,158,11,0.14)] text-[#B45309]',
-  gnwl: 'bg-[rgba(100,116,139,0.14)] text-[#64748B]',
-  cancelled: 'bg-[rgba(220,38,38,0.12)] text-[#DC2626]',
-  info: 'bg-[#EAF1FF] text-[#1E3A8A]',
+  cnf: 'bg-success/10 text-success',
+  rac: 'bg-rac/12 text-rac',
+  wl: 'bg-wl/14 text-wl',
+  gnwl: 'bg-gnwl/14 text-gnwl',
+  cancelled: 'bg-error/12 text-error',
+  info: 'bg-[var(--bg-info)] text-info-text',
 };
 
 export function Pill({ tone, label, className }: PillProps) {

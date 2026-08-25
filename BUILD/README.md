@@ -1,6 +1,19 @@
 # Yaatri — Build Control Room
 
-**One index. Six documents. Read this file first, every session.**
+**Product index. Read `GEMINI.md` and `.agents/rules/` first for active agent authority, then this file.**
+
+## Current AI-builder entry path
+
+For Gemini/Antigravity work, use this bounded sequence instead of loading the entire repository:
+
+1. `GEMINI.md` and `.agents/rules/`
+2. `BUILD/CURRENT.md`
+3. `PRODUCT.md` and `DESIGN.md`
+4. exactly one approved `BUILD/surfaces/*.md` brief
+5. `BUILD/03_DESIGN.md`, `BUILD/04_ENGINEERING.md`, and the existing target source/tests
+6. `design/approved/IMPLEMENTATION_MAP.md` when a PNG reference applies
+
+The current application is the baseline. Every approved redesign is an in-place, surface-scoped upgrade; do not scaffold a second frontend or rewrite unrelated routes. Files named `*_PROMPT_*`, `*_SESSION_*`, `NEXT_SESSION_*`, the backlog, and `_archive/` are historical evidence unless `BUILD/CURRENT.md` explicitly promotes them.
 
 ---
 
@@ -34,7 +47,7 @@ Read in this order. Nothing else is authoritative.
 | 7 | [`SUBMISSION_ASSETS.md`](SUBMISSION_ASSETS.md) | Video storyboard and 250-word submission text | Before submission, to verify copy and attribution |
 | 8 | [`../docs/backend-handoff.md`](../docs/backend-handoff.md) | Frontend→backend seam contracts and integration points | When integrating with a live backend |
 
-**Conflict resolution order:** `01_BRIEF` → `02_SPEC` → `03_DESIGN` → `04_ENGINEERING` → `05_BUILD_PLAN` → code.
+**Product conflict resolution order:** `01_BRIEF` → `02_SPEC` → `03_DESIGN` → `04_ENGINEERING` → `05_BUILD_PLAN` → code. Agent authority is `GEMINI.md` + `.agents/rules/`; surface briefs in `BUILD/surfaces/` bound implementation scope.
 
 Everything in `_archive/` is superseded source material. Do not use it as an agent requirement source; it exists so a human can trace where a decision came from, nothing more.
 
@@ -47,10 +60,10 @@ Changing any of these costs a rebuild. They are closed unless a rule forces them
 | ID | Decision | Value | Why |
 |---|---|---|---|
 | D1 | Product name | **Yaatri** — *an independent railway travel app for Indian Railways passengers* | **Approved 24 Aug.** Use only the abstract train-and-track symbol as the independent mark. Never use the भारतीय रेल / INDIAN RAILWAY lockup, Ashoka/government emblem, or language implying affiliation. See 01_BRIEF §5. |
-| D2 | Primary build agent | **Codex** | Codex is **mandatory** per contest FAQ. Not a preference. |
-| D3 | Build process | **Codex is the sole terminal builder**; Claude orchestrates | Required by the contest; any additional tools are disclosed in the submission. See 06. |
+| D2 | Primary build context | **Gemini/Antigravity-compatible** with Codex/Claude compatibility | Use the active authority stack and disclose meaningful tool contributions. |
+| D3 | Build process | Approved surface brief → bounded implementation → evidence gates | Builders may be Gemini, Antigravity, Codex or Claude-compatible; no role is sole builder by repository rule. |
 | D4 | Runtime AI | **OpenAI model, server-side only**, with deterministic fallback | Reinforces "powered by an OpenAI model". Demo must survive an API outage. |
-| D5 | Palette | Railway Navy `#17324D` / Action Blue `#2F6BFF` / Signal Orange `#F26A2E` / Warm Canvas `#F6F4EE` | Matches the built asset packs (icons, berth SVGs, food images). The old `#173B7A / #F59E0B` palette in the archived MASTER_SPEC is **dead** — using it would orphan every asset already produced. |
+| D5 | Palette | Rail Signal: Railway Navy `#17324D` / Warm Canvas `#F6F4EE` / White `#FFFFFF` / Warm Context `#FFF4E8` / Saffron Action `#FF9933` / Interactive Blue `#2F6BFF` / Signal Orange `#F26A2E` / sparse atmospheric Green `#2F7D32` | `DESIGN.md` and `BUILD/03_DESIGN.md` govern use. Saffron is the primary action; blue is links/focus; green is not a tricolour device. |
 | D6 | Typeface | **Poppins** (Latin) + **Noto Sans Devanagari** | Matches the design-system sheet already produced. The archived "Inter Variable" line is dead. |
 | D7 | Mobile nav | Home · Plan · Journey · Services · Account | Reconciles the archived spec (Home/Plan/Trips/Explore/Account) with the Codex screen sheet (Home/Book/Journey/Services/Profile). `Services` earns its slot; `Explore` is cut. |
 | D8 | Stack | Next.js App Router · TS strict · Tailwind v4 · Zustand · Zod · Vercel | Fastest path to a live public URL, which is a submission requirement. |

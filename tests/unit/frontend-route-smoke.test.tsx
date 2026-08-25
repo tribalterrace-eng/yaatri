@@ -185,7 +185,7 @@ describe('Frontend route smoke — static routes', () => {
 
     render(<TopServicesPage />);
 
-    expect(screen.getByRole('heading', { name: 'Onboard services' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Journey concierge' })).toBeInTheDocument();
   });
 
   it('/account renders AccountPage with its own content', () => {
@@ -230,7 +230,7 @@ describe('Frontend route smoke — dynamic routes', () => {
 
     expect(screen.getByRole('heading', { name: TRAIN.name })).toBeInTheDocument();
     expect(await screen.findByText(en['train.fareBreakdown'])).toBeInTheDocument();
-    expect(screen.getByText(formatINR(quote.totalP))).toBeInTheDocument();
+    expect(screen.getAllByText(formatINR(quote.totalP)).length).toBeGreaterThan(0);
   });
 
   it('/book/[draftId]/passengers renders PassengersPage with its own content', () => {
@@ -266,7 +266,7 @@ describe('Frontend route smoke — dynamic routes', () => {
 
     expect(screen.getByRole('heading', { name: en['booking.reviewBooking'] })).toBeInTheDocument();
     expect(screen.getByText(en['train.fareBreakdown'])).toBeInTheDocument();
-    expect(screen.getByText(formatINR(quote.totalP))).toBeInTheDocument();
+    expect(screen.getAllByText(formatINR(quote.totalP)).length).toBeGreaterThan(0);
   });
 
   it('/book/[draftId]/pay renders PayPage with its own content', () => {
@@ -339,8 +339,8 @@ describe('Frontend route smoke — dynamic routes', () => {
 
     render(<OnboardServicesPage />);
 
-    expect(screen.getByRole('heading', { name: 'Onboard services' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Water/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Journey concierge' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Drinking water/ })).toBeInTheDocument();
   });
 
   it('/journey/[id]/cancel renders CancelPage with its own content', () => {

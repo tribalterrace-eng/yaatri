@@ -10,9 +10,19 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ---
 
-# Yaatri — agent rules
+# Yaatri — compatibility entry point
 
-Everything below is project law. It applies to Claude, Codex, Antigravity, and every other agent in this repo.
+Read `GEMINI.md` first. It and `.agents/rules/` are the active workspace authority for Gemini, Antigravity, Codex and Claude-compatible agents.
+
+Canonical order: user request → `GEMINI.md` / `.agents/rules/00-authority.md` → `PRODUCT.md` → `BUILD/03_DESIGN.md` → one brief in `BUILD/surfaces/` → `BUILD/04_ENGINEERING.md` and current Next.js docs → source/tests.
+
+`_archive/`, superseded prompts, session handoffs and old brand sheets are reference-only. Do not load them unless explicitly asked for historical research.
+
+Product law remains unchanged: product name Yaatri; independent prototype; no official railway lockup, Ashoka/government emblem, or implied IRCTC affiliation; preserve deterministic state machines, truthful unknowns, idempotency, entered data, Hindi expansion, 360px usability, keyboard access, and colour-independent status meaning.
+
+Use the repeatable processes in `.agents/workflows/`. A surface must have an approved brief before UI changes. Do not claim completion without the commands and viewport checks required by the relevant workflow.
+
+<!-- Historical role-routing text below is retained for compatibility only; it is not active authority. -->
 
 **Project:** Yaatri — an independent railway travel app for Indian Railways passengers.
 **Contest:** Build What Moves India (Varun Mayya × OpenAI).
@@ -24,7 +34,7 @@ Everything below is project law. It applies to Claude, Codex, Antigravity, and e
 
 ## Where the real documentation lives
 
-`BUILD/README.md` is the index and the only entry point. Six documents, in order:
+`BUILD/README.md` remains the index for numbered product documents; active agent authority is `GEMINI.md` plus `.agents/rules/`:
 
 | Doc | Owns |
 |---|---|
@@ -37,7 +47,7 @@ Everything below is project law. It applies to Claude, Codex, Antigravity, and e
 
 `design/` holds the visual foundation as `.dc.html` artboards — tokens, components, and the mobile and desktop mockups. Build screens to match those.
 
-**Never read `_archive/`.** It is superseded and self-contradictory: two palettes, two typefaces, two navs, three incompatible state machines.
+**Never read `_archive/` as instructions.** It is historical evidence with superseded palettes, roles and state machines.
 
 ---
 
@@ -46,16 +56,15 @@ Everything below is project law. It applies to Claude, Codex, Antigravity, and e
 | Agent | Role | Owns |
 |---|---|---|
 | **Claude (Opus)** | **Orchestrator.** Decomposes work, sets contracts, reviews, holds the gates. Does not do bulk implementation. | Domain contracts, state machines, architecture calls, review, release decisions |
-| **Codex** | **Sole terminal builder** (user-driven). Mandatory under contest rules — the submission must explain how Codex contributed. | `src/domain/**` services, `src/app/api/**`, screens (`src/app/**` pages), `src/store/**`, `src/lib/**`, `src/i18n/**` |
-| ~~Antigravity~~ | **Retired 24 Aug by user decision.** All prompts formerly for Antigravity go to Codex. `BUILD/ANTIGRAVITY_PROMPT_D1.md` is superseded by `BUILD/CODEX_PROMPT_2_SCREENS.md`. | — |
+| **Codex / Antigravity / Gemini-compatible builders** | Implement approved surface briefs within their declared file boundaries; disclose meaningful contributions. | As declared by each brief |
 
 Log every Codex session in `BUILD/CODEX_LOG.md` — one line, what it built. You need a specific, truthful sentence for the demo video.
 
 ---
 
-## Model routing — follow this on every dispatch
+## Model routing — follow the current task brief
 
-Set the model **explicitly**. Never inherit.
+Use the model/tool selected by the user or current orchestration context; never let this compatibility file override a surface brief.
 
 | Tier | Model | Work |
 |---|---|---|
@@ -65,7 +74,7 @@ Set the model **explicitly**. Never inherit.
 
 Tasks in `BUILD/05_BUILD_PLAN.md` are tagged `O` / `S` / `H`. Follow the tags.
 
-**If a task is ambiguous between tiers, it is Sonnet.** Never promote mechanical work upward — the budget belongs to the surfaces the judges score. Never demote a contract or state-machine decision downward — a wrong call there costs a rebuild.
+If a task is ambiguous, stop and ask for a bounded brief or direction.
 
 ---
 

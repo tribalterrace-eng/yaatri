@@ -32,6 +32,7 @@ export const SCENARIO_IDS = [
   'wallet_pending_transaction',
   'grievance_in_flight',
   'tdr_under_review',
+  'mumbai_delhi_dehradun_transfer',
 ] as const;
 
 export type ScenarioId = (typeof SCENARIO_IDS)[number];

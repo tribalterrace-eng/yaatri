@@ -1,3 +1,5 @@
+# REFERENCE ONLY — historical backlog; not active agent authority
+
 # Yaatri — full backlog, combined
 
 Combined for pasting into a session with no file access. Individual files also exist in BUILD/backlog/.
@@ -9,7 +11,7 @@ Combined for pasting into a session with no file access. Individual files also e
 
 # Yaatri — full-scope build plan
 
-**Written 2026-08-24 by the orchestrator. Builder: Antigravity. Read this file completely before opening any feature brief.**
+**Written 2026-08-24. Historical builder routing retained for provenance. Read `GEMINI.md`, `.agents/rules/` and one approved `BUILD/surfaces/` brief before implementation.**
 
 This plan takes Yaatri from its current 21-route shipped state to the complete product described in the original discussion, the 10-screen concept board, and the cut list. **21 features across 6 waves.**
 
@@ -1435,4 +1437,3 @@ Wave 5 contains three features that cross-cut every surface in the product:
   1. `B8 Simple Mode`
   2. `B9 Full Hindi`
   3. `C7 Admin Console`
-

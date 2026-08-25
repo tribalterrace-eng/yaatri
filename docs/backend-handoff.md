@@ -4,7 +4,7 @@
 
 # Yaatri — frontend → backend contract handoff
 
-**Status:** in progress. Tasks 1 and 2 are complete, reviewed, and verified; their contracts below are frozen. Tasks 3–7 sections are filled in as each task clears its gate. Do not treat an empty section as "no contract" — treat it as "not yet written".
+**Status:** frontend Tasks 1–7 are complete and verified; the presentation contracts and safety boundaries below are frozen for integration.
 
 **Purpose.** The frontend is deliberately built against deterministic local adapters so the screens could be designed and approved before any integration froze the wrong shape. This document records the exact presentation contract each route consumes, and the seam where a real service would replace the deterministic adapter. Nothing here is a live integration.
 
@@ -113,7 +113,7 @@ The modified ticket passes **unselected passengers through by reference**; only 
 
 The assistant seam is a safety boundary rather than a convenience: the model receives a read-only `AssistantContext` and returns text plus `NavigationIntent`s drawn from a **closed** set of `IntentKind`s. It never emits a URL and never triggers a write; the client maps `kind` → route in `routeFor`, the only place in the assistant path where a URL is constructed. A real model integration must preserve that boundary exactly — the assistant may open a screen, but may never perform the action on it.
 
-**Assistant** (`src/components/assistant/AssistantSheet.tsx`) is a deterministic matcher over five prepared questions. Four are pure functions of current simulated state (`late`, `food`, `payment`, `refund`); `rac` is a static definition. There is no `fetch`, no `async`, no timer and no randomness anywhere in the file, and every response sets `fallback: true` — not only when a scenario forces it. The sheet says so on screen: "No live model, no network call."
+**Assistant** (`src/components/assistant/AssistantSheet.tsx`) retains five deterministic prepared questions and also accepts bounded free-text questions through `POST /api/assistant`. The route remains deterministic in the prototype, validates responses against the closed native intent set, exposes no arbitrary URL/tool/action, and cannot execute a high-consequence write. Loading, recoverable error and retry states remain in the sheet.
 
 **Seam:** a real model replaces `respond()`. Three properties must survive that swap, because each is load-bearing rather than stylistic:
 - `fallback` must become genuinely conditional — `true` when the model is unavailable or declines — and the UI must keep surfacing it. It is the user's signal that they are reading canned text.

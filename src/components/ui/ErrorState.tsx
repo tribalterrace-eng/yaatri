@@ -50,9 +50,9 @@ export function ErrorState(props: ErrorStateProps) {
         .join(' ')}
     >
       <p className="text-[15px] font-semibold leading-[21px] text-navy">{title}</p>
-      {body && <p className="text-[13px] leading-[19px] text-[#3F4750]">{body}</p>}
+      {body && <p className="text-[13px] leading-[19px] text-slate">{body}</p>}
       {preserved.length > 0 && (
-        <p className="text-[13px] leading-[19px] text-[#3F4750]">
+        <p className="text-[13px] leading-[19px] text-slate">
           {preserved.length === 1
             ? `Your ${preserved[0]} is saved.`
             : `Your ${preserved.slice(0, -1).join(', ')} and ${preserved[preserved.length - 1]} are saved.`}

@@ -1,25 +1,16 @@
-# 03 — Design System
+# 03 — Rail Signal design system
 
-Tokens, components, assets. Every conflict from the old documents is resolved here. This file wins.
+Tokens, components, assets, and accessibility. This file is Yaatri's canonical visual implementation contract; `DESIGN.md` is the concise entry point. Current code remains unchanged until an approved surface task integrates the system.
 
-**The visual foundation is drawn:** [Yaatri Design Foundation](https://claude.ai/code/artifact/6d066c50-d0ee-49fe-bf3a-03585fc5ff83) — three pages. *Foundations* (the design system + component library) is what you build from; *Mobile* and *Desktop* show how it composes. Source artboards live in `design/*.dc.html`; re-seed from those to change anything. The only approved product mark is the abstract train-and-track symbol; never ship an institutional lockup or government emblem.
+**Rail Signal:** warm paper canvas, railway-navy structure, a single high-contrast saffron action, and functional route lines. It takes warmth and hierarchy inspiration from the supplied Ditto reference without adopting floral shapes, universal pills, bright-SaaS composition, or a serif product type system. Historical artboards and archived material are evidence only, never active instruction.
 
 ---
 
-## 0. Conflicts resolved
+## 0. Authority and non-negotiables
 
-The archived docs disagreed with the assets already produced. The assets win, because they exist and re-generating them costs days we do not have.
+The identity is **Yaatri**, an independent railway-travel prototype. Never imply affiliation with Indian Railways, IRCTC, or any government body. The only approved identity assets are `public/images/brand/yaatri-*.svg`, documented in `design/approved/brand-pack.md` and classified in `public/images/MANIFEST.md`.
 
-| Thing | Archived docs said | Built assets say | **Ruling** |
-|---|---|---|---|
-| Primary blue | `#173B7A` | `#17324D` | **`#17324D`** — the whole icon pack is hardcoded to it |
-| Accent | Saffron `#F59E0B` | Signal Orange `#F26A2E` | **`#F26A2E`** |
-| Canvas | `#FFF9F1` | `#F6F4EE` | **`#F6F4EE`** |
-| Typeface | Inter Variable | Poppins | **Poppins** |
-| Card radius | 4px, hairline, no shadow | 12–16px | **12px cards, 8px inputs.** Hairline borders and no decorative shadows both stand. |
-| Icon stroke | 2px (sheet) | 1.8px (actual SVGs) | **1.8px** — match the files |
-
-Everything below is the resolved system. Do not reintroduce the old values.
+Do not compose saffron, white, and green as a flag, stripe, lockup, logo, or status system. Never use national-colour references in payment outcomes, availability, safety, emergency, assistant clothing, or government-looking chrome. Legacy Bhartiya Rail and unsanitized assistant assets are deprecated—do not add new references to them.
 
 ---
 
@@ -30,15 +21,17 @@ Everything below is the resolved system. Do not reintroduce the old values.
 | Token | Value | Use |
 |---|---|---|
 | `--navy` | `#17324D` | Primary surfaces, headings, icon stroke, nav |
-| `--action` | `#2F6BFF` | Interactive: buttons, links, selected states |
-| `--orange` | `#F26A2E` | Accent, emphasis, the single most important thing on a screen |
+| `--action-saffron` | `#FF9933` | One filled primary action per decision area; use navy or ink text |
+| `--action` | `#2F6BFF` | Links, visible focus, informational selected states, non-primary actions |
+| `--orange` | `#F26A2E` | Small emphasis, icon detail, Tatkal context only |
 | `--canvas` | `#F6F4EE` | Page background |
 | `--white` | `#FFFFFF` | Cards, sheets, inputs |
+| `--warm-context` | `#FFF4E8` | Selected or explanatory areas only |
 | `--ink` | `#13171B` | Body text |
 | `--slate` | `#626A73` | Secondary text, labels |
 | `--divider` | `#E3E1DA` | Hairlines |
 
-Reserve at 1–5% coverage, for national moments only: `--india-green #138808`, `--india-saffron #FF9933`.
+Reserve at sparse, non-operational coverage only: `--india-green #2F7D32`. Saffron is an interaction colour, not blanket decoration; blue carries links and focus so primary action need not carry every interactive state.
 
 ### Operational status — never mixed with brand colour
 
@@ -54,11 +47,14 @@ Feedback: `success #16A34A` · `info #2F6BFF` · `warning #F59E0B` · `error #DC
 
 > **Rule: no colour-only status, anywhere.** Every status carries a shape *and* a word. This is an accessibility requirement and it is also what makes screenshots legible in a compressed video.
 
+Status colours are semantically independent from brand and tricolour accents. A CNF marker is green because it represents a confirmed state, never because it is a national gesture. Every status also gives its code or name, plain-language meaning, and next safe action.
+
 ### Semantic aliases — components use these, never raw values
 
 ```css
 --bg-page: var(--canvas);
 --bg-surface: var(--white);
+--bg-context: var(--warm-context);
 --bg-info: #EAF1FF;
 --text-primary: var(--ink);
 --text-secondary: var(--slate);
@@ -71,7 +67,7 @@ Feedback: `success #16A34A` · `info #2F6BFF` · `warning #F59E0B` · `error #DC
 
 ## 2. Typography
 
-**Poppins** (Latin, variable) + **Noto Sans Devanagari**. Self-host both — no render-blocking third-party font request on a 3G connection.
+**Poppins** (Latin, variable) + **Noto Sans Devanagari**. Self-host both — no render-blocking third-party font request on a 3G connection. Product screens do not use a serif.
 
 | Style | Size / line | Weight | Use |
 |---|---|---|---|
@@ -112,7 +108,9 @@ Never below 14px for running copy. Devanagari runs ~30% longer than Latin — ev
 
 **Elevation.** Hairline borders (`1px solid var(--border-hairline)`) carry structure. Shadows only on genuinely floating layers — bottom sheet, sticky action bar, dropdown.
 
-**Banned outright:** gradients as decoration · glassmorphism · shadow-heavy SaaS cards · cards nested inside cards inside cards · decorative train clip-art.
+**Material:** warm paper canvas, white operational surfaces, hairline rules, small station-code typography, and functional route lines.
+
+**Banned outright:** floral blobs · gradients as decoration · glassmorphism · universal pill controls · shadow-heavy SaaS cards · cards nested inside cards inside cards · decorative train clip-art.
 
 ---
 
@@ -173,7 +171,20 @@ Motion earns its place in exactly three places: a selected train expanding into 
 
 ## 7. Assets — inventory and rules
 
-All in `../assets/`. Already produced. Do not re-generate.
+`public/images/MANIFEST.md` is the active asset authority. An asset may ship only when the manifest classifies it as **approved for shipping**. Existing source references do not grant approval; legacy references migrate only in a separately approved application task.
+
+### Independent Yaatri identity
+
+Use the original Rail Signal vector pack, not a raster logo or an institutional mark:
+
+- `public/images/brand/yaatri-mark.svg`
+- `public/images/brand/yaatri-lockup-light.svg`
+- `public/images/brand/yaatri-lockup-dark.svg`
+- `public/images/brand/yaatri-app-icon.svg`
+- `public/images/brand/yaatri-route-pattern.svg`
+- `public/images/assistant/yaatri-assistant-glyph.svg`
+
+Geometry, clear space, colour variants, and prohibited uses are documented in `design/approved/brand-pack.md`. The route pattern is non-operational background atmosphere only; never place it behind availability, payment, fare, safety, or emergency information.
 
 ### Icons — `Indian_Railway_Custom_Icon_Pack/`
 25 custom SVGs, 24×24, 1.8px stroke, rounded caps.
@@ -191,17 +202,16 @@ Use on `/train/[trainId]` to explain what a class *is*. **They are explanatory s
 12 photos, 800×400 WebP, no baked-in text or pricing. Veg thali · paneer butter masala · chicken biryani · masala dosa · aloo paratha · poha · veg sandwich · samosa · masala chai · filter coffee · mix veg cutlet · chocolate pastry. Prices live in fixtures, never in the image.
 
 ### Reference sheets — read, do not ship
-- Design-system sheet (`11_06_40`) — source for tokens above
-- Iconography sheet (`11_24_09`) — source for icon inventory
-- **10-screen UI concept sheet** (`Codex Image 23 Aug 2026, 21_40_27.png`) — composition reference only. It contains superseded branding, navigation, service language and recovery states. Builders may study its information density and hierarchy, but must use this document and `02_SPEC.md` for every product, brand and state decision.
+- Design-system and iconography sheets are historical evidence only.
+- **10-screen UI concept sheet** is composition/density reference only. It contains superseded branding, navigation, service language, and recovery states. It cannot override this document, `DESIGN.md`, or `BUILD/02_SPEC.md`.
 
-### Photography
-Several hero images, two pairs of exact duplicates. Pick **two** and delete the rest from the build — a 2MB hero on 3G is a usability failure the judges will feel directly. Convert to WebP, ≤200KB, `loading="lazy"` below the fold.
+### Photography and generated raster
+Raster generation is reserved for editorial railway photography and visually reviewed reference compositions—not identity, UI symbols, status graphics, berth maps, food, or assistant uniforms. Before a raster ships, record its source/generator, date, prompt or license reference, dimensions, optimized size, intended route, and alt text in the manifest. Review it for flags, emblems, uniforms, official lockups, invented product text, payment claims, and affiliation cues. Convert shipped photography to WebP, ≤200KB when practical, and lazy-load below the fold.
 
-### Do not ship as-is
-- **Logo lockup sheet** — carries the Indian Railways name and mark; do not ship it. Use only the approved abstract train-and-track symbol.
-- **Assistant mascot sheet** — sanitize before use: remove the Ashoka/government emblem from the cap and all institutional chest wording. The mascot itself is good and worth keeping.
-- **Food menu sheet footer** — reads "Order through IRCTC eCatering". Replace with "Simulated catering partner".
+### Deprecated — do not ship
+- Legacy Bhartiya Rail raster mark, app icon, and iconography sheet — migrate to the Rail Signal SVG pack.
+- Assistant mascot/avatar raster assets — not approved until separately reviewed, independently sanitized, and given provenance.
+- Food menu material with institutional catering wording — show simulated-catering language only.
 
 ---
 

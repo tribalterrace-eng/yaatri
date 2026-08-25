@@ -12,11 +12,11 @@ Yaatri serves Indian railway passengers, with first priority given to first-time
 
 ## Product Purpose
 
-Yaatri turns a railway booking into one continuous journey: planning, comparing, booking, payment recovery, ticket access, live journey context, onboard services, cancellation, refund tracking, and assistance. Success means a passenger can understand the current state, its meaning, and the next safe action without knowing railway jargon.
+Yaatri is an independent Journey Control Layer that turns a railway booking into one continuous journey: planning, comparing, booking, payment recovery, ticket access, journey context, onboard services, cancellation, refund tracking, and assistance. Its Journey Case carries known facts, uncertainty, decisions and the next safe action across those moments. Success means a passenger can understand the current state, its meaning, and the next safe action without knowing railway jargon.
 
 ## Positioning
 
-Yaatri uses one truthful state grammar across availability, payments, journeys, services, cancellations, and refunds. Unknown information remains unknown, passenger-entered data survives failures, and the ticket remains useful offline.
+Yaatri is a truthful, independent state system for rail journeys. It conceptually connects fragmented journey moments without replacing or impersonating an operator: availability, payments, journeys, services, cancellations and refunds share one grammar of visible state, named condition, plain-language meaning, next action and recovery. Unknown information remains unknown, passenger-entered data survives failures, the Journey Case preserves evidence and decision context, and the ticket remains useful offline.
 
 ## Operating Context
 
@@ -36,8 +36,8 @@ The product is demonstrated as a responsive web app with deterministic scenarios
 ## Brand Commitments
 
 - The product name is **Yaatri** everywhere.
-- Use the approved abstract train-and-track mark at `public/images/brand/bhartiya-rail-mark.png` without institutional wordmarks or government emblems.
-- Use the existing navy, action blue, signal orange, warm canvas, Poppins, and Noto Sans Devanagari system defined in `BUILD/03_DESIGN.md`.
+- Use the approved original route-and-waypoint mark at `public/images/brand/yaatri-mark.svg` and the approved brand pack without institutional wordmarks or government emblems.
+- Use the Rail Signal palette and hierarchy defined in `DESIGN.md` and `BUILD/03_DESIGN.md`: navy structure, warm canvas, saffron primary action, blue interaction, signal orange emphasis, sparse atmospheric green, Poppins, and Noto Sans Devanagari.
 - Voice is calm, concise, respectful, precise, and human.
 - Yaatri is an independent prototype and must never imply affiliation with Indian Railways or IRCTC.
 
@@ -54,10 +54,11 @@ The product is demonstrated as a responsive web app with deterministic scenarios
 ## Product Principles
 
 1. Every state shows its code or name, plain-language meaning, and next safe action.
-2. Unknown stays unknown; freshness and confidence accompany time-sensitive information.
-3. The passenger's correct information survives every interruption and failure.
-4. The interface remains native and task-focused; the assistant opens it rather than replacing it.
-5. One continuous journey is more valuable than a collection of disconnected service tiles.
+2. One Journey Case carries legs, transfers, returns, evidence and decisions without claiming unavailable integration.
+3. Unknown stays unknown; provenance, freshness and confidence accompany time-sensitive information.
+4. The passenger's correct information survives every interruption and failure.
+5. The interface remains native and task-focused; the assistant explains, prepares and opens it rather than replacing it.
+6. One continuous journey is more valuable than a collection of disconnected service tiles; services are phase- and eligibility-aware, and safety is never commerce.
 
 ## Accessibility & Inclusion
 

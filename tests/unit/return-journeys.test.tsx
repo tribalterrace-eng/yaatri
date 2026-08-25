@@ -55,8 +55,13 @@ describe('Feature B3 — Return Journeys', () => {
   it('switches to return mode on plan page and displays return date picker', () => {
     render(<PlanPage />);
 
-    // Initially one-way: no return date picker
+    // Initially one-way: no return date picker, and the trip-type tabs are
+    // tucked behind "More journey types" so they don't compete with the
+    // primary one-way flow (Part 2).
     expect(screen.queryByText('Return date')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Return' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /more journey types/i }));
 
     // Click Return tab
     fireEvent.click(screen.getByRole('tab', { name: 'Return' }));

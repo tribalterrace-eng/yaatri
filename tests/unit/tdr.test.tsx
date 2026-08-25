@@ -45,11 +45,11 @@ describe('Feature C5 — Deep TDR (Ticket Deposit Receipt)', () => {
   it('renders real TDR form when demoJourneyActive is true with genuine active ticket and files claim into store', () => {
     render(<TdrRequestForm journeyId="demo_journey_12951" />);
 
-    expect(screen.getByRole('heading', { name: /file tdr/i })).toBeInTheDocument();
-    expect(screen.getByText(/estimated refund:/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /tdr record \(simulated\)/i })).toBeInTheDocument();
+    expect(screen.getByText(/simulated estimate:/i)).toBeInTheDocument();
     expect(screen.getByText(/12951 · Mumbai Rajdhani/i)).toBeInTheDocument();
 
-    const submitBtn = screen.getByRole('button', { name: /file tdr for/i });
+    const submitBtn = screen.getByRole('button', { name: /save tdr record for/i });
     fireEvent.click(submitBtn);
 
     const store = useSessionStore.getState();
@@ -59,6 +59,6 @@ describe('Feature C5 — Deep TDR (Ticket Deposit Receipt)', () => {
     expect(screen.getByText('Under review')).toBeInTheDocument();
     expect(screen.queryByText(/CCM/i)).not.toBeInTheDocument();
     // Compliance: Assert TDR timeline message contains simulated disclosure
-    expect(screen.getByText(/TDR filed \(simulated\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/TDR record prepared in this prototype/i)).toBeInTheDocument();
   });
 });

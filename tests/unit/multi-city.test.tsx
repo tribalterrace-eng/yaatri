@@ -67,6 +67,8 @@ describe('Feature B4 — Multi-City Journeys', () => {
   it('switches to multi-city builder on plan page', () => {
     render(<PlanPage />);
 
+    // Return/Multi City live behind "More journey types" (Part 2).
+    fireEvent.click(screen.getByRole('button', { name: /more journey types/i }));
     fireEvent.click(screen.getByRole('tab', { name: 'Multi City' }));
     expect(screen.getByText(/journey legs/i)).toBeInTheDocument();
   });

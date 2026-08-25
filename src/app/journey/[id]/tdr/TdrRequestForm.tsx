@@ -8,7 +8,6 @@ import { Freshness } from '@/components/rail/Freshness';
 import { RailProgress } from '@/components/rail/RailProgress';
 import { Button, EmptyState, ErrorState, Pill, Select } from '@/components/ui';
 import {
-  TDR_REASON_LABELS,
   TDR_REASONS,
   type TdrReason,
   type TdrRecord,
@@ -24,9 +23,14 @@ import {
 import { clockInstant } from '@/domain/rail/service';
 import { getDemoFrontendState } from '@/lib/demo-view-models';
 import { useSessionStore } from '@/store/session';
+import { useT } from '@/lib/use-t';
 
 export interface TdrRequestFormProps {
   readonly journeyId: string;
+}
+
+function reasonLabel(reason: TdrReason, t: ReturnType<typeof useT>): string {
+  return t(`tdr.reason.${reason}` as Parameters<typeof t>[0]);
 }
 
 function progressSteps(status: TdrStatus) {
@@ -73,6 +77,7 @@ function estimateRefundP(totalFareP: Paise, reason: TdrReason): Paise {
 }
 
 export function TdrRequestForm({ journeyId }: TdrRequestFormProps) {
+  const t = useT();
   const store = useSessionStore();
   const [reason, setReason] = useState<TdrReason>('train_cancelled');
   const [description, setDescription] = useState('');
@@ -95,11 +100,11 @@ export function TdrRequestForm({ journeyId }: TdrRequestFormProps) {
   // journey. Same gate as `journey/page.tsx`, `/account` and `/services`.
   if (!store.demoJourneyActive) {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6">
         <EmptyState
-          title="No active journey"
-          body="TDR filing is available once you have a journey. Search and book a train to see it here."
-          action={{ label: 'Plan a journey', href: '/plan' }}
+          title={t('tdr.noJourney')}
+          body={t('tdr.noJourneyBody')}
+          action={{ label: t('tdr.planJourney'), href: '/plan' }}
         />
       </div>
     );
@@ -107,12 +112,12 @@ export function TdrRequestForm({ journeyId }: TdrRequestFormProps) {
 
   if (frontend.kind === 'unavailable') {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6">
         <ErrorState
-          title="This journey isn't available"
+          title={t('tdr.unavailable')}
           body={frontend.error.message}
           preserved={frontend.error.preserved ?? []}
-          altAction={{ label: 'Go to trips', href: '/journey' }}
+          altAction={{ label: t('tdr.backTrips'), href: '/journey' }}
         />
       </div>
     );
@@ -143,8 +148,8 @@ export function TdrRequestForm({ journeyId }: TdrRequestFormProps) {
       timeline: [
         {
           at: now,
-          message: 'TDR filed (simulated). In the real flow this is transmitted to the railway claims cell.',
-          by: 'Yaatri Claims Engine',
+          message: t('tdr.savedMessage'),
+          by: t('tdr.savedBy'),
         },
       ],
     };
@@ -164,21 +169,21 @@ export function TdrRequestForm({ journeyId }: TdrRequestFormProps) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">
-            File TDR (Ticket Deposit Receipt)
+            {t('tdr.heading')}
           </h1>
           <p className="mt-1 text-sm text-slate">
-            Claim refunds when a journey is disrupted, cancelled, or chart prepared before cancellation.
+            {t('tdr.description')}
           </p>
         </div>
         <Link
           href={`/journey/${journeyId}`}
           className="rounded-lg border border-divider bg-white px-3.5 py-2 text-xs font-semibold text-navy hover:bg-canvas"
         >
-          Back to Journey
+          {t('tdr.backJourney')}
         </Link>
       </div>
 
@@ -186,7 +191,7 @@ export function TdrRequestForm({ journeyId }: TdrRequestFormProps) {
       <section className="rounded-xl border border-divider bg-white p-5" aria-labelledby="ticket-heading">
         <div className="flex items-start justify-between">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate">Active Booking</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate">{t('tdr.activeBooking')}</span>
             <h2 id="ticket-heading" className="mt-1 text-lg font-bold text-navy">
               {activeJourney.trainNumber} · {activeJourney.trainName}
             </h2>
@@ -207,51 +212,51 @@ export function TdrRequestForm({ journeyId }: TdrRequestFormProps) {
       {/* Filing Form */}
       <section className="rounded-xl border border-divider bg-white p-5" aria-labelledby="form-heading">
         <h2 id="form-heading" className="text-lg font-semibold text-navy">
-          Select Reason for TDR
+            {t('tdr.reasonHeading')}
         </h2>
         <p className="mb-4 text-xs text-slate">
-          Refund approval is audited by railway claims officers under Indian Railways Refund Rules 2015.
+          {t('tdr.estimateNote')}
         </p>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <Select
-            label="Reason for claiming refund"
+            label={t('tdr.reasonLabel')}
             value={reason}
             onChange={(e) => setReason(e.target.value as TdrReason)}
           >
             {TDR_REASONS.map((r) => (
               <option key={r} value={r}>
-                {TDR_REASON_LABELS[r]}
+                {reasonLabel(r, t)}
               </option>
             ))}
           </Select>
 
           <div className="rounded-lg bg-canvas p-3 text-xs">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-navy">Estimated Refund:</span>
+              <span className="font-semibold text-navy">{t('tdr.estimate')}</span>
               <span className="text-sm font-bold text-action">{formatINR(estimatedRefund)}</span>
             </div>
             <p className="mt-1 text-slate">
-              Actual credit depends on official verification of chart and train run records.
+              {t('tdr.noLiveVerification')}
             </p>
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="tdr-desc" className="text-[13px] font-medium text-ink">
-              Additional Details (Optional)
+              {t('tdr.details')}
             </label>
             <textarea
               id="tdr-desc"
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g. AC cooling failure reported to TTE at Surat station..."
+              placeholder={t('tdr.detailsPlaceholder')}
               className="w-full rounded-lg border border-divider bg-canvas p-3 text-sm text-ink focus:border-action focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]"
             />
           </div>
 
           <Button variant="primary" type="submit" fullWidth disabled={!activeTicket}>
-            File TDR for {formatINR(estimatedRefund)}
+            {t('tdr.save')} {formatINR(estimatedRefund)}
           </Button>
         </form>
       </section>
@@ -260,7 +265,7 @@ export function TdrRequestForm({ journeyId }: TdrRequestFormProps) {
       {filedRecords.length > 0 ? (
         <section className="flex flex-col gap-4" aria-labelledby="tdr-list-heading">
           <h2 id="tdr-list-heading" className="text-lg font-semibold text-navy">
-            Tracked TDR Filings ({filedRecords.length})
+            {t('tdr.savedRecords')} ({filedRecords.length})
           </h2>
 
           {filedRecords.map((rec) => (
@@ -269,16 +274,16 @@ export function TdrRequestForm({ journeyId }: TdrRequestFormProps) {
                 <div>
                   <span className="font-mono text-xs font-semibold text-slate">REF: {rec.id}</span>
                   <h3 className="mt-0.5 text-base font-semibold text-navy">
-                    {TDR_REASON_LABELS[rec.reason]}
+                {reasonLabel(rec.reason, t)}
                   </h3>
                 </div>
-                <Pill tone="info" label="Under Review" />
+                <Pill tone="info" label={t('tdr.underReview')} />
               </div>
 
               <RailProgress steps={progressSteps(rec.status)} orientation="horizontal" className="mt-4" />
 
               <div className="mt-4 border-t border-divider pt-3 text-xs text-slate">
-                <p className="font-semibold text-ink">Latest Status:</p>
+                <p className="font-semibold text-ink">{t('tdr.latestStatus')}</p>
                 <p className="mt-0.5">{rec.timeline[0]?.message}</p>
               </div>
             </div>
@@ -286,8 +291,8 @@ export function TdrRequestForm({ journeyId }: TdrRequestFormProps) {
         </section>
       ) : (
         <EmptyState
-          title="No active TDR filings"
-          body="Any TDR filed for this journey will appear here with live claims officer tracking."
+          title={t('tdr.none')}
+          body={t('tdr.noneBody')}
         />
       )}
     </div>

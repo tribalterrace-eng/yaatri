@@ -1,0 +1,15 @@
+'use client';
+
+import { useEffect } from 'react';
+
+import { useLocale } from '@/lib/use-t';
+
+export function DocumentLocaleSync() {
+  const [locale] = useLocale();
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  return null;
+}

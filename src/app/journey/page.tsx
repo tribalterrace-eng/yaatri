@@ -3,10 +3,13 @@
 import Link from 'next/link';
 
 import { JourneySummaryCard } from '@/components/journey';
+import type { JourneySummaryCardCaseOverride } from '@/components/journey/JourneySummaryCard';
 import { EmptyState } from '@/components/ui';
+import { journeyCaseView, resolveJourneyCase } from '@/domain/assistant/journey-case-selector';
 import { isRefundOpen } from '@/domain/resolve/machine';
 import type { JourneyPhase } from '@/domain/journey/machine';
 import { getDemoFrontendState } from '@/lib/demo-view-models';
+import { useT } from '@/lib/use-t';
 import { useSessionStore } from '@/store/session';
 
 type Bucket = 'upcoming' | 'active' | 'completed';
@@ -17,13 +20,8 @@ function bucketFor(phase: JourneyPhase): Bucket {
   return 'active';
 }
 
-const SECTIONS: ReadonlyArray<{ key: Bucket; heading: string; empty: string }> = [
-  { key: 'upcoming', heading: 'Upcoming', empty: 'No upcoming trips.' },
-  { key: 'active', heading: 'Active', empty: 'No trip in progress right now.' },
-  { key: 'completed', heading: 'Completed', empty: 'No completed trips yet.' },
-];
-
 export default function JourneyPage() {
+  const t = useT();
   const state = useSessionStore();
   const frontend = getDemoFrontendState({
     session: state.session,
@@ -35,45 +33,90 @@ export default function JourneyPage() {
   });
 
   const hasJourney = state.demoJourneyActive && frontend.kind === 'ready';
+  const sections: ReadonlyArray<{ key: Bucket; heading: string; empty: string }> = [
+    { key: 'upcoming', heading: t('journeyList.upcoming'), empty: t('journeyList.upcomingEmpty') },
+    { key: 'active', heading: t('journeyList.active'), empty: t('journeyList.activeEmpty') },
+    { key: 'completed', heading: t('journeyList.completed'), empty: t('journeyList.completedEmpty') },
+  ];
+
+  // Resolved through the one sanctioned selector (see
+  // src/domain/assistant/journey-case-selector.ts) so this list only ever
+  // shows the canonical Journey Case for the one scenario it actually
+  // belongs to — never overlaid onto an unrelated seeded journey, and never
+  // disagreeing with Home, Journey Space or Services on train, route, PNR,
+  // coach or berth. When no case resolves (NONE or UNAVAILABLE),
+  // `caseOverride` stays undefined and the card renders exactly as it did
+  // before this selector was wired in here.
+  const caseResolution = resolveJourneyCase({ scenarioId: state.session.scenarioId, journeyActive: hasJourney });
+  const journeyCase = caseResolution.kind === 'CASE' ? caseResolution.case : null;
+  const caseView = journeyCase ? journeyCaseView(journeyCase) : null;
+  const caseOverride: JourneySummaryCardCaseOverride | undefined =
+    caseView && journeyCase
+      ? {
+          routeLabel: caseView.routeLabel,
+          trainNumber: journeyCase.legs[0]?.trainNumber ?? null,
+          trainName: journeyCase.legs[0]?.trainName ?? null,
+          pnr: caseView.pnr,
+          coach: caseView.coach,
+          berth: caseView.berth,
+          updatedAt: journeyCase.updatedAt,
+        }
+      : undefined;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
-      <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">Your trips</h1>
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6">
+      <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">{t('journeyList.heading')}</h1>
 
       {!hasJourney || frontend.kind !== 'ready' ? (
         <EmptyState
-          title="No trips yet"
-          body="Search and book a train to see it here."
-          action={{ label: 'Plan a journey', href: '/plan' }}
+          title={t('journeyList.none')}
+          body={t('journeyList.noneBody')}
+          action={{ label: t('journeyList.planJourney'), href: '/plan' }}
         />
       ) : (
         (() => {
           const { activeJourney, refund, now } = frontend;
           const bucket = bucketFor(activeJourney.snapshot.phase);
-          return SECTIONS.map((section) => (
-            <section key={section.key} aria-labelledby={`${section.key}-heading`} className="flex flex-col gap-3">
+          return (
+            <div className="grid gap-6 lg:grid-cols-12">
+              {[...sections]
+                .sort((a, b) => Number(b.key === bucket) - Number(a.key === bucket))
+                .map((section) => (
+                <section
+                  key={section.key}
+                  aria-labelledby={`${section.key}-heading`}
+                  className={`flex flex-col gap-3 ${section.key === bucket ? 'lg:col-span-8 lg:row-span-2' : 'rounded-xl border border-divider bg-white p-4 lg:col-span-4'}`}
+                >
               <h2 id={`${section.key}-heading`} className="text-lg font-semibold text-navy">
                 {section.heading}
               </h2>
               {bucket === section.key ? (
                 <>
-                  <JourneySummaryCard journey={activeJourney} now={now} ticket={frontend.ticket} href={`/journey/${activeJourney.id}`} />
+                  <JourneySummaryCard
+                    journey={activeJourney}
+                    now={now}
+                    ticket={frontend.ticket}
+                    href={`/journey/${activeJourney.id}`}
+                    caseOverride={caseOverride}
+                  />
                   {section.key === 'completed' && refund && isRefundOpen(refund.state) ? (
                     <Link
                       href={`/journey/${activeJourney.id}/refund`}
                       className="rounded-xl border border-divider bg-white p-4 text-sm text-slate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                     >
-                      <span className="font-semibold text-navy">Refund update</span>
+                      <span className="font-semibold text-navy">{t('journeyList.refundUpdate')}</span>
                       <br />
-                      Your refund is still being processed. View the timeline.
+                      {t('journeyList.refundBody')}
                     </Link>
                   ) : null}
                 </>
               ) : (
                 <p className="text-sm text-slate">{section.empty}</p>
               )}
-            </section>
-          ));
+                </section>
+              ))}
+            </div>
+          );
         })()
       )}
     </div>

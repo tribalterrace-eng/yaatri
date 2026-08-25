@@ -17,6 +17,7 @@ import {
 } from '@/domain/shared/primitives';
 import { clockInstant } from '@/domain/rail/service';
 import { useSessionStore } from '@/store/session';
+import { useT } from '@/lib/use-t';
 
 const PRESET_AMOUNTS: readonly { readonly label: string; readonly amountP: Paise }[] = [
   { label: '₹100', amountP: 10000 as Paise },
@@ -33,6 +34,7 @@ function iconForKind(kind: WalletTransactionKind) {
 }
 
 export function WalletLedger() {
+  const t = useT();
   const session = useSessionStore((state) => state.session);
   const wallet = useSessionStore((state) => state.wallet);
   const setWallet = useSessionStore((state) => state.setWallet);
@@ -57,10 +59,10 @@ export function WalletLedger() {
       kind: 'topup',
       state: 'SETTLED',
       amountP: selectedTopup,
-      description: 'FastPay Instant Wallet Top-up',
+    description: t('wallet.localDemoLedgerCredit'),
       reference: refNum,
       at: now,
-      note: 'Simulated UPI instant top-up',
+    note: t('wallet.localBalanceNote'),
     };
 
     setWallet({
@@ -90,38 +92,38 @@ export function WalletLedger() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">
-            FastPay Wallet
+          <h1 className="text-3xl font-bold leading-10 tracking-tight text-navy">
+            {t('wallet.heading')}
           </h1>
           <p className="mt-1 text-sm text-slate">
-            Instant simulated payments for tatkal, food delivery, and refunds.
+            {t('wallet.description')}
           </p>
         </div>
         <Link
           href="/account"
-          className="rounded-lg border border-divider bg-white px-3.5 py-2 text-xs font-semibold text-navy hover:bg-canvas"
+          className="inline-flex min-h-11 items-center rounded-lg border border-divider bg-white px-4 text-xs font-semibold text-navy hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
-          Back to Account
+          {t('wallet.backToAccount')}
         </Link>
       </div>
 
       {/* Balance Card */}
-      <section className="rounded-xl border border-divider bg-white p-5" aria-labelledby="balance-heading">
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate">Available Balance</span>
+      <section className="rounded-xl border border-divider bg-white p-6" aria-labelledby="balance-heading">
+        <span className="text-xs font-semibold uppercase tracking-wider text-slate">{t('wallet.localDemoBalance')}</span>
         <div className="mt-1 flex items-baseline gap-3">
           <p id="balance-heading" className="text-3xl font-bold tracking-tight text-navy">
             {formatINR(wallet.balanceP)}
           </p>
-          <Pill tone="cnf" label="Active" />
+          <Pill tone="info" label={t('wallet.simulated')} />
         </div>
         <Freshness observed={observed('wallet balance', updatedAt)} now={now} className="mt-2 text-slate" />
 
         {/* Top-up Form */}
         <div className="mt-5 border-t border-divider pt-4">
-          <p className="text-xs font-semibold text-navy">Quick Top-up (Simulated)</p>
+          <p className="text-xs font-semibold text-navy">{t('wallet.adjustBalance')}</p>
           <div className="mt-2.5 flex flex-wrap gap-2">
             {PRESET_AMOUNTS.map((preset) => (
               <Chip
@@ -136,9 +138,9 @@ export function WalletLedger() {
 
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
             <Button variant="primary" onClick={handleTopup}>
-              Top up {formatINR(selectedTopup)}
+              {t('wallet.addDemoCredit')} {formatINR(selectedTopup)}
             </Button>
-            <span className="text-xs text-slate">Instant simulated credit without banking OTP.</span>
+            <span className="text-xs text-slate">{t('wallet.topupNote')}</span>
           </div>
         </div>
       </section>
@@ -146,7 +148,7 @@ export function WalletLedger() {
       {/* Transaction Ledger */}
       <section className="flex flex-col gap-4" aria-labelledby="ledger-heading">
         <h2 id="ledger-heading" className="text-lg font-semibold text-navy">
-          Transaction History ({wallet.transactions.length})
+          {t('wallet.ledgerRecords')} ({wallet.transactions.length})
         </h2>
 
         {wallet.transactions.length > 0 ? (
@@ -158,7 +160,7 @@ export function WalletLedger() {
               return (
                 <div
                   key={tx.id}
-                  className="flex flex-col gap-2 rounded-xl border border-divider bg-white p-4"
+                  className="flex flex-col gap-2 rounded-xl border border-divider bg-white p-6"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
@@ -186,15 +188,15 @@ export function WalletLedger() {
                   {isUnknown ? (
                     <div className="mt-2 flex items-center justify-between rounded-lg bg-[var(--bg-info)] p-3 text-xs">
                       <div>
-                        <span className="font-bold text-navy">Unknown</span>
-                        <p className="text-slate">Money may have moved — verifying with bank.</p>
+                        <span className="font-bold text-navy">{t('wallet.unknown')}</span>
+                        <p className="text-slate">{t('wallet.verifyingBank')}</p>
                       </div>
                       <Button
                         variant="secondary"
                         disabled={reconcilingId === tx.id}
                         onClick={() => handleReconcile(tx)}
                       >
-                        {reconcilingId === tx.id ? 'Checking...' : 'Check status'}
+                        {reconcilingId === tx.id ? t('wallet.checking') : t('wallet.checkStatus')}
                       </Button>
                     </div>
                   ) : (
@@ -202,7 +204,7 @@ export function WalletLedger() {
                       <span className="text-slate">{tx.note ?? 'Settled via FastPay'}</span>
                       <Pill
                         tone={tx.state === 'SETTLED' ? 'cnf' : 'info'}
-                        label={tx.state}
+                        label={tx.state === 'SETTLED' ? t('wallet.settled') : tx.state}
                       />
                     </div>
                   )}
@@ -212,8 +214,8 @@ export function WalletLedger() {
           </div>
         ) : (
           <EmptyState
-            title="No wallet transactions yet"
-            body="Top up your wallet for instant 1-tap checkout on bookings and tatkal tickets."
+            title={t('wallet.noTransactions')}
+            body={t('wallet.noTransactionsBody')}
           />
         )}
       </section>

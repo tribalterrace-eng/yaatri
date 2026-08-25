@@ -18,7 +18,7 @@ describe('Feature A3 — PNR Status Lookup', () => {
   it('renders PNR search form with initial empty helper state', () => {
     render(<PnrLookupClient />);
 
-    expect(screen.getByRole('heading', { name: 'PNR Status' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /PNR status/i })).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/enter 10-digit pnr/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /check status/i })).toBeInTheDocument();
     expect(screen.getByText(/enter a pnr to check status/i)).toBeInTheDocument();
@@ -54,7 +54,7 @@ describe('Feature A3 — PNR Status Lookup', () => {
     fireEvent.click(screen.getByRole('button', { name: /check status/i }));
 
     expect(screen.getByText(/PNR not found in this demo/i)).toBeInTheDocument();
-    expect(screen.getByText(/9999999999 is not in this simulated session/i)).toBeInTheDocument();
+    expect(screen.getByText(/9999999999 · is not in this simulated session/i)).toBeInTheDocument();
 
     const lookups = useSessionStore.getState().pnrLookups;
     expect(lookups).toHaveLength(1);

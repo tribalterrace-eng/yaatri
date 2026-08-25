@@ -10,6 +10,8 @@ import {
 } from '@/domain/rail/types';
 import { dayOffsetIST, formatDuration, formatINR, formatTimeIST } from '@/domain/shared/primitives';
 import type { IsoInstant } from '@/domain/shared/primitives';
+import type { MessageKey } from '@/lib/i18n';
+import { useT } from '@/lib/use-t';
 
 import { cx } from './cx';
 import { Freshness } from './Freshness';
@@ -49,6 +51,8 @@ export interface TrainRowProps {
    * through. Optional: omit it and the class code simply does not render.
    */
   readonly trainClass?: TrainClass;
+  /** A previously inspected train stays visibly anchored when returning to comparison. */
+  readonly selected?: boolean;
   readonly className?: string;
 }
 
@@ -69,18 +73,13 @@ function formatRunsOn(runsOn: readonly RunDay[]): string {
     .join(', ');
 }
 
-function quotaLabel(quota: Quota): string {
-  switch (quota) {
-    case 'GN':
-      return 'General';
-    case 'TQ':
-      return 'Tatkal';
-    case 'LD':
-      return 'Ladies';
-    case 'SS':
-      return 'Senior citizen';
-  }
-}
+const QUOTA_LABEL_KEY: Record<Quota, MessageKey> = {
+  GN: 'plan.quotaGN',
+  TQ: 'plan.quotaTQ',
+  LD: 'plan.quotaLD',
+  SS: 'plan.quotaSS',
+  FT: 'plan.quotaFT',
+};
 
 const CARD_CLASS =
   'flex flex-col gap-3 rounded-xl border border-divider bg-white p-3.5 text-left ' +
@@ -95,8 +94,10 @@ export function TrainRow({
   href,
   now,
   trainClass,
+  selected = false,
   className,
 }: TrainRowProps): ReactElement {
+  const t = useT();
   const { train, departure, arrival, durationMin, availability, farePerPassenger } = result;
   const dayOffset = dayOffsetIST(departure, arrival);
   const originCode = train.stops[0]?.stationCode ?? '—';
@@ -116,9 +117,9 @@ export function TrainRow({
           <div className="hidden text-xs text-slate md:block">{formatRunsOn(train.runsOn)}</div>
         </div>
         {quota === 'TQ' ? (
-          <span className="flex flex-shrink-0 items-center gap-1 rounded-full bg-[#FFF1E9] px-2 py-1 md:hidden">
+          <span className="flex flex-shrink-0 items-center gap-1 rounded-full bg-warm-context px-2 py-1 md:hidden">
             <span aria-hidden="true" className="h-[5px] w-[5px] rounded-full bg-orange" />
-            <span className="text-[11px] font-semibold text-[#C2410C]">Tatkal</span>
+            <span className="text-[11px] font-semibold text-orange">{t('plan.quotaTQ')}</span>
           </span>
         ) : null}
       </div>
@@ -133,7 +134,7 @@ export function TrainRow({
           <div className="tabular-nums text-[11px] text-slate">{formatDuration(durationMin)}</div>
           <div className="flex w-full items-center gap-[3px]">
             <span aria-hidden="true" className="h-[5px] w-[5px] flex-shrink-0 rounded-full bg-navy" />
-            <span aria-hidden="true" className="h-[1.5px] flex-grow bg-[#D8D5CC]" />
+            <span aria-hidden="true" className="h-[1.5px] flex-grow bg-divider" />
             <span aria-hidden="true" className="h-[5px] w-[5px] flex-shrink-0 rounded-full bg-navy" />
           </div>
         </div>
@@ -149,7 +150,7 @@ export function TrainRow({
       </div>
 
       {/* hairline divider — mobile only, desktop rows are a single line */}
-      <div aria-hidden="true" className="h-px bg-[#EFEDE6] md:hidden" />
+      <div aria-hidden="true" className="h-px bg-divider md:hidden" />
 
       {/* bottom row on mobile (status | fare); on desktop these two blocks
           become independent flex items via `md:contents`, so status can
@@ -168,16 +169,16 @@ export function TrainRow({
             {trainClass ? (
               <div className="tabular-nums text-[11px] text-slate">
                 {trainClass}
-                <span className="hidden md:inline">{` · ${quotaLabel(quota)}`}</span>
+                <span className="hidden md:inline">{` · ${t(QUOTA_LABEL_KEY[quota])}`}</span>
               </div>
             ) : null}
           </div>
           {href ? (
             <span
               aria-hidden="true"
-              className="hidden items-center rounded-lg border border-[#C9D8F5] px-[22px] text-sm font-semibold text-action md:flex md:h-[42px]"
+              className="hidden items-center rounded-lg border border-divider px-[22px] text-sm font-semibold text-action md:flex md:h-[42px]"
             >
-              Select
+              {actionLabel ?? 'View details'}
             </span>
           ) : null}
         </div>
@@ -187,11 +188,11 @@ export function TrainRow({
 
   if (href) {
     return (
-      <Link href={href} className={cx(CARD_CLASS, className)}>
+      <Link href={href} data-selected={selected || undefined} className={cx(CARD_CLASS, selected && 'border-action bg-warm-context', className)}>
         {content}
       </Link>
     );
   }
 
-  return <div className={cx(CARD_CLASS, className)}>{content}</div>;
+  return <div className={cx(CARD_CLASS, selected && 'border-action bg-warm-context', className)}>{content}</div>;
 }

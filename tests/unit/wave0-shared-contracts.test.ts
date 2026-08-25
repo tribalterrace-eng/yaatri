@@ -152,13 +152,18 @@ describe('Wave 0 — Shared Contracts Extension', () => {
   });
 
   describe('5. Scenario Walkability and Extensions', () => {
-    it('contains all 17 scenarios including the 5 Wave 0 additions', () => {
+    it('contains all 18 scenarios including the 5 Wave 0 additions and the canonical Journey Case scenario', () => {
       expect(SCENARIO_IDS).toContain('wakeup_alert_firing');
       expect(SCENARIO_IDS).toContain('pnr_lookup_not_found');
       expect(SCENARIO_IDS).toContain('wallet_pending_transaction');
       expect(SCENARIO_IDS).toContain('grievance_in_flight');
       expect(SCENARIO_IDS).toContain('tdr_under_review');
-      expect(SCENARIO_IDS.length).toBe(17);
+      // Added so the canonical two-leg Journey Case
+      // (`src/mocks/fixtures/journey-case.ts`) has a scenario of its own to
+      // bind to, instead of being overlaid onto whichever scenario happens
+      // to be active (see `src/domain/assistant/journey-case-selector.ts`).
+      expect(SCENARIO_IDS).toContain('mumbai_delhi_dehradun_transfer');
+      expect(SCENARIO_IDS.length).toBe(18);
     });
 
     it('ensures every scenario passes assertScriptIsWalkable', () => {

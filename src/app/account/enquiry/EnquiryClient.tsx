@@ -31,26 +31,26 @@ export function EnquiryClient() {
   });
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">
-            Railway Rules & Enquiry
+          <h1 className="text-3xl font-bold leading-10 tracking-tight text-navy">
+            Railway rule notes
           </h1>
           <p className="mt-1 text-sm text-slate">
-            Plain-language explanations of Indian Railways booking rules, cancellation charges, and policies.
+            Seeded, plain-language rule notes for this prototype. Confirm any time-sensitive or consequential rule in the native flow before acting.
           </p>
         </div>
         <Link
           href="/account"
-          className="rounded-lg border border-divider bg-white px-3.5 py-2 text-xs font-semibold text-navy hover:bg-canvas"
+          className="inline-flex min-h-11 items-center rounded-lg border border-divider bg-white px-4 text-xs font-semibold text-navy hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
           Back to Account
         </Link>
       </div>
 
       <Input
-        label="Search rules or policy"
+        label="Search seeded rule notes"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="e.g. Tatkal opening time, luggage limit, refund fee..."

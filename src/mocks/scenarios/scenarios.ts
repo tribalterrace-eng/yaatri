@@ -233,4 +233,30 @@ export const SCENARIOS: Readonly<Record<ScenarioId, ScenarioSpec>> = {
     forceAssistantFallback: false,
     forceOffline: false,
   },
+
+  // The one scenario the canonical two-leg Journey Case
+  // (`src/mocks/fixtures/journey-case.ts`) is bound to — see
+  // `src/domain/assistant/journey-case-selector.ts`. `delayMin` and
+  // `platformConfirmed` are pinned to match the case fixture exactly (38
+  // minutes late into New Delhi, platform not yet confirmed) so this
+  // scenario's own scenario-derived surfaces never disagree with the case.
+  mumbai_delhi_dehradun_transfer: {
+    id: 'mumbai_delhi_dehradun_transfer',
+    title: 'Mumbai → Delhi → Dehradun — tight transfer after a 38-minute delay',
+    payment: { outcome: 'success' },
+    availability: { kind: 'AVAILABLE', count: 7 },
+    journey: {
+      phaseAtMin: [
+        [0, 'PREPARING'],
+        [45, 'AT_STATION'],
+        [90, 'ONBOARD'],
+        [210, 'ARRIVING'],
+        [260, 'COMPLETED'],
+      ],
+      delayMin: 38,
+      platformConfirmed: false,
+    },
+    forceAssistantFallback: false,
+    forceOffline: false,
+  },
 };

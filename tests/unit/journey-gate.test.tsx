@@ -166,8 +166,8 @@ describe('ServiceRequestGrid — invariant 5', () => {
     expect(screen.getByText('No active journey')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Plan a journey' })).toHaveAttribute('href', '/plan');
 
-    expect(screen.queryByRole('heading', { name: 'Onboard services' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Water/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Journey concierge' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Drinking water/ })).not.toBeInTheDocument();
   });
 
   it('still renders the live service catalog when demoJourneyActive is true', () => {
@@ -175,8 +175,8 @@ describe('ServiceRequestGrid — invariant 5', () => {
 
     render(<ServiceRequestGrid journeyId={journeyId} />);
 
-    expect(screen.getByRole('heading', { name: 'Onboard services' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Water/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Journey concierge' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Drinking water/ })).toBeInTheDocument();
     expect(screen.queryByText('No active journey')).not.toBeInTheDocument();
   });
 });

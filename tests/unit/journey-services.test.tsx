@@ -22,6 +22,7 @@ import type { BookingDraft } from '@/domain/booking/types';
 import { demoId, iso } from '@/domain/shared/primitives';
 import { getDemoFrontendState } from '@/lib/demo-view-models';
 import { FOOD_ITEMS } from '@/mocks/fixtures/food';
+import { capabilityFor, pricingLabel } from '@/mocks/fixtures/service-capabilities';
 import { freshSession } from '@/mocks/scenarios/types';
 import { useSessionStore } from '@/store/session';
 
@@ -35,6 +36,23 @@ function resetStore() {
     serviceRequests: [],
     assistant: null,
   });
+}
+
+function eligibleFoodDraft(): BookingDraft {
+  return {
+    id: demoId('draft', 'journey-space-food'),
+    state: 'CONFIRMED',
+    selection: { from: 'BCT', to: 'NDLS', date: '2026-08-24', trainClass: '3A', quota: 'GN', passengers: 1 },
+    trainId: demoId('train', '12951'),
+    passengers: [
+      { id: demoId('passenger', 'journey-space-food'), name: 'Asha Rao', age: 30, gender: 'female', berthPreference: 'lower', nationality: 'IN', isInfant: false },
+    ],
+    boardingPoint: 'BCT',
+    contactMobileMasked: '+91 ••••• ••342',
+    quote: null,
+    createdAt: iso('2026-08-24T14:30:00+05:30'),
+    updatedAt: iso('2026-08-24T14:30:00+05:30'),
+  };
 }
 
 describe('Journey Space', () => {
@@ -63,6 +81,38 @@ describe('Journey Space', () => {
 
     expect(screen.getByText(/journey isn.t available/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /trips/i })).toHaveAttribute('href', '/journey');
+  });
+
+  it('shows the chart-preparing countdown and lets a waitlisted passenger review and hide Plan B', () => {
+    const session = { ...freshSession('wl_likely_confirmed_at_chart'), clockMin: 30 };
+    useSessionStore.setState({ session, demoJourneyActive: true });
+    const frontend = getDemoFrontendState(session);
+    if (frontend.kind !== 'ready') throw new Error('scenario setup failed');
+
+    render(<JourneySpace journeyId={frontend.activeJourney.id} />);
+
+    expect(screen.getByRole('heading', { name: 'Chart preparation has started' })).toBeInTheDocument();
+    expect(screen.getByText('Outcome in 30 min')).toBeInTheDocument();
+    expect(screen.getByText('Plan B is ready')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Review Plan B' }));
+    expect(screen.getByText('Plan B keeps your original ticket unchanged.')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hide Plan B' }));
+    expect(screen.queryByText('Plan B keeps your original ticket unchanged.')).not.toBeInTheDocument();
+  });
+
+  it('keeps Plan B available after a chart outcome remains waitlisted', () => {
+    const session = { ...freshSession('wl_unlikely_plan_b'), clockMin: 60 };
+    useSessionStore.setState({ session, demoJourneyActive: true });
+    const frontend = getDemoFrontendState(session);
+    if (frontend.kind !== 'ready') throw new Error('scenario setup failed');
+
+    render(<JourneySpace journeyId={frontend.activeJourney.id} />);
+
+    expect(screen.getByRole('heading', { name: 'Chart outcome: still waitlisted' })).toBeInTheDocument();
+    expect(screen.getByText('Plan B remains ready')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Review Plan B' })).toBeInTheDocument();
   });
 });
 
@@ -137,34 +187,79 @@ describe('Food ordering', () => {
 describe('Onboard services', () => {
   beforeEach(resetStore);
 
-  it('requests a service with journey context attached automatically, and marks medical/security/women-safety urgent', () => {
+  it('requests a service with journey context attached automatically, and marks medical/security/women-safety urgent in their own region', () => {
     const session = { ...freshSession('happy_path_confirmed'), clockMin: 90 };
     useSessionStore.setState({ session, demoJourneyActive: true });
     const frontend = getDemoFrontendState(session);
     if (frontend.kind !== 'ready' || frontend.ticket.kind !== 'available') throw new Error('scenario setup failed');
     const status = frontend.ticket.value.passengers[0].status;
     if (status.kind !== 'CNF') throw new Error('expected a confirmed berth');
+    const pnr = frontend.ticket.value.pnr;
 
     render(<ServiceRequestGrid journeyId={frontend.activeJourney.id} />);
 
-    // Urgent badge on medical, security, and women's safety
-    expect(screen.getAllByText('Urgent').length).toBeGreaterThanOrEqual(3);
+    // Journey context (train, PNR, coach, berth) is attached automatically,
+    // not re-asked of the passenger. The PNR/coach/berth values render as
+    // separate tabular-nums spans inside one line, so match on that line's
+    // full text rather than a substring split across elements.
+    expect(
+      screen.getByText(
+        (_, node) => node?.textContent === `PNR ${pnr} · Coach ${status.coach} · Berth ${status.berth}`,
+      ),
+    ).toBeInTheDocument();
 
-    // Filter tabs work
-    fireEvent.click(screen.getByRole('tab', { name: /hygiene/i }));
-    expect(screen.getByRole('button', { name: /toilet cleaning/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /clean berth/i })).toBeInTheDocument();
+    // Required hierarchy: journey context -> recommendation -> active
+    // requests -> practical help -> a separate urgent region. The surface
+    // never opens as an icon grid or a set of filter tabs.
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    expect(screen.queryByRole('grid')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('tab', { name: /safety/i }));
-    expect(screen.getByRole('button', { name: /women's safety/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /medical/i })).toBeInTheDocument();
+    const headings = screen.getAllByRole('heading');
+    const contextIndex = headings.findIndex((h) => h.textContent === 'Journey concierge');
+    const recommendationIndex = headings.findIndex((h) => h.textContent === 'Recommended next step');
+    const activeIndex = headings.findIndex((h) => /Your active requests/.test(h.textContent ?? ''));
+    const practicalIndex = headings.findIndex((h) => h.textContent === 'Practical help');
+    const urgentIndex = headings.findIndex((h) => h.textContent === 'Urgent assistance');
+    expect(contextIndex).toBeGreaterThanOrEqual(0);
+    expect(contextIndex).toBeLessThan(recommendationIndex);
+    expect(recommendationIndex).toBeLessThan(activeIndex);
+    expect(activeIndex).toBeLessThan(practicalIndex);
+    expect(practicalIndex).toBeLessThan(urgentIndex);
 
-    // Select and submit Women's safety request
-    fireEvent.click(screen.getByRole('button', { name: /women's safety/i }));
-    expect(screen.getByText(/sent to staff immediately/i)).toBeInTheDocument();
-    expect(screen.getByText(new RegExp(`Coach ${status.coach}`))).toBeInTheDocument();
+    // Medical, security, and women's safety live in their own "Urgent
+    // assistance" region, and are absent from "Practical help".
+    const urgentRegion = screen.getByRole('region', { name: 'Urgent assistance' });
+    const practicalRegion = screen.getByRole('region', { name: 'Practical help' });
+    expect(within(urgentRegion).getByRole('button', { name: /Medical help/ })).toBeInTheDocument();
+    expect(within(urgentRegion).getByRole('button', { name: /Security help/ })).toBeInTheDocument();
+    expect(within(urgentRegion).getByRole('button', { name: /Women's safety help/ })).toBeInTheDocument();
+    expect(within(practicalRegion).queryByRole('button', { name: /Medical help/ })).not.toBeInTheDocument();
+    expect(within(practicalRegion).queryByRole('button', { name: /Security help/ })).not.toBeInTheDocument();
+    expect(within(practicalRegion).queryByRole('button', { name: /Women's safety help/ })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Request now' }));
+    // No fabricated dispatch/immediacy claim anywhere in the rendered output.
+    expect(screen.queryByText(/sent to staff immediately/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/dispatched/i)).not.toBeInTheDocument();
+
+    // Open the Women's safety request. Price/wait/cancellation copy must
+    // come only from the capability record, never a hardcoded label.
+    fireEvent.click(within(urgentRegion).getByRole('button', { name: /Women's safety help/ }));
+    const womenSafetyCapability = capabilityFor('women-safety');
+    if (!womenSafetyCapability) throw new Error('missing women-safety capability record');
+    expect(womenSafetyCapability.etaMin).toBeNull();
+    expect(screen.getByText(pricingLabel(womenSafetyCapability.pricing))).toBeInTheDocument();
+    expect(screen.getAllByText('Unknown — not supplied').length).toBeGreaterThanOrEqual(1);
+
+    // Urgent requests require an explicit two-step confirmation.
+    const requestUrgentHelp = screen.getByRole('button', { name: 'Request urgent help' });
+    fireEvent.click(requestUrgentHelp);
+
+    // Nothing is recorded after the first click, before the explicit confirm.
+    expect(useSessionStore.getState().serviceRequests).toHaveLength(0);
+    expect(screen.getByText('Confirm a simulated urgent request?')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, record simulated request' }));
 
     const requests = useSessionStore.getState().serviceRequests;
     expect(requests).toHaveLength(1);
@@ -172,9 +267,10 @@ describe('Onboard services', () => {
   });
 
   it('renders the dark navy live header and in-transit food card with quick add', () => {
-    const session = freshSession('happy_path_confirmed');
-    useSessionStore.setState({ session, demoJourneyActive: true });
-    const frontend = getDemoFrontendState(session);
+    const draft = eligibleFoodDraft();
+    const session = { ...freshSession('happy_path_confirmed'), clockMin: 90, draftId: draft.id, bookingState: 'CONFIRMED' as const };
+    useSessionStore.setState({ session, draft, demoJourneyActive: true });
+    const frontend = getDemoFrontendState({ session, draft, savedPassengers: [], foodCart: null, serviceRequests: [], assistant: null });
     if (frontend.kind !== 'ready') throw new Error('scenario setup failed');
 
     render(<JourneySpace journeyId={frontend.activeJourney.id} />);
@@ -201,12 +297,18 @@ describe('Onboard services', () => {
 describe('Top-level Services', () => {
   beforeEach(resetStore);
 
-  it('shows the contextual services grid for the active journey', () => {
+  it('shows the phase-aware concierge for the active journey, never an opening icon grid', () => {
     useSessionStore.setState({ session: freshSession('happy_path_confirmed'), demoJourneyActive: true });
 
     render(<TopServicesPage />);
 
-    expect(screen.getByRole('heading', { name: 'Onboard services' })).toBeInTheDocument();
+    // The canonical concierge, not a directory of service tiles.
+    expect(screen.getByRole('heading', { name: 'Journey concierge', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Practical help' })).toBeInTheDocument();
+    // Emergency & safety is visually and behaviorally separate from routine help.
+    expect(screen.getByRole('region', { name: 'Urgent assistance' })).toBeInTheDocument();
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+    expect(screen.queryByRole('grid')).not.toBeInTheDocument();
   });
 
   it('shows an honest empty state when there is no active journey', () => {

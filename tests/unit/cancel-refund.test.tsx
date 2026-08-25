@@ -155,7 +155,7 @@ describe('RefundTimeline', () => {
     expect(screen.getByText('Approved')).toBeInTheDocument();
     expect(screen.getByText('Bank processing')).toBeInTheDocument();
     expect(screen.getByText('Refunded')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Escalate this refund/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Record a support note/i })).toBeInTheDocument();
   });
 
   it('shows an honest empty state when no refund is in progress for this scenario', () => {

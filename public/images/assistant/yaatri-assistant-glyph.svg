@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-labelledby="title desc" role="img">
+  <title id="title">Yaatri assistant glyph</title>
+  <desc id="desc">An independent navigation-assistance symbol with a route and waypoint.</desc>
+  <path d="M3.5 18.5c4 0 4.5-4.3 7.5-7.2 2.4-2.4 4.8-2.7 8.5-6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  <path d="M3.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="15.5" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/>
+  <circle cx="15.5" cy="8.5" r="1" fill="#FF9933"/>
+</svg>

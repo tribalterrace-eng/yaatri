@@ -17,13 +17,13 @@ const PHASE_LABEL: Record<DemoJourneyViewModel['snapshot']['phase'], string> = {
 };
 
 const PHASE_DOT: Record<DemoJourneyViewModel['snapshot']['phase'], string> = {
-  UPCOMING: 'bg-[#2F6BFF]',
-  PREPARING: 'bg-[#F59E0B]',
-  AT_STATION: 'bg-[#F26A2E]',
-  ONBOARD: 'bg-[#4ADE80]',
-  ARRIVING: 'bg-[#4ADE80]',
-  COMPLETED: 'bg-[#16A34A]',
-  CANCELLED: 'bg-[#DC2626]',
+  UPCOMING: 'bg-action',
+  PREPARING: 'bg-warning',
+  AT_STATION: 'bg-orange',
+  ONBOARD: 'bg-success',
+  ARRIVING: 'bg-success',
+  COMPLETED: 'bg-success',
+  CANCELLED: 'bg-error',
 };
 
 export function JourneyLiveHeader({ journey }: JourneyLiveHeaderProps): ReactElement {
@@ -45,13 +45,13 @@ export function JourneyLiveHeader({ journey }: JourneyLiveHeaderProps): ReactEle
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5">
           <h2 className="text-base font-semibold text-white sm:text-lg">Live Status</h2>
-          <p className="tabular text-xs text-[#9DB2C9]">
+          <p className="tabular text-xs text-white/70">
             {journey.trainNumber} · {journey.trainName}
           </p>
         </div>
 
         <div className="flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1">
-          <span className={`h-1.5 w-1.5 rounded-full ${PHASE_DOT[phase] ?? 'bg-[#4ADE80]'}`} aria-hidden="true" />
+          <span className={`h-1.5 w-1.5 rounded-full ${PHASE_DOT[phase] ?? 'bg-success'}`} aria-hidden="true" />
           <span className="text-[11px] font-semibold tracking-wider text-white uppercase">
             {PHASE_LABEL[phase] ?? phase}
           </span>
@@ -62,7 +62,7 @@ export function JourneyLiveHeader({ journey }: JourneyLiveHeaderProps): ReactEle
       <div className="flex items-center gap-3 pt-1">
         <div className="flex flex-col">
           <span className="tabular text-sm font-semibold text-white sm:text-base">{journey.from}</span>
-          <span className="tabular text-[11px] text-[#9DB2C9]">{departureTime}</span>
+          <span className="tabular text-[11px] text-white/70">{departureTime}</span>
         </div>
 
         <div className="flex flex-1 items-center gap-1">
@@ -72,7 +72,7 @@ export function JourneyLiveHeader({ journey }: JourneyLiveHeaderProps): ReactEle
             height="17"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#F26A2E"
+            stroke="var(--orange)"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -87,7 +87,7 @@ export function JourneyLiveHeader({ journey }: JourneyLiveHeaderProps): ReactEle
 
         <div className="flex flex-col items-end">
           <span className="tabular text-sm font-semibold text-white sm:text-base">{journey.to}</span>
-          <span className="tabular text-[11px] text-[#9DB2C9]">{arrivalTime}</span>
+          <span className="tabular text-[11px] text-white/70">{arrivalTime}</span>
         </div>
       </div>
     </div>

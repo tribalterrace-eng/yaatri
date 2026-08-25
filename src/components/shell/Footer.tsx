@@ -36,16 +36,16 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t border-divider bg-canvas px-4 pt-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] text-xs text-slate md:py-4">
+    <footer className="border-t border-divider bg-canvas px-4 pt-4 pb-[var(--shell-mobile-nav-height)] text-xs text-slate md:py-4">
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-2 text-center leading-relaxed">
         <button
           type="button"
           onClick={handleLogoTap}
-          className="flex items-center gap-1.5 rounded p-1 transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)]"
+          className="flex min-h-11 items-center gap-1.5 rounded py-3 px-1 transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)]"
           aria-label="Yaatri demo controls"
         >
           <Image
-            src="/images/brand/bhartiya-rail-mark.png"
+            src="/images/brand/yaatri-mark.svg"
             alt=""
             aria-hidden="true"
             width={24}
@@ -60,7 +60,7 @@ export function Footer() {
         <p>{t('footer.disclaimer')}</p>
         <Link
           href="/trust"
-          className="rounded font-medium text-action underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)]"
+          className="inline-flex min-h-11 items-center rounded px-1 font-medium text-action underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)]"
         >
           {t('footer.trustLink')}
         </Link>

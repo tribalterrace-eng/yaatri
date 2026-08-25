@@ -8,21 +8,18 @@ Deadline **Fri 28 Aug 2026, 20:00 IST**. Ship by **18:00 IST**.
 
 ---
 
-## Status — 2026-08-24, 100% verified and ship-ready
+## Status — 2026-08-25, frontend verified for deployment
  
-**All four gates green:** `lint` clean · `typecheck` clean · **346 tests passing across 27 files** (clean full runs) · production build emits all 21 page routes + 8 API routes, with `/__demo` static and PWA / Service Worker precaching configured. All Day 0–4 technical items, domain Zod schemas, a11y & mobile touch targets, and dual-pass judge simulations verified.
+**All current gates green:** `lint` clean · `typecheck` clean · **578 tests passing across 61 files** · production build generates **34/34 pages** · `git diff --check` clean · Impeccable detector clean. Browser QA covers 360×800, 390×844 and 1440×900 with no checked page-level overflow, zero console errors/warnings, Hindi `html[lang]`, and assistant focus return.
 
 24 boxes ticked this session. Evidence for the route-level items is `tests/unit/frontend-route-smoke.test.tsx`, which renders **all 21 routes** through their actual `page.tsx` exports and asserts real derived content — PNRs, idempotency keys, formatted fares — not merely that rendering did not throw. Behavioural items were verified by re-running each gate *and reading the invariant in source*, rather than by accepting a builder's report.
 
 **Deliberately still unticked, and why.** These are not oversights; ticking them would be a false claim:
 
-- **D0-11 · Secure the submission link** — deployment is not authorized. Untouched by design.
+- **D0-11 · Secure the submission link** — remains open until the production URL is deployed and checked.
 - **D1-9 · Demo controls** — `/__demo` is built and works, but the plan requires it be *hidden behind a 3-tap on the footer logo*. That gate was not verified, so the box stays open.
 - **D1-10 / D2-10 · Mobile review** — a mobile pass ran at 375px over the landing, plan, account, trust, and how-it-scales surfaces, confirming no page-level horizontal overflow. The plan asks for 360 **and** 390 across *every* surface. Partial ≠ done.
-- **D2-9 · Waitlist confidence** — the WL scenarios exist, but the acceptance criterion ("no confidence shown without its basis and a 'not a guarantee' line") was not individually verified.
-- **D3-1 · Assistant route** — **not built, by design.** There is no server assistant route and no model key anywhere. The assistant is a deterministic client-side matcher (D3-2/D3-3, both done). The seam for a real model is documented in the backend handoff.
-- **D3-7 · Offline ticket** — **no service worker exists.** Offline is presentation-only in this phase: the ticket stays readable and live-only fields show an honest notice. The caching half of this item is not done.
-- **Day 4 (D4-*)** — QA, performance, video, and submission. Not started.
+- **D4-11 / D4-13 / D4-14** — recording, rehearsal and final contest submission remain user-owned actions.
 
 **D3-11 compliance sweep passes.** The `grep -ri "भारतीय रेल\|IRCTC\|Indian Railway" src/ public/` test returns 11 hits, every one of them either the independence disclaimer (in both locales), a descriptive phrase such as "Indian Railways passengers", image alt text, or manifest documentation that explicitly forbids the institutional lockup. No hit is a mark or a service claimed as ours.
 
@@ -34,7 +31,7 @@ Full detail: [`BUILD/NEXT_SESSION_PICKUP.md`](NEXT_SESSION_PICKUP.md) for orient
 
 **Must ship (11 surfaces).** Landing + demo entry · Home · Plan · **Compare** · Train detail · Passengers → Review → Pay · **Payment recovery** · Ticket + **Journey Space (offline)** · Food + Services · Cancel + Refund · **Assistant** · **Trust panel** · How-it-scales.
 
-**Cut.** Explore · tourism · hotels · buses · loyalty · wallet ledger · multi-city · return journeys · deep TDR · enquiry pages · admin console · Simple Mode · full Hindi translation (key strings only).
+**Historical cut list.** Explore · tourism · hotels · buses · loyalty · wallet ledger · multi-city · return journeys · deep TDR · enquiry pages · admin console · Simple Mode · full Hindi translation. These were later restored through the approved backlog build; do not delete the shipped routes from this historical line.
 
 If a day runs over, cut from the bottom of the must-ship list. **Never** cut Compare, Recovery, Journey Space or Assistant.
 

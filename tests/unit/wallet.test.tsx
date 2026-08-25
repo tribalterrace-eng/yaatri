@@ -35,7 +35,7 @@ describe('Feature B6 — FastPay Wallet', () => {
   it('renders rupee balance and initial settled transaction', () => {
     render(<WalletLedger />);
 
-    expect(screen.getByRole('heading', { name: /fastpay wallet/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /wallet ledger/i })).toBeInTheDocument();
     expect(screen.getByText('₹2,500')).toBeInTheDocument();
     expect(screen.getByText('FastPay Instant UPI Top-up')).toBeInTheDocument();
     expect(screen.getByText('UPI/20260824/889214')).toBeInTheDocument();
@@ -44,7 +44,7 @@ describe('Feature B6 — FastPay Wallet', () => {
   it('handles simulated top-up with idempotency', () => {
     render(<WalletLedger />);
 
-    const topupBtn = screen.getByRole('button', { name: /top up ₹500/i });
+    const topupBtn = screen.getByRole('button', { name: /add demo credit ₹500/i });
     fireEvent.click(topupBtn);
 
     const store = useSessionStore.getState();

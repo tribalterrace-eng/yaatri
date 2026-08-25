@@ -25,7 +25,7 @@ export function EmptyState({ title, body, action, className }: EmptyStateProps) 
         .join(' ')}
     >
       <p className="text-[15px] font-semibold leading-[21px] text-navy">{title}</p>
-      {body && <p className="text-[13px] leading-[19px] text-[#3F4750]">{body}</p>}
+      {body && <p className="text-[13px] leading-[19px] text-slate">{body}</p>}
       {action &&
         (action.href ? (
           <Link

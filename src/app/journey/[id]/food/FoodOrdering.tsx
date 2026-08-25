@@ -8,11 +8,14 @@ import { useRouter } from 'next/navigation';
 import { ServiceRequestCard } from '@/components/journey';
 import { Freshness } from '@/components/rail';
 import { Button, EmptyState, ErrorState } from '@/components/ui';
+import { resolveJourneyCase } from '@/domain/assistant/journey-case-selector';
 import { FOOD_CATEGORIES, type FoodCategory, type FoodOrder, type FoodOrderLine } from '@/domain/food/types';
 import type { Paise } from '@/domain/shared/primitives';
 import { demoId, formatINR, paise } from '@/domain/shared/primitives';
 import { getDemoFrontendState } from '@/lib/demo-view-models';
-import { FOOD_ITEMS, FOOD_OUTLETS } from '@/mocks/fixtures/food';
+import { resolveFoodEligibility, type FoodEligibilityCode } from '@/lib/food-eligibility';
+import { useT } from '@/lib/use-t';
+import { FOOD_ITEMS } from '@/mocks/fixtures/food';
 import { useSessionStore } from '@/store/session';
 
 export interface FoodOrderingProps {
@@ -31,8 +34,35 @@ function Shell({ children }: { children: ReactNode }) {
   return <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:px-6">{children}</div>;
 }
 
+function unavailableFoodCopy(code: FoodEligibilityCode, t: ReturnType<typeof useT>): { title: string; body: string } {
+  const title = t('food.unavailable.title');
+  switch (code) {
+    case 'CASE_CAPABILITY_UNKNOWN':
+      return { title, body: t('food.unavailable.caseCapabilityUnknown') };
+    case 'TICKET_REQUIRED':
+      return { title, body: t('food.unavailable.ticketRequired') };
+    case 'SEAT_REQUIRED':
+      return { title, body: t('food.unavailable.seatRequired') };
+    case 'OFFLINE':
+      return { title, body: t('food.unavailable.offline') };
+    case 'PHASE_UNAVAILABLE':
+      return { title, body: t('food.unavailable.phase') };
+    case 'STOP_UNKNOWN':
+      return { title, body: t('food.unavailable.stopUnknown') };
+    case 'CUTOFF_UNKNOWN':
+      return { title, body: t('food.unavailable.cutoffUnknown') };
+    case 'CUTOFF_PASSED':
+      return { title, body: t('food.unavailable.cutoffPassed') };
+    case 'OUTLET_UNAVAILABLE':
+      return { title, body: t('food.unavailable.outletUnavailable') };
+    case 'ELIGIBLE':
+      return { title, body: t('food.unavailable.generic') };
+  }
+}
+
 export function FoodOrdering({ journeyId }: FoodOrderingProps) {
   const router = useRouter();
+  const t = useT();
   const state = useSessionStore();
   const setFoodCart = useSessionStore((store) => store.setFoodCart);
   const [placedOrder, setPlacedOrder] = useState<FoodOrder | null>(null);
@@ -82,21 +112,36 @@ export function FoodOrdering({ journeyId }: FoodOrderingProps) {
 
   const { activeJourney, ticket, now } = frontend;
   const backHref = `/journey/${activeJourney.id}`;
+  const caseResolution = resolveJourneyCase({ scenarioId: state.session.scenarioId, journeyActive: true });
+  const seat = ticket.kind === 'available' ? ticket.value.passengers[0]?.status : null;
+  const berthInfo = seat && (seat.kind === 'CNF' || seat.kind === 'RAC') ? { coach: seat.coach, berth: seat.berth } : null;
+  const nextStop = activeJourney.snapshot.nextStop.value;
+  const cutoffMin = activeJourney.snapshot.foodCutoffMin;
+  const foodEligibility = resolveFoodEligibility({
+    hasJourneyCase: caseResolution.kind === 'CASE',
+    hasConfirmedTicket: ticket.kind === 'available',
+    hasConfirmedSeat: berthInfo !== null,
+    offline: activeJourney.offline,
+    phase: activeJourney.snapshot.phase,
+    nextStop,
+    cutoffMin,
+  });
 
-  if (ticket.kind !== 'available') {
+  const foodStop = foodEligibility.nextStop;
+  const foodOutlet = foodEligibility.outlet;
+  const foodCutoffMin = foodEligibility.cutoffMin;
+  if (!foodEligibility.eligible || !berthInfo || !foodStop || !foodOutlet || foodCutoffMin === null) {
+    const unavailable = unavailableFoodCopy(foodEligibility.code, t);
     return (
       <Shell>
-        <ErrorState title="Food ordering needs a confirmed ticket" body={ticket.meaning} preserved={['journey']} altAction={{ label: 'Back to journey', href: backHref }} />
+        <EmptyState title={unavailable.title} body={unavailable.body} action={{ label: 'Back to journey', href: backHref }} />
       </Shell>
     );
   }
 
-  const seat = ticket.value.passengers[0]?.status;
-  const berthInfo = seat && (seat.kind === 'CNF' || seat.kind === 'RAC') ? { coach: seat.coach, berth: seat.berth } : null;
+  const deliveryStation = foodStop.stationCode;
 
-  const nextStop = activeJourney.snapshot.nextStop.value;
-  const cutoffMin = activeJourney.snapshot.foodCutoffMin;
-  const outlet = nextStop ? FOOD_OUTLETS.find((candidate) => candidate.stationCode === nextStop.stationCode) ?? null : null;
+  const outlet = foodOutlet;
 
   const cart = state.foodCart && state.foodCart.journeyId === activeJourney.id ? state.foodCart : null;
   const lines = cart?.lines ?? [];
@@ -107,20 +152,19 @@ export function FoodOrdering({ journeyId }: FoodOrderingProps) {
   }
 
   function updateQuantity(itemId: FoodOrderLine['itemId'], unitPriceP: Paise, delta: number) {
-    if (!nextStop || !outlet) return;
     const withoutItem = lines.filter((line) => line.itemId !== itemId);
     const nextQuantity = quantityOf(itemId) + delta;
     const nextLines = nextQuantity > 0 ? [...withoutItem, { itemId, quantity: nextQuantity, unitPriceP }] : withoutItem;
-    setFoodCart(nextLines.length > 0 ? { journeyId: activeJourney.id, deliveryStation: nextStop.stationCode, outletId: outlet.id, lines: nextLines } : null);
+    setFoodCart(nextLines.length > 0 ? { journeyId: activeJourney.id, deliveryStation, outletId: outlet.id, lines: nextLines } : null);
   }
 
   function placeOrder() {
-    if (!nextStop || !outlet || lines.length === 0) return;
+    if (lines.length === 0) return;
     const order: FoodOrder = {
       id: demoId('order', `${activeJourney.id}-${outlet.id}`),
       idempotencyKey: `demo_food_${activeJourney.id}`,
       journeyId: activeJourney.id,
-      deliveryStation: nextStop.stationCode,
+      deliveryStation,
       outletId: outlet.id,
       lines,
       totalP: total,
@@ -148,41 +192,18 @@ export function FoodOrdering({ journeyId }: FoodOrderingProps) {
     <Shell>
       <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">Order food</h1>
 
-      {activeJourney.offline ? (
-        <p role="status" className="rounded-lg bg-[var(--bg-info)] px-3 py-2 text-sm leading-5 text-info-text">
-          Offline · New food orders can&apos;t be placed until you reconnect.
-        </p>
-      ) : null}
-
-      {!berthInfo ? (
-        <EmptyState title="Food ordering needs your seat" body="Delivery details are ready once your berth is confirmed." action={{ label: 'Back to journey', href: backHref }} />
-      ) : (
-        <>
-          <section className="rounded-xl border border-divider bg-white p-4" aria-labelledby="food-context-heading">
+      <section className="rounded-xl border border-divider bg-white p-4" aria-labelledby="food-context-heading">
             <h2 id="food-context-heading" className="text-lg font-semibold text-navy">Delivery details</h2>
             <p className="mt-2 text-sm leading-5 text-slate">
               {activeJourney.trainNumber} · {activeJourney.trainName} · Coach {berthInfo.coach} · Berth {berthInfo.berth}
             </p>
-            {nextStop ? (
-              <p className="mt-1 text-sm leading-5 text-slate">
-                Delivered at {nextStop.stationName}{outlet ? ` by ${outlet.name}` : ''}
-              </p>
-            ) : (
-              <p className="mt-1 text-sm leading-5 text-slate">No stop is currently eligible for food delivery.</p>
-            )}
-            {cutoffMin !== null && cutoffMin > 0 ? <p className="mt-1 text-sm font-medium text-ink">{cutoffMin} minutes left to order</p> : null}
+            <p className="mt-1 text-sm leading-5 text-slate">
+              Delivered at {foodStop.stationName} by {outlet.name}
+            </p>
+            <p className="mt-1 text-sm font-medium text-ink">{foodCutoffMin} minutes left to order</p>
             <Freshness observed={activeJourney.snapshot.nextStop} now={now} className="mt-3" />
           </section>
 
-          {activeJourney.offline ? (
-            <EmptyState title="New orders need a connection" body="You're offline. Your ticket and journey context stay available above." action={{ label: 'Back to journey', href: backHref }} />
-          ) : !nextStop ? (
-            <EmptyState title="No stop is eligible for food right now" body="Food ordering opens once a delivery stop is ahead." action={{ label: 'Back to journey', href: backHref }} />
-          ) : cutoffMin === null || cutoffMin <= 0 ? (
-            <EmptyState title="Food ordering isn't open right now" body="Ordering opens once you're onboard, ahead of a stop with delivery, and closes shortly before arrival." action={{ label: 'Back to journey', href: backHref }} />
-          ) : !outlet ? (
-            <EmptyState title={`No delivery partner at ${nextStop.stationName} yet`} body="Try again closer to the next eligible stop." action={{ label: 'Back to journey', href: backHref }} />
-          ) : (
             <>
               {FOOD_CATEGORIES.map((category) => {
                 const items = FOOD_ITEMS.filter((item) => item.category === category);
@@ -266,9 +287,6 @@ export function FoodOrdering({ journeyId }: FoodOrderingProps) {
                 {lines.length > 0 ? `Place order · ${formatINR(total)}` : 'Place order'}
               </Button>
             </>
-          )}
-        </>
-      )}
     </Shell>
   );
 }

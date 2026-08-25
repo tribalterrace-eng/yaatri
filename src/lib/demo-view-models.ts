@@ -428,9 +428,9 @@ function chartFor(session: DemoSession): DemoChartViewModel {
 }
 
 function defaultPassengers(partial: boolean): readonly PassengerProfile[] {
-  const ananya: PassengerProfile = {
-    id: demoId('passenger', 'ananya-rao'),
-    name: 'Ananya Rao',
+  const kirti: PassengerProfile = {
+    id: demoId('passenger', 'kirti-bhardwaj'),
+    name: 'Kirti Bhardwaj',
     age: 29,
     gender: 'female',
     berthPreference: 'lower',
@@ -439,7 +439,7 @@ function defaultPassengers(partial: boolean): readonly PassengerProfile[] {
   };
   return partial
     ? [
-        ananya,
+        kirti,
         {
           id: demoId('passenger', 'arjun-rao'),
           name: 'Arjun Rao',
@@ -450,7 +450,7 @@ function defaultPassengers(partial: boolean): readonly PassengerProfile[] {
           isInfant: false,
         },
       ]
-    : [ananya];
+    : [kirti];
 }
 
 function passengerStatus(

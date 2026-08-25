@@ -10,7 +10,7 @@ vi.mock('next/navigation', () => ({
   }),
 }));
 
-import { AppShell, BottomNav, Footer } from '@/components/shell';
+import { AppShell, BottomNav, DesktopNav, Footer } from '@/components/shell';
 import { fireEvent } from '@testing-library/react';
 
 // This suite has no vitest `globals: true`, so testing-library's automatic
@@ -45,11 +45,21 @@ describe('BottomNav', () => {
   it('marks the active route with aria-current="page" and leaves the rest unmarked', () => {
     render(<BottomNav />);
 
-    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+    const active = screen.getByRole('link', { name: 'Home' });
+    expect(active).toHaveAttribute('aria-current', 'page');
+    expect(active).toHaveClass('bg-info', 'text-white');
     expect(screen.getByRole('link', { name: 'Plan' })).not.toHaveAttribute('aria-current');
     expect(screen.getByRole('link', { name: 'Journey' })).not.toHaveAttribute('aria-current');
     expect(screen.getByRole('link', { name: 'Services' })).not.toHaveAttribute('aria-current');
     expect(screen.getByRole('link', { name: 'Account' })).not.toHaveAttribute('aria-current');
+  });
+});
+
+describe('DesktopNav', () => {
+  it('gives the visible Yaatri home link a 44px minimum hit area', () => {
+    render(<DesktopNav />);
+
+    expect(screen.getByRole('link', { name: 'Yaatri' })).toHaveClass('min-h-11');
   });
 });
 
@@ -63,6 +73,7 @@ describe('Footer', () => {
     render(<Footer />);
     const trustLink = screen.getByRole('link', { name: /what is real, what is mocked/i });
     expect(trustLink).toHaveAttribute('href', '/trust');
+    expect(trustLink.className).toContain('min-h-11');
   });
 
   it('navigates to /__demo after 3 taps on the logo', () => {
@@ -102,5 +113,27 @@ describe('AppShell', () => {
     const main = screen.getByRole('main');
     expect(main).toHaveAttribute('id', 'main');
     expect(main).toHaveTextContent('page content');
+  });
+
+  it('reserves the shared BottomNav safe area for scrollable content', () => {
+    render(
+      <AppShell>
+        <p>page content</p>
+      </AppShell>,
+    );
+
+    const main = screen.getByRole('main');
+    expect(main).toHaveClass('pb-[var(--shell-mobile-nav-height)]');
+    expect(main).toHaveClass('scroll-pb-[var(--shell-mobile-nav-height)]');
+  });
+
+  it('places the Quick Help row after scrollable content instead of floating over it', () => {
+    render(
+      <AppShell>
+        <p>page content</p>
+      </AppShell>,
+    );
+
+    expect(screen.getByRole('main').nextElementSibling).toHaveAttribute('aria-label', 'Quick Help');
   });
 });

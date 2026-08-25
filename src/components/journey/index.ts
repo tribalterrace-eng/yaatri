@@ -19,3 +19,4 @@ export type { StationTimelineProps } from './StationTimeline';
 export { WakeUpAlertCard } from './WakeUpAlertCard';
 export type { WakeUpAlertCardProps } from './WakeUpAlertCard';
 
+export { JourneyPhaseGuide } from './JourneyPhaseGuide';

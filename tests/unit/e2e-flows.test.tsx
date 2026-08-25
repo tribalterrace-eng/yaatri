@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const { push, getRouteParams, setRouteParams } = vi.hoisted(() => {
@@ -183,7 +183,7 @@ describe('Yaatri E2E Flow Verification (Flows A–F)', () => {
 
   describe('Flow D: Journey Space, Live Route & Food/Services', () => {
     it('renders journey space with truthful platform disclosure, cutoff food ordering, and urgent services', () => {
-      const frontend = setupStoreForScenario('train_delayed_platform_unconfirmed', 0);
+      const frontend = setupStoreForScenario('train_delayed_platform_unconfirmed', 100);
       const journeyId = frontend.activeJourney.id;
       setRouteParams({ id: journeyId });
 
@@ -201,7 +201,7 @@ describe('Yaatri E2E Flow Verification (Flows A–F)', () => {
 
       // 3. Services Page with urgent flags
       render(<OnboardServicesPage />);
-      expect(screen.getByRole('heading', { name: 'Onboard services' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Journey concierge' })).toBeInTheDocument();
       expect(screen.getByText(/Medical/i)).toBeInTheDocument();
     });
   });
@@ -233,7 +233,7 @@ describe('Yaatri E2E Flow Verification (Flows A–F)', () => {
 
   describe('Flow F: Deterministic Assistant Navigation', () => {
     it('answers Hinglish questions deterministically and offers prefilled typed navigation', () => {
-      setupStoreForScenario('train_delayed_platform_unconfirmed', 0);
+      setupStoreForScenario('train_delayed_platform_unconfirmed', 100);
 
       render(<AssistantSheet open={true} onClose={vi.fn()} />);
 
@@ -242,7 +242,7 @@ describe('Yaatri E2E Flow Verification (Flows A–F)', () => {
       fireEvent.click(foodChip);
 
       // Verify response content and typed action
-      expect(screen.getByText(/Haan. Order karne ke liye/i)).toBeInTheDocument();
+      expect(screen.getByText(/Yes\. \d+ minutes remain/i)).toBeInTheDocument();
       const foodLink = screen.getByRole('link', { name: /See food options/i });
       expect(foodLink).toBeInTheDocument();
       expect(foodLink).toHaveAttribute('href', expect.stringContaining('/food'));
@@ -250,7 +250,7 @@ describe('Yaatri E2E Flow Verification (Flows A–F)', () => {
   });
 
   describe('Flow G: Booking Payment Commits Journey to Session Store', () => {
-    it('commits booking on payment success, activates demoJourneyActive, and enables /journey and /services', () => {
+    it('commits booking on payment success, activates demoJourneyActive, and enables /journey and /services', async () => {
       const quotedDraft: BookingDraft = {
         ...defaultDraft,
         state: 'QUOTED',
@@ -273,6 +273,9 @@ describe('Yaatri E2E Flow Verification (Flows A–F)', () => {
       const { unmount: unmountPayment } = render(<PaymentForm draftId={quotedDraft.id} />);
       fireEvent.click(screen.getByRole('button', { name: /^Pay/i }));
 
+      // Processing is visible and duplicate-safe before the deterministic result commits.
+      await waitFor(() => expect(useSessionStore.getState().demoJourneyActive).toBe(true));
+
       // Assert state committed to session
       const state = useSessionStore.getState();
       expect(state.demoJourneyActive).toBe(true);
@@ -289,10 +292,22 @@ describe('Yaatri E2E Flow Verification (Flows A–F)', () => {
       expect(screen.getAllByText(/CNF/i).length).toBeGreaterThan(0);
       unmountJourney();
 
-      // 3. /services now renders the service catalog
+      // 3. /services now renders the concierge for the active journey.
+      //    Straight after booking the journey is UPCOMING, and the concierge is
+      //    phase-aware: onboard help is not offered for a train not yet boarded,
+      //    so it says so rather than showing a request it cannot honour.
+      const { unmount: unmountUpcoming } = render(<OnboardServicesPage />);
+      expect(screen.getByRole('heading', { name: 'Journey concierge' })).toBeInTheDocument();
+      expect(screen.getByText('No supported option is available in this phase.')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Drinking water/ })).not.toBeInTheDocument();
+      unmountUpcoming();
+
+      // 4. Once the passenger is actually onboard, the same surface offers the
+      //    onboard catalog — proving the catalog still renders, gated on phase.
+      useSessionStore.getState().advanceClock(90);
       render(<OnboardServicesPage />);
-      expect(screen.getByRole('heading', { name: 'Onboard services' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /Water/i })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Journey concierge' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Drinking water/ })).toBeInTheDocument();
     });
   });
 });

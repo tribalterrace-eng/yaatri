@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" aria-labelledby="title desc" role="img">
+  <title id="title">Yaatri route mark</title>
+  <desc id="desc">An abstract forward route with a single journey waypoint.</desc>
+  <path d="M10 49C21 49 24 39 31 32C38 25 43 23 54 15" stroke="#17324D" stroke-width="5" stroke-linecap="round"/>
+  <path d="M10 49h8" stroke="#17324D" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="41" cy="24" r="7" fill="#F6F4EE" stroke="#17324D" stroke-width="4"/>
+  <circle cx="41" cy="24" r="2.5" fill="#FF9933"/>
+</svg>

@@ -139,6 +139,15 @@ describe('TrainRow', () => {
     expect(anchor).toBeInTheDocument();
     expect(anchor).toHaveAttribute('href', '/train/demo_train_12951');
   });
+
+  it('does not use aria-current to communicate a selected train row', () => {
+    const result = buildResult();
+    const { container } = render(
+      <TrainRow result={result} quota="GN" meaning="Confirmed on booking." href="/train/demo_train_12951" now={now} selected />,
+    );
+
+    expect(container.querySelector('a')).not.toHaveAttribute('aria-current');
+  });
 });
 
 // ─────────────────────────────────────────────────────────────
@@ -220,6 +229,22 @@ describe('ClassQuotaSwitch', () => {
     expect(onQuotaChange).toHaveBeenCalledTimes(1);
     expect(onQuotaChange).toHaveBeenCalledWith('TQ');
     expect(onClassChange).not.toHaveBeenCalled();
+  });
+
+  it('offers the supported Foreign Tourist quota', () => {
+    const onQuotaChange = vi.fn();
+    render(
+      <ClassQuotaSwitch
+        classes={['SL', '3A']}
+        selectedClass="3A"
+        onClassChange={vi.fn()}
+        selectedQuota="GN"
+        onQuotaChange={onQuotaChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByText('Foreign Tourist'));
+    expect(onQuotaChange).toHaveBeenCalledWith('FT');
   });
 
   it('reflects the selected class and quota via the underlying Chip selected state', () => {

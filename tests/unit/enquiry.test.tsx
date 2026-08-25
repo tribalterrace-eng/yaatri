@@ -7,7 +7,7 @@ describe('Feature C6 — Railway Rules & Enquiry', () => {
   it('renders categorized railway rules and official citations', () => {
     render(<EnquiryClient />);
 
-    expect(screen.getByRole('heading', { name: /railway rules & enquiry/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /railway rule notes/i })).toBeInTheDocument();
     expect(screen.getByText('When do Tatkal ticket bookings open each day?')).toBeInTheDocument();
     expect(screen.getByText(/Indian Railways Commercial Circular No. 23\/2013/)).toBeInTheDocument();
   });
@@ -19,7 +19,7 @@ describe('Feature C6 — Railway Rules & Enquiry', () => {
     expect(screen.getByText('How much luggage can a passenger carry without extra charges?')).toBeInTheDocument();
     expect(screen.queryByText('When do Tatkal ticket bookings open each day?')).not.toBeInTheDocument();
 
-    const searchInput = screen.getByLabelText(/search rules or policy/i);
+    const searchInput = screen.getByLabelText(/search seeded rule notes/i);
     fireEvent.change(searchInput, { target: { value: 'AC First' } });
     expect(screen.getByText('How much luggage can a passenger carry without extra charges?')).toBeInTheDocument();
   });

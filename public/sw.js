@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yaatri-pwa-v1';
+const CACHE_NAME = 'yaatri-pwa-v3';
 const PRECACHE_ASSETS = [
   '/',
   '/home',
@@ -8,7 +8,8 @@ const PRECACHE_ASSETS = [
   '/trust',
   '/how-it-scales',
   '/manifest.json',
-  '/images/brand/bhartiya-rail-mark.png'
+  '/images/brand/yaatri-app-icon.svg',
+  '/images/brand/yaatri-app-icon-maskable.svg'
 ];
 
 self.addEventListener('install', (event) => {

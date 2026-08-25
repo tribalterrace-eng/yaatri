@@ -46,10 +46,10 @@ describe('Feature B7 — Rail Rewards & Loyalty', () => {
   it('renders points, tier badge, and redemption credit', () => {
     render(<LoyaltyProgress />);
 
-    expect(screen.getByRole('heading', { name: /rail rewards & loyalty/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /journey progress \(simulated\)/i })).toBeInTheDocument();
     expect(screen.getByText('1,250 pts')).toBeInTheDocument();
     expect(screen.getByText('Silver Member')).toBeInTheDocument();
-    expect(screen.getByText(/Redemption value: ₹313/)).toBeInTheDocument();
+    expect(screen.getByText(/Illustrative value: ₹313/)).toBeInTheDocument();
     expect(screen.getByText('Journey completion — 12951 Mumbai Rajdhani')).toBeInTheDocument();
   });
 });

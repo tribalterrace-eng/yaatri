@@ -48,6 +48,8 @@ export function ClassQuotaSwitch({
         return t('plan.quotaLD');
       case 'SS':
         return t('plan.quotaSS');
+      case 'FT':
+        return t('plan.quotaFT');
     }
   }
 

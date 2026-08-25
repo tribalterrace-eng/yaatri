@@ -50,6 +50,13 @@ describe('screen behavior', () => {
     expect(screen.getByText(/47 minutes late/)).toBeInTheDocument();
   });
 
+  it('gives the no-journey Home state a modern railway visual and one planning action', () => {
+    render(<HomePage />);
+
+    expect(screen.getByLabelText('A passenger beside a modern train at a sunlit platform')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Plan a journey' })).toBeInTheDocument();
+  });
+
   it('persists plan edits immediately, including validation errors, and exposes async combobox semantics', async () => {
     const fetchMock = vi.fn().mockResolvedValue(response([{ id: 'station_bct', code: 'BCT', name: 'Mumbai Central', nameHi: 'मुंबई सेंट्रल', city: 'Mumbai' }]));
     vi.stubGlobal('fetch', fetchMock);

@@ -1,69 +1,76 @@
 'use client';
 
-import { useState, useCallback, type ReactElement } from 'react';
+import { useState, useCallback, type ComponentType, type ReactElement, type SVGProps } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useSessionStore } from '@/store/session';
+import { AssistantIcon, FoodIcon, StationIcon, TrainIcon } from '@/components/icons';
+import { useT } from '@/lib/use-t';
 
 /* ───────────────────────── Slide data ──────────────────────── */
 
 interface OnboardingSlide {
   readonly image: string;
   readonly alt: string;
+  readonly icon: ComponentType<SVGProps<SVGSVGElement>>;
   readonly badge: string;
+  readonly badgeClassName: string;
   readonly title: string;
   readonly description: string;
-  readonly accent: string;
 }
 
-const SLIDES: readonly OnboardingSlide[] = [
+function onboardingSlides(t: (key: Parameters<ReturnType<typeof useT>>[0]) => string): readonly OnboardingSlide[] {
+  return [
   {
     image: '/images/scenic/vande_bharat_mountain_valley.jpg',
-    alt: 'Vande Bharat Express crossing a mountain valley',
-    badge: '🚆 All-in-One',
-    title: 'Your entire journey,\none app',
-    description:
-      'Plan, book, track, eat, get help — everything from search to arrival in a single continuous experience.',
-    accent: '#F26A2E',
+    alt: t('onboarding.slide1Alt'),
+    icon: TrainIcon,
+    badge: t('onboarding.slide1Badge'),
+    badgeClassName: 'bg-orange/15 text-orange',
+    title: t('onboarding.slide1Title'),
+    description: t('onboarding.slide1Body'),
   },
   {
     image: '/images/scenic/chenab_bridge_himalayas.jpg',
-    alt: 'Chenab Bridge in the Himalayas',
-    badge: '📍 Live Tracking',
-    title: 'Real-time journey\ntracking',
-    description:
-      'Live train position, platform updates, delay alerts, and a station-by-station timeline — all honest, never fabricated.',
-    accent: '#2F6BFF',
+    alt: t('onboarding.slide2Alt'),
+    icon: StationIcon,
+    badge: t('onboarding.slide2Badge'),
+    badgeClassName: 'bg-action/15 text-action',
+    title: t('onboarding.slide2Title'),
+    description: t('onboarding.slide2Body'),
   },
   {
     image: '/images/scenic/vande_bharat_sunrise_river.jpg',
-    alt: 'Vande Bharat Express at sunrise over a river',
-    badge: '🍲 On Board',
-    title: 'Food, services &\nhelp — on board',
-    description:
-      'Order meals delivered to your berth, request cleaning, medical help, or a porter — all contextual to your seat and station.',
-    accent: '#16A34A',
+    alt: t('onboarding.slide3Alt'),
+    icon: FoodIcon,
+    badge: t('onboarding.slide3Badge'),
+    badgeClassName: 'bg-orange/15 text-orange',
+    title: t('onboarding.slide3Title'),
+    description: t('onboarding.slide3Body'),
   },
   {
     image: '/images/scenic/vande_bharat_gorge_portrait.jpg',
-    alt: 'Vande Bharat Express through a gorge',
-    badge: '🤖 AI Assistant',
-    title: 'Ask anything in\nEnglish or Hindi',
-    description:
-      'Your AI assistant knows your PNR, berth, and journey context. Ask about delays, refunds, platform changes, or food options.',
-    accent: '#7C3AED',
+    alt: t('onboarding.slide4Alt'),
+    icon: AssistantIcon,
+    badge: t('onboarding.slide4Badge'),
+    badgeClassName: 'bg-action/15 text-action',
+    title: t('onboarding.slide4Title'),
+    description: t('onboarding.slide4Body'),
   },
-];
+  ];
+}
 
 /* ───────────────────────── Component ───────────────────────── */
 
 export default function OnboardingPage(): ReactElement {
+  const t = useT();
   const router = useRouter();
   const completeOnboarding = useSessionStore((s) => s.completeOnboarding);
   const [current, setCurrent] = useState(0);
 
-  const isLast = current === SLIDES.length - 1;
-  const slide = SLIDES[current];
+  const slides = onboardingSlides(t);
+  const isLast = current === slides.length - 1;
+  const slide = slides[current];
 
   const finish = useCallback(() => {
     completeOnboarding();
@@ -79,64 +86,62 @@ export default function OnboardingPage(): ReactElement {
   }, [isLast, finish]);
 
   return (
-    <div className="relative flex min-h-[100dvh] flex-col bg-navy">
+    <div className="relative flex min-h-[100dvh] flex-col bg-canvas md:grid md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
       {/* Skip button */}
       <button
         type="button"
         onClick={finish}
-        className="absolute right-4 top-4 z-20 rounded-full bg-white/15 px-4 py-1.5 text-xs font-semibold text-white/80 backdrop-blur-sm transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 sm:right-6 sm:top-6"
+        className="absolute right-4 top-4 z-20 inline-flex min-h-11 items-center rounded-lg border border-divider bg-white px-4 text-xs font-semibold text-navy transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] sm:right-6 sm:top-6"
       >
-        Skip
+        {t('onboarding.skip')}
       </button>
 
-      {/* Image area — top 55% */}
-      <div className="relative flex-1 overflow-hidden">
+      <div className="relative min-h-[38vh] overflow-hidden md:min-h-0">
         <Image
           src={slide.image}
           alt={slide.alt}
           fill
           sizes="100vw"
-          className="object-cover transition-opacity duration-500"
+          className="object-cover motion-safe:transition-opacity motion-safe:duration-300 motion-reduce:transition-none"
           priority={current === 0}
         />
-        {/* Gradient fade into content */}
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-navy" />
       </div>
 
-      {/* Content area — bottom */}
-      <div className="relative z-10 flex flex-col items-center gap-5 px-6 pb-10 pt-2 text-center sm:px-10 sm:pb-14">
-        {/* Badge pill */}
+      <div className="relative z-10 flex flex-col items-start justify-center gap-5 bg-white px-6 py-10 text-left sm:px-10 md:px-12">
         <span
-          className="inline-block rounded-full px-3 py-1 text-xs font-semibold text-white"
-          style={{ backgroundColor: `${slide.accent}33`, color: slide.accent }}
+          className={`inline-flex items-center gap-1.5 text-xs font-semibold ${slide.badgeClassName}`}
         >
+          <slide.icon className="h-3.5 w-3.5" aria-hidden="true" />
           {slide.badge}
         </span>
 
         {/* Title */}
-        <h1 className="whitespace-pre-line text-[28px] font-bold leading-9 tracking-[-0.03em] text-white sm:text-[32px] sm:leading-10">
+        <h1 className="whitespace-pre-line text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy sm:text-[32px] sm:leading-10">
           {slide.title}
         </h1>
 
         {/* Description */}
-        <p className="max-w-md text-sm leading-6 text-white/75 sm:text-base">
+        <p className="max-w-md text-sm leading-6 text-slate sm:text-base">
           {slide.description}
         </p>
 
         {/* Dot indicators */}
-        <div className="flex items-center gap-2 pt-2" role="tablist" aria-label="Onboarding progress">
-          {SLIDES.map((_, i) => (
+        <div className="flex items-center gap-1 pt-2" role="tablist" aria-label={t('onboarding.progress')}>
+          {slides.map((_, i) => (
             <button
               key={i}
               type="button"
               role="tab"
               aria-selected={i === current}
-              aria-label={`Slide ${i + 1}`}
+              aria-label={t('onboarding.slideLabel').replace('{number}', String(i + 1))}
               onClick={() => setCurrent(i)}
-              className={`h-2 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
-                i === current ? 'w-6 bg-orange' : 'w-2 bg-white/30'
+              className="flex h-11 w-11 items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            >
+              <span className={`h-2 rounded-full transition-all duration-200 motion-reduce:transition-none ${
+                i === current ? 'w-6 bg-action' : 'w-2 bg-divider'
               }`}
-            />
+              />
+            </button>
           ))}
         </div>
 
@@ -144,10 +149,9 @@ export default function OnboardingPage(): ReactElement {
         <button
           type="button"
           onClick={next}
-          className="mt-2 flex h-12 w-full max-w-sm items-center justify-center rounded-xl text-base font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 sm:h-14 sm:text-lg"
-          style={{ backgroundColor: isLast ? '#F26A2E' : '#2F6BFF' }}
+          className="mt-2 flex min-h-12 w-full max-w-sm items-center justify-center rounded-lg bg-action px-5 text-base font-semibold text-navy transition-colors hover:bg-action/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] sm:min-h-14 sm:text-lg"
         >
-          {isLast ? 'Get Started →' : 'Next'}
+          {isLast ? t('onboarding.getStarted') : t('onboarding.next')}
         </button>
       </div>
     </div>

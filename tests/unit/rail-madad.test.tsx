@@ -17,7 +17,7 @@ describe('Feature B5 — Rail Madad Grievance Management', () => {
   it('renders Rail Madad portal header and empty state initially', () => {
     render(<GrievancesClient />);
 
-    expect(screen.getByRole('heading', { name: /rail madad grievances/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /support records/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /file grievance/i })).toBeInTheDocument();
     expect(screen.getByText(/no grievances filed/i)).toBeInTheDocument();
   });
@@ -32,7 +32,7 @@ describe('Feature B5 — Rail Madad Grievance Management', () => {
     const descInput = screen.getByLabelText(/description/i);
     fireEvent.change(descInput, { target: { value: 'AC cooling is insufficient in coach B1.' } });
 
-    fireEvent.click(screen.getByRole('button', { name: /submit grievance/i }));
+    fireEvent.click(screen.getByRole('button', { name: /save support record/i }));
 
     const grievances = useSessionStore.getState().grievances;
     expect(grievances).toHaveLength(1);

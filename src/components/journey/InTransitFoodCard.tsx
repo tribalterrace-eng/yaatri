@@ -6,23 +6,27 @@ import Link from 'next/link';
 
 import { FoodIcon } from '@/components/icons';
 import type { DemoJourneyViewModel, DemoTicketState } from '@/lib/demo-view-models';
+import type { FoodEligibility } from '@/lib/food-eligibility';
 import type { FoodOrderLine } from '@/domain/food/types';
-import { FOOD_ITEMS, FOOD_OUTLETS } from '@/mocks/fixtures/food';
+import { FOOD_ITEMS } from '@/mocks/fixtures/food';
 import { formatINR } from '@/domain/shared/primitives';
 import { useSessionStore } from '@/store/session';
 
 export interface InTransitFoodCardProps {
   readonly journey: DemoJourneyViewModel;
   readonly ticket?: DemoTicketState;
+  /** The shared gate has already established ticket, seat, phase, stop,
+   * cutoff, outlet and connectivity. This card never recreates missing facts. */
+  readonly eligibility: FoodEligibility;
 }
 
-export function InTransitFoodCard({ journey, ticket }: InTransitFoodCardProps): ReactElement {
+export function InTransitFoodCard({ journey, ticket, eligibility }: InTransitFoodCardProps): ReactElement | null {
   const foodCart = useSessionStore((state) => state.foodCart);
   const setFoodCart = useSessionStore((state) => state.setFoodCart);
 
-  const nextStop = journey.snapshot.nextStop.value;
-  const cutoffMin = journey.snapshot.foodCutoffMin;
-  const outlet = nextStop ? FOOD_OUTLETS.find((candidate) => candidate.stationCode === nextStop.stationCode) ?? FOOD_OUTLETS[0] : FOOD_OUTLETS[0];
+  if (!eligibility.eligible || !eligibility.nextStop || !eligibility.outlet || eligibility.cutoffMin === null) return null;
+
+  const { nextStop, outlet, cutoffMin } = eligibility;
 
   const featuredItems = FOOD_ITEMS.filter((item) => outlet.items.includes(item.id)).slice(0, 4);
 
@@ -30,13 +34,14 @@ export function InTransitFoodCard({ journey, ticket }: InTransitFoodCardProps): 
   const seat = ticket && ticket.kind === 'available' ? ticket.value.passengers[0]?.status : null;
   const berthLabel = seat && (seat.kind === 'CNF' || seat.kind === 'RAC') ? `Coach ${seat.coach} · Berth ${seat.berth}` : null;
 
-  const targetStationName = nextStop?.stationName ?? 'Next Station';
+  const targetStationName = nextStop.stationName;
 
-  const cartLines = foodCart?.lines ?? [];
+  const cartLines = foodCart?.journeyId === journey.id ? foodCart.lines : [];
 
   const addItemToCart = (itemId: FoodOrderLine['itemId']) => {
     const item = FOOD_ITEMS.find((f) => f.id === itemId);
-    const unitPriceP = item?.priceP ?? (0 as FoodOrderLine['unitPriceP']);
+    if (!item) return;
+    const unitPriceP = item.priceP;
     const existing = cartLines.find((line) => line.itemId === itemId);
     const nextLines: FoodOrderLine[] = existing
       ? cartLines.map((line) => (line.itemId === itemId ? { ...line, quantity: line.quantity + 1 } : line))
@@ -44,7 +49,7 @@ export function InTransitFoodCard({ journey, ticket }: InTransitFoodCardProps): 
 
     setFoodCart({
       journeyId: journey.id,
-      deliveryStation: nextStop?.stationCode ?? outlet.stationCode,
+      deliveryStation: nextStop.stationCode,
       outletId: outlet.id,
       lines: nextLines,
     });
@@ -54,7 +59,7 @@ export function InTransitFoodCard({ journey, ticket }: InTransitFoodCardProps): 
     <section className="flex flex-col gap-3 rounded-xl border border-divider bg-white p-4 sm:p-5" aria-labelledby="in-transit-food-heading">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FFF1E9]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-warm-context">
             <FoodIcon className="h-5 w-5 text-orange" aria-hidden="true" />
           </div>
           <div>
@@ -62,21 +67,21 @@ export function InTransitFoodCard({ journey, ticket }: InTransitFoodCardProps): 
               Order food to {targetStationName}
             </h2>
             <p className="tabular text-xs text-slate">
-              {cutoffMin !== null && cutoffMin > 0 ? `${cutoffMin} minutes left to order` : 'Cutoff approaching'} · {outlet.name}
+              {cutoffMin} minutes left to order · {outlet.name}
             </p>
           </div>
         </div>
 
         <Link
           href={`/journey/${journey.id}/food`}
-          className="shrink-0 text-xs font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] sm:text-sm"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center px-1 text-xs font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] sm:text-sm"
         >
           View full menu →
         </Link>
       </div>
 
       {berthLabel ? (
-        <div className="flex items-center gap-2 rounded-lg bg-[var(--canvas)] px-3 py-1.5 text-xs text-slate">
+        <div className="flex items-center gap-2 rounded-lg bg-canvas px-3 py-1.5 text-xs text-slate">
           <span className="h-2 w-2 rounded-full bg-cnf" aria-hidden="true" />
           <span>
             Delivering directly to your seat: <strong className="font-medium text-navy">{berthLabel}</strong>
@@ -93,7 +98,7 @@ export function InTransitFoodCard({ journey, ticket }: InTransitFoodCardProps): 
               key={item.id}
               className="flex w-[160px] shrink-0 flex-col justify-between rounded-lg border border-divider bg-white p-2.5 transition-shadow hover:shadow-sm sm:w-[180px]"
             >
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-[var(--canvas)]">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-canvas">
                 <Image
                   src={`/images/food/${item.image}`}
                   alt={item.name}
@@ -122,7 +127,7 @@ export function InTransitFoodCard({ journey, ticket }: InTransitFoodCardProps): 
                   <button
                     type="button"
                     onClick={() => addItemToCart(item.id)}
-                    className="flex h-7 items-center rounded-md border border-[#C9D8F5] bg-white px-2 text-[11px] font-semibold text-action hover:bg-[rgba(47,107,255,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-divider bg-white px-3 text-[11px] font-semibold text-action hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   >
                     {inCart ? `Add (${inCart.quantity})` : '+ Add'}
                   </button>
@@ -134,7 +139,7 @@ export function InTransitFoodCard({ journey, ticket }: InTransitFoodCardProps): 
       </div>
 
       {cartLines.length > 0 ? (
-        <div className="mt-1 flex items-center justify-between rounded-lg bg-[#EAF1FF] px-3.5 py-2.5 text-xs text-[#1E3A8A]">
+        <div className="mt-1 flex items-center justify-between rounded-lg bg-[var(--bg-info)] px-3.5 py-2.5 text-xs text-info-text">
           <span>
             <strong className="font-semibold">{cartLines.reduce((sum, l) => sum + l.quantity, 0)} items</strong> in cart
           </span>

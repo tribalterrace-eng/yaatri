@@ -2,12 +2,14 @@
 
 import { useRouter } from 'next/navigation';
 import { RailProgress } from '@/components/rail/RailProgress';
+import { BookingContext } from '@/components/booking/BookingContext';
 import { Freshness } from '@/components/rail/Freshness';
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { isMoneyAtRisk } from '@/domain/booking/machine';
 import { observed } from '@/domain/shared/primitives';
 import { getDemoFrontendState } from '@/lib/demo-view-models';
+import { useT } from '@/lib/use-t';
 import { useSessionStore } from '@/store/session';
 
 /**
@@ -23,20 +25,23 @@ import { useSessionStore } from '@/store/session';
  * poll here, only the deterministic clock the whole demo runs on. */
 const CHECK_STATUS_ADVANCE_MIN = 3;
 
-function preservedSummary(preserved: readonly string[]): string {
-  if (preserved.length === 0) return 'Nothing further needs to be preserved for this outcome.';
-  if (preserved.length === 1) return `Your ${preserved[0]} is saved.`;
-  return `Your ${preserved.slice(0, -1).join(', ')} and ${preserved[preserved.length - 1]} are saved.`;
+function preservedSummary(preserved: readonly string[], t: ReturnType<typeof useT>): string {
+  if (preserved.length === 0) return t('booking.preservedNothing');
+  const list = preserved.length === 1
+    ? preserved[0]
+    : `${preserved.slice(0, -1).join(', ')} ${t('booking.preservedAnd')} ${preserved[preserved.length - 1]}`;
+  return `${t('booking.preservedPrefix')} ${list} ${t('booking.preservedSuffix')}`;
 }
 
 export function RecoveryPanel({ draftId }: { draftId: string }) {
   const router = useRouter();
+  const t = useT();
   const state = useSessionStore();
   const draft = state.draft?.id === draftId ? state.draft : null;
   const frontend = getDemoFrontendState({ session: state.session, draft, savedPassengers: state.savedPassengers, foodCart: state.foodCart, serviceRequests: state.serviceRequests, assistant: state.assistant });
 
-  if (!draft) return <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6"><ErrorState title="This booking draft is not available" body="Choose a train again. Saved passenger profiles remain available." preserved={['saved passengers']} altAction={{ label: 'Choose a train', href: '/plan/results' }} /></div>;
-  if (frontend.kind === 'unavailable') return <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6"><ErrorState title="This journey is unavailable" body={frontend.error.message} preserved={frontend.error.preserved ?? []} altAction={{ label: 'Choose another train', href: '/plan/results' }} /></div>;
+  if (!draft) return <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6"><ErrorState title={t('booking.draftUnavailableTitle')} body={t('booking.draftUnavailableForPayment')} preserved={['saved passengers']} altAction={{ label: t('booking.chooseTrainAction'), href: '/plan/results' }} /></div>;
+  if (frontend.kind === 'unavailable') return <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6"><ErrorState title={t('booking.journeyUnavailableTitle')} body={frontend.error.message} preserved={frontend.error.preserved ?? []} altAction={{ label: t('booking.chooseAnotherTrain'), href: '/plan/results' }} /></div>;
 
   const payment = frontend.payment;
   const atRisk = isMoneyAtRisk(payment.state);
@@ -72,22 +77,23 @@ export function RecoveryPanel({ draftId }: { draftId: string }) {
   } else {
     // PAYMENT_FAILED (or any unreachable-here state) never gets a Pay
     // button on this screen — the safe action is a plain route change.
-    actionLabel = 'Return to booking';
+    actionLabel = t('booking.returnToBooking');
     onAction = () => router.push(`/book/${draftId}/pay`);
   }
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:px-6">
       <div>
-        <p className="text-sm font-medium text-action">Payment recovery</p>
+        <p className="text-sm font-medium text-action">{t('booking.paymentRecovery')}</p>
         <h1 className="mt-1 text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">{payment.title}</h1>
         <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-slate">{payment.state}</p>
       </div>
 
       {payment.doNotPayAgain ? (
-        <section aria-labelledby="do-not-pay-heading" className="rounded-xl border border-divider bg-white p-4">
-          <p id="do-not-pay-heading" className="text-base font-semibold text-navy">Do not pay again</p>
+        <section role="alert" aria-labelledby="do-not-pay-heading" className="rounded-xl border border-orange/50 bg-warm-context p-4">
+          <p id="do-not-pay-heading" className="text-base font-semibold text-navy">{t('booking.doNotPayAgain')}</p>
           <p className="mt-2 text-sm text-slate">{payment.meaning}</p>
+          <p className="mt-2 text-sm font-medium text-navy">{t('booking.paymentChecking')}</p>
         </section>
       ) : (
         <section className="rounded-xl border border-divider bg-white p-4">
@@ -95,15 +101,17 @@ export function RecoveryPanel({ draftId }: { draftId: string }) {
         </section>
       )}
 
+      <section className="rounded-xl border border-divider bg-white p-4"><BookingContext draft={draft} /></section>
+
       <section aria-labelledby="transaction-heading" className="rounded-xl border border-divider bg-white p-4">
-        <h2 id="transaction-heading" className="text-lg font-semibold text-navy">Transaction details</h2>
+        <h2 id="transaction-heading" className="text-lg font-semibold text-navy">{t('booking.transactionDetails')}</h2>
         <dl className="mt-3 flex flex-col gap-2 text-sm">
           <div className="flex items-center justify-between gap-3">
-            <dt className="text-slate">Transaction reference</dt>
+            <dt className="text-slate">{t('booking.transactionReference')}</dt>
             <dd className="break-all text-right font-medium text-navy">{payment.transactionRef}</dd>
           </div>
           <div className="flex items-center justify-between gap-3">
-            <dt className="text-slate">Idempotency key</dt>
+            <dt className="text-slate">{t('booking.idempotencyKey')}</dt>
             <dd className="break-all text-right text-xs text-slate">{payment.idempotencyKey}</dd>
           </div>
         </dl>
@@ -111,12 +119,12 @@ export function RecoveryPanel({ draftId }: { draftId: string }) {
       </section>
 
       <section aria-labelledby="preserved-heading" className="rounded-xl border border-divider bg-white p-4">
-        <h2 id="preserved-heading" className="text-lg font-semibold text-navy">What is saved</h2>
-        <p className="mt-2 text-sm text-slate">{preservedSummary(payment.preserved)}</p>
+        <h2 id="preserved-heading" className="text-lg font-semibold text-navy">{t('booking.whatIsSaved')}</h2>
+        <p className="mt-2 text-sm text-slate">{preservedSummary(payment.preserved, t)}</p>
       </section>
 
       <section aria-labelledby="reconciliation-heading" className="rounded-xl border border-divider bg-white p-4">
-        <h2 id="reconciliation-heading" className="text-lg font-semibold text-navy">Reconciliation</h2>
+        <h2 id="reconciliation-heading" className="text-lg font-semibold text-navy">{t('booking.reconciliation')}</h2>
         <RailProgress className="mt-4" orientation="vertical" steps={payment.reconciliation} />
       </section>
 

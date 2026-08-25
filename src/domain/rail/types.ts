@@ -32,8 +32,8 @@ export interface Station {
 export const TRAIN_CLASSES = ['SL', '3A', '2A', '1A', 'CC', 'EC'] as const;
 export type TrainClass = (typeof TRAIN_CLASSES)[number];
 
-export const QUOTAS = ['GN', 'TQ', 'LD', 'SS'] as const;
-/** General · Tatkal · Ladies · Senior citizen */
+export const QUOTAS = ['GN', 'TQ', 'LD', 'SS', 'FT'] as const;
+/** General · Tatkal · Ladies · Senior citizen · Foreign Tourist */
 export type Quota = (typeof QUOTAS)[number];
 
 export const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;

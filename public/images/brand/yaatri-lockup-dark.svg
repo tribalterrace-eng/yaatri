@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" fill="none" aria-labelledby="title desc" role="img">
+  <title id="title">Yaatri dark lockup</title>
+  <desc id="desc">The Yaatri route mark followed by the Yaatri wordmark for navy surfaces.</desc>
+  <g transform="translate(0 0)">
+    <path d="M10 49C21 49 24 39 31 32C38 25 43 23 54 15" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+    <path d="M10 49h8" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="41" cy="24" r="7" fill="#17324D" stroke="#FFFFFF" stroke-width="4"/>
+    <circle cx="41" cy="24" r="2.5" fill="#FF9933"/>
+  </g>
+  <text x="78" y="42" fill="#FFFFFF" font-family="Poppins, Arial, sans-serif" font-size="35" font-weight="700" letter-spacing="-1.4">Yaatri</text>
+</svg>

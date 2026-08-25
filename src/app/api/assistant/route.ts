@@ -143,7 +143,7 @@ export async function POST(request: Request) {
     }
   } else {
     response = {
-      text: 'Aap journey, payment recovery, live train status, khana aur refund ke baare mein pooch sakte hain.',
+      text: 'Aap journey, payment recovery, train status, khana aur refund ke baare mein pooch sakte hain.',
       actions: [],
       fallback: true,
     };

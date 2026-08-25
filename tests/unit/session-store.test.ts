@@ -92,6 +92,16 @@ describe('session store', () => {
     expect(useSessionStore.getState().searchSelection).toMatchObject({ from: 'BCT', to: 'NDLS', quota: 'TQ' });
   });
 
+  it('clears a selected train when a train-refinement search field changes', () => {
+    const store = useSessionStore.getState();
+    store.setSearchSelection(search);
+    store.setSelectedTrain({ number: '12951', name: 'Mumbai Rajdhani' });
+
+    store.setSearchSelection({ ...search, date: '2026-08-25' });
+
+    expect(useSessionStore.getState().selectedTrain).toBeNull();
+  });
+
   it('atomically clears scenario-owned frontend progress when changing or resetting a scenario', () => {
     const store = useSessionStore.getState();
     store.setSavedPassengers([{ id: demoId('passenger', 'reset'), name: 'Reset Passenger', age: 30, gender: 'female', berthPreference: 'lower', nationality: 'IN', isInfant: false }]);

@@ -61,8 +61,8 @@ export function WakeUpAlertCard({
     <section className="rounded-xl border border-divider bg-white p-5" aria-labelledby="wakeup-heading">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--bg-info)] text-navy">
-            {isFired ? <BellAlertIcon className="h-6 w-6 text-signal animate-bounce" /> : <WakeUpAlarmIcon className="h-6 w-6" />}
+          <span className={`flex h-11 w-11 items-center justify-center rounded-lg ${isFired ? 'ring-2 ring-orange/50 bg-white' : 'bg-[var(--bg-info)]'} text-navy`}>
+            {isFired ? <BellAlertIcon className="h-6 w-6 text-orange" /> : <WakeUpAlarmIcon className="h-6 w-6" />}
           </span>
           <div>
             <h2 id="wakeup-heading" className="text-base font-semibold text-navy">
@@ -84,7 +84,7 @@ export function WakeUpAlertCard({
       </div>
 
       {isFired ? (
-        <div className="mt-4 rounded-lg bg-[rgba(242,106,46,0.12)] p-3.5 border border-signal/30 text-ink">
+        <div className="mt-4 rounded-lg bg-[rgba(242,106,46,0.12)] p-3.5 border border-orange/30 text-ink">
           <p className="font-semibold text-navy">
             Wake up! You are arriving at {destinationStation} in ~{remainingMin} min.
           </p>
@@ -115,7 +115,7 @@ export function WakeUpAlertCard({
                 key={min}
                 type="button"
                 onClick={() => setSelectedLeadMin(min)}
-                className={`min-h-9 rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
+                className={`min-h-11 rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
                   selectedLeadMin === min
                     ? 'bg-navy text-white'
                     : 'bg-canvas text-slate hover:bg-slate/10 hover:text-ink'

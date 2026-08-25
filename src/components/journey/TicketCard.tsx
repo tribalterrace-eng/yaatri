@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react';
 
+import { Info } from 'lucide-react';
+
 import { Freshness } from '@/components/rail';
 import { Pill } from '@/components/ui';
 import type { Ticket, TicketPassenger } from '@/domain/booking/types';
@@ -40,7 +42,7 @@ export function TicketCard({ ticket, now, cachedAt, offline = false, actionHref 
           <p className="text-xs font-medium text-slate">PNR</p>
           <p className="tabular mt-1 text-lg font-semibold text-navy">{ticket.pnr}</p>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
           <span className="flex items-center gap-1 rounded-full bg-cnf/15 px-2.5 py-1 text-xs font-bold text-cnf">
             ✓ Confirmed
           </span>
@@ -59,19 +61,20 @@ export function TicketCard({ ticket, now, cachedAt, offline = false, actionHref 
         {formatDateIST(ticket.departure)} · {formatTimeIST(ticket.departure)} → {formatTimeIST(ticket.arrival)}
       </p>
 
-      {/* 3-Box Coach / Berth / Status Highlight for First Passenger */}
+      {/* One compact fact row: facts are grouped, but never presented as
+          cards inside the ticket card. */}
       {ticket.passengers[0]?.status.kind === 'CNF' ? (
-        <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-canvas p-3 text-center">
-          <div className="rounded-lg bg-white p-2 shadow-2xs">
-            <p className="text-[11px] font-medium text-slate">Coach</p>
+        <div className="mt-4 grid grid-cols-3 divide-x divide-divider border-y border-divider text-center">
+          <div className="py-2">
+            <p className="text-xs font-medium text-slate">Coach</p>
             <p className="tabular text-base font-bold text-navy">{ticket.passengers[0].status.coach}</p>
           </div>
-          <div className="rounded-lg bg-white p-2 shadow-2xs">
-            <p className="text-[11px] font-medium text-slate">Berth</p>
+          <div className="py-2">
+            <p className="text-xs font-medium text-slate">Berth</p>
             <p className="tabular text-base font-bold text-navy">{ticket.passengers[0].status.berth}</p>
           </div>
-          <div className="rounded-lg bg-white p-2 shadow-2xs">
-            <p className="text-[11px] font-medium text-slate">Status</p>
+          <div className="py-2">
+            <p className="text-xs font-medium text-slate">Status</p>
             <p className="text-xs font-bold text-cnf">CONFIRMED</p>
           </div>
         </div>
@@ -90,7 +93,7 @@ export function TicketCard({ ticket, now, cachedAt, offline = false, actionHref 
       </ul>
 
       <div className="mt-3 flex items-center gap-2 text-xs text-slate">
-        <span aria-hidden="true">ℹ️</span>
+        <Info aria-hidden="true" className="h-4 w-4 shrink-0" />
         <span>Carry a valid original photo ID card during journey.</span>
       </div>
 

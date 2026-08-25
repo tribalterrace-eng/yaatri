@@ -59,32 +59,32 @@ export function TravelHistoryList() {
   const totalKm = journeys.reduce((acc, j) => acc + j.distanceKm, 0);
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">Travel History</h1>
+          <h1 className="text-3xl font-bold leading-10 tracking-tight text-navy">Travel History</h1>
           <p className="mt-1 text-sm text-slate">
             Deterministic travel records across completed simulated journeys.
           </p>
         </div>
         <Link
           href="/account"
-          className="rounded-lg border border-divider bg-white px-3.5 py-2 text-xs font-semibold text-navy hover:bg-canvas"
+          className="inline-flex min-h-11 items-center rounded-lg border border-divider bg-white px-4 text-xs font-semibold text-navy hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
           Back to Account
         </Link>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-divider bg-white p-4">
+        <div className="rounded-xl border border-divider bg-white p-6">
           <span className="text-xs font-medium text-slate">Completed journeys</span>
           <p className="mt-1 text-2xl font-bold text-navy">{journeys.length}</p>
         </div>
-        <div className="rounded-xl border border-divider bg-white p-4">
+        <div className="rounded-xl border border-divider bg-white p-6">
           <span className="text-xs font-medium text-slate">Total distance</span>
           <p className="mt-1 text-2xl font-bold text-navy">{totalKm.toLocaleString()} km</p>
         </div>
-        <div className="col-span-2 rounded-xl border border-divider bg-white p-4 sm:col-span-1">
+        <div className="col-span-2 rounded-xl border border-divider bg-white p-6 sm:col-span-1">
           <span className="text-xs font-medium text-slate">Active session status</span>
           <p className="mt-1 text-sm font-medium text-ink">
             {historyViewModel?.meaning ?? 'Deterministic log'}

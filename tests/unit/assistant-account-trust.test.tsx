@@ -32,12 +32,36 @@ const baseline = () => ({
   assistant: null,
 });
 
+function eligibleFoodDraft(): BookingDraft {
+  return {
+    id: demoId('draft', 'assistant-food'),
+    state: 'CONFIRMED',
+    selection: { from: 'BCT', to: 'NDLS', date: '2026-08-24', trainClass: '3A', quota: 'GN', passengers: 1 },
+    trainId: demoId('train', '12951'),
+    passengers: [
+      { id: demoId('passenger', 'assistant-food'), name: 'Asha Rao', age: 30, gender: 'female', berthPreference: 'lower', nationality: 'IN', isInfant: false },
+    ],
+    boardingPoint: 'BCT',
+    contactMobileMasked: '+91 ••••• ••342',
+    quote: null,
+    createdAt: iso('2026-08-24T14:30:00+05:30'),
+    updatedAt: iso('2026-08-24T14:30:00+05:30'),
+  };
+}
+
 beforeEach(() => {
   push.mockReset();
   useSessionStore.setState(baseline());
 });
 
 describe('AssistantSheet — the five prepared questions', () => {
+  it('renders Rail Signal glyph and truthful simulated indicator with no Online or avatar raster', () => {
+    render(<AssistantSheet open onClose={() => {}} />);
+    expect(screen.queryByText(/Online/i)).not.toBeInTheDocument();
+    expect(screen.getByText('Simulated')).toBeInTheDocument();
+    expect(screen.queryByAltText('Rail AI Assistant')).not.toBeInTheDocument();
+  });
+
   it('renders exactly five deterministic prepared questions', () => {
     render(<AssistantSheet open onClose={() => {}} />);
     const group = screen.getByRole('group', { name: 'Prepared questions' });
@@ -52,7 +76,10 @@ describe('AssistantSheet — the five prepared questions', () => {
   // hardcoded one (the plan's literal example id does not match what the
   // frozen `getDemoFrontendState` actually derives for a fresh session).
   it('"Khana order kar sakta hoon?" produces a native navigation action to the real journey\'s food screen', () => {
-    const state = getDemoFrontendState(freshSession());
+    const draft = eligibleFoodDraft();
+    const session = { ...freshSession(), clockMin: 90, draftId: draft.id, bookingState: 'CONFIRMED' as const };
+    useSessionStore.setState({ ...baseline(), session, draft });
+    const state = getDemoFrontendState({ session, draft, savedPassengers: [], foodCart: null, serviceRequests: [], assistant: null });
     if (state.kind !== 'ready') throw new Error('Expected a ready demo frontend state for the default session');
     const expectedJourneyId = state.activeJourney.id;
 
@@ -74,12 +101,14 @@ describe('AssistantSheet — the five prepared questions', () => {
   });
 
   it('the food answer reflects the real onboard cutoff once a session is onboard', () => {
-    useSessionStore.setState({ ...baseline(), session: { ...freshSession('assistant_fallback'), clockMin: 100 } });
+    const draft = eligibleFoodDraft();
+    const session = { ...freshSession('assistant_fallback'), clockMin: 100, draftId: draft.id, bookingState: 'CONFIRMED' as const };
+    useSessionStore.setState({ ...baseline(), session, draft });
     render(<AssistantSheet open onClose={() => {}} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Khana order kar sakta hoon?' }));
 
-    expect(screen.getByText(/41 minutes bache hain/)).toBeInTheDocument();
+    expect(screen.getByText(/Yes\. 41 minutes remain/i)).toBeInTheDocument();
   });
 
   it('the RAC question is informational only — no navigation action at all', () => {
@@ -87,7 +116,11 @@ describe('AssistantSheet — the five prepared questions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'RAC ka matlab kya hai?' }));
 
     expect(screen.getByText('Aap board kar sakte hain. Chart banne tak berth badal sakti hai.')).toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    // Scoped to the answer itself. The sheet also hosts the Journey Control
+    // panel, which legitimately carries its own native action rail; this
+    // assertion is about the RAC answer offering no action of its own.
+    const response = screen.getByRole('region', { name: 'Assistant response' });
+    expect(within(response).queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('the payment question routes to recovery for the draft actually in progress, never a pay button', () => {
@@ -160,17 +193,19 @@ describe('AssistantSheet — the five prepared questions', () => {
 });
 
 describe('AssistantLauncher', () => {
-  it('opens the assistant sheet as a labelled dialog when clicked', () => {
+  it('opens the assistant sheet from Quick Help when the active journey has no Journey Control case', () => {
     render(<AssistantLauncher />);
-    fireEvent.click(screen.getByRole('button', { name: 'Ask Yaatri assistant' }));
+    expect(screen.getByRole('button', { name: 'Open Quick Help' })).toBeInTheDocument();
+    expect(screen.queryByText('Journey Control')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Quick Help' }));
 
-    const dialog = screen.getByRole('dialog', { name: 'Ask Yaatri' });
+    const dialog = screen.getByRole('dialog', { name: 'Journey Control' });
     expect(dialog).toBeInTheDocument();
   });
 
   it('closes on the sheet\'s own close control', () => {
     render(<AssistantLauncher />);
-    fireEvent.click(screen.getByRole('button', { name: 'Ask Yaatri assistant' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open Quick Help' }));
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -188,7 +223,9 @@ describe('Account page', () => {
 
     render(<AccountPage />);
 
-    expect(screen.getByText('Ananya Rao')).toBeInTheDocument();
+    expect(screen.getByText('Kirti Bhardwaj')).toBeInTheDocument();
+    expect(screen.getByText(/tribalterrace@gmail\.com/)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Kirti Bhardwaj' })).toHaveAttribute('src', expect.stringContaining('kirti_bhardwaj.png'));
     // "Meera Shah" also legitimately appears inside the ticket below — with no
     // draft in progress, the ticket falls back to saved passengers, so scope
     // this check to the "Saved passengers" section itself.
@@ -199,12 +236,23 @@ describe('Account page', () => {
     expect(push).toHaveBeenCalledWith('/plan');
   });
 
+  it('keeps ticket context directly after the profile before local account records', () => {
+    render(<AccountPage />);
+
+    const profile = screen.getByRole('region', { name: 'Profile' });
+    const ticket = screen.getByRole('region', { name: 'Current ticket' });
+    const wallet = screen.getByRole('region', { name: 'Wallet and refund ledger' });
+
+    expect(profile.compareDocumentPosition(ticket) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(ticket.compareDocumentPosition(wallet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('shows an honest empty state for saved passengers and grievances rather than a fake working control', () => {
     render(<AccountPage />);
 
     expect(screen.getByText('No saved passengers yet')).toBeInTheDocument();
     expect(screen.getByText('No grievances filed')).toBeInTheDocument();
-    expect(screen.getByText(/not built in this demo/)).toBeInTheDocument();
+    expect(screen.getByText('Not verified in this prototype')).toBeInTheDocument();
   });
 
   it('toggles the page language between English and Hindi', () => {
@@ -235,6 +283,19 @@ describe('Account page', () => {
 });
 
 describe('Trust page', () => {
+  it('provides a 360px-readable mobile definition list alongside the desktop truth table', () => {
+    render(<TrustPage />);
+
+    const mobileList = screen.getByRole('list', { name: 'Domain by domain' });
+    expect(mobileList).toHaveClass('md:hidden');
+    expect(mobileList.querySelectorAll(':scope > article')).toHaveLength(9);
+    expect(within(mobileList).getByText('Payment')).toBeInTheDocument();
+    expect(within(mobileList).getByText(/There is no payment gateway and no bank/)).toBeInTheDocument();
+
+    const desktopTable = screen.getByRole('table');
+    expect(desktopTable.parentElement).toHaveClass('hidden', 'md:block');
+  });
+
   it('lists every domain with what is real, what is simulated, and what a real provider would be', () => {
     render(<TrustPage />);
 

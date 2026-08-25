@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   description:
     'Yaatri is an independent railway travel prototype — plan, compare, book, travel and resolve in one continuous journey. Not affiliated with Indian Railways or IRCTC; all data simulated.',
   icons: {
-    icon: '/images/brand/bhartiya-rail-mark.png',
+    icon: '/images/brand/yaatri-app-icon.svg',
   },
   manifest: '/manifest.json',
 };

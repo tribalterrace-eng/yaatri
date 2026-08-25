@@ -28,12 +28,12 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-12rem)] bg-canvas px-4 py-8 sm:px-6">
-      <main className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-xl border border-divider bg-white md:grid-cols-2">
-        <div className="flex flex-col justify-between gap-10 p-6 sm:p-10">
+    <div className="min-h-[calc(100vh-12rem)] bg-canvas px-4 py-6 sm:px-6 lg:py-10">
+      <main className="mx-auto grid w-full max-w-6xl overflow-hidden rounded-xl border border-divider bg-white lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="flex flex-col justify-between gap-10 p-6 sm:p-10 lg:p-12">
           <div className="flex items-center gap-3 text-navy">
             <Image
-              src="/images/brand/bhartiya-rail-mark.png"
+              src="/images/brand/yaatri-mark.svg"
               alt=""
               aria-hidden="true"
               width={56}
@@ -53,15 +53,15 @@ export default function LandingPage() {
               {t('action.continueDemo')}
             </Button>
           </div>
-          <div className="rounded-lg border border-divider bg-canvas p-4 text-sm text-slate">
-            <p className="font-semibold text-navy">{t('landing.demoCredentials')}</p>
-            <p className="mt-1 tabular-nums">demo@yaatri.example / yaatri-demo</p>
+          <div className="border-t border-divider pt-4 text-sm text-slate">
+            <p className="font-semibold text-navy">{t('landing.localPrototypeTitle')}</p>
+            <p className="mt-1">{t('landing.localPrototypeBody')}</p>
           </div>
         </div>
         <Image
           className="min-h-[280px] h-full w-full object-cover"
-          src="/images/station_platform_hero.png"
-          alt="Passengers waiting at an Indian railway station"
+          src="/images/hero/rail-signal-journey-desktop.webp"
+          alt="A passenger beside a modern train at a sunlit platform"
           width={1200}
           height={900}
           priority

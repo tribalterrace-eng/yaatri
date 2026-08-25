@@ -23,7 +23,7 @@ const base =
   'relative inline-flex items-center justify-center gap-2 rounded-lg font-semibold text-[15px] ' +
   'transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 ' +
   'focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-white ' +
-  'disabled:cursor-not-allowed disabled:bg-[#DEDCD4] disabled:text-[#9BA1A8] disabled:border-transparent';
+  'disabled:cursor-not-allowed disabled:bg-divider disabled:text-slate disabled:border-transparent';
 
 // 44x44 is the accessibility floor (see BUILD/03_DESIGN.md §8). The design
 // reference asks for a 40px "compact" control; we hold the line at 44px
@@ -33,16 +33,15 @@ const sizes: Record<ButtonSize, string> = {
   compact: 'h-11 px-4',
 };
 
-// Hover tints for secondary/text/destructive are derived (rgba, low alpha)
-// from already-approved tokens rather than introducing new hex values:
-// action (#2F6BFF) and error (#DC2626) both come from src/styles/tokens.css.
+// Hover tints for secondary/text/destructive are derived (low alpha) from
+// already-approved semantic tokens in src/styles/tokens.css.
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-action text-white hover:bg-[#1D53D6] active:bg-[#1D53D6]',
+  primary: 'bg-action-saffron text-navy hover:bg-orange active:bg-orange',
   secondary:
-    'border border-[#C9D8F5] text-action bg-white hover:bg-[rgba(47,107,255,0.06)]',
-  text: 'text-action hover:bg-[rgba(47,107,255,0.06)] px-2',
+    'border border-divider text-action bg-white hover:bg-action/6',
+  text: 'text-action hover:bg-action/6 px-2',
   destructive:
-    'border border-error text-error bg-white hover:bg-[rgba(220,38,38,0.06)]',
+    'border border-error text-error bg-white hover:bg-error/6',
 };
 
 export function buttonClasses(

@@ -3,16 +3,18 @@
 :root {
   /* Brand colors */
   --navy: #17324D;
+  --action-saffron: #FF9933;
   --action: #2F6BFF;
   --orange: #F26A2E;
   --canvas: #F6F4EE;
+  --warm-context: #FFF4E8;
   --white: #FFFFFF;
   --ink: #13171B;
   --slate: #626A73;
   --divider: #E3E1DA;
 
   /* Reserve colors — 1–5% coverage only */
-  --india-green: #138808;
+  --india-green: #2F7D32;
   --india-saffron: #FF9933;
 
   /* Operational status colors */
@@ -28,10 +30,14 @@
   --warning: #F59E0B;
   --error: #DC2626;
   --emergency: #DC2626;
+  /* Urgent-assistance surfaces. Semantic, so no page hardcodes a red hex. */
+  --emergency-surface: #FFF5F5;
+  --emergency-tint: #FEE2E2;
 
   /* Semantic aliases */
   --bg-page: var(--canvas);
   --bg-surface: var(--white);
+  --bg-context: var(--warm-context);
   --bg-info: #EAF1FF;
   --text-info: #1E3A8A;
   --text-primary: var(--ink);
@@ -39,6 +45,9 @@
   --text-on-dark: var(--white);
   --border-hairline: var(--divider);
   --focus-ring: var(--action);
+  --layout-max-width: 1280px;
+  --layout-gutter: 24px;
+  --focus-ring-offset: 2px;
 
   /* Spacing scale — 8px grid */
   --space-1: 4px;
@@ -59,6 +68,14 @@
   --radius-card: 12px;
   --radius-sheet: 20px;
   --radius-full: 999px;
+
+  /* Mobile shell safe-area contract for fixed navigation, help, sheets and content. */
+  --shell-mobile-safe-inset: env(safe-area-inset-bottom);
+  --shell-mobile-nav-height: calc(64px + var(--shell-mobile-safe-inset));
+  --shell-mobile-dock-height: 68px;
+  --shell-mobile-content-end: calc(
+    var(--shell-mobile-nav-height) + var(--shell-mobile-dock-height) + var(--space-3)
+  );
 }
 
 /* Base rules */

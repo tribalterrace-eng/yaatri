@@ -28,14 +28,14 @@ export function SimpleModeToggle() {
         role="switch"
         aria-checked={simpleMode}
         onClick={() => setSimpleMode(!simpleMode)}
-        className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
+        className={`relative inline-flex min-h-11 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent py-2 -my-2 transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
           simpleMode ? 'bg-navy' : 'bg-divider'
         }`}
       >
         <span className="sr-only">Toggle Simple Mode</span>
         <span
           aria-hidden="true"
-          className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+          className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white ring-1 ring-inset ring-divider transition duration-200 ease-in-out ${
             simpleMode ? 'translate-x-5' : 'translate-x-0'
           }`}
         />

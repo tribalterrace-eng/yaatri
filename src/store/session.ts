@@ -18,6 +18,7 @@ import type { GrievanceRecord } from '@/domain/grievance/types';
 import type { PassengerProfile } from '@/domain/identity/types';
 import type { LoyaltyState } from '@/domain/loyalty/types';
 import { initialLoyaltyState } from '@/domain/loyalty/types';
+import { getCurrentIstTime } from '@/domain/rail/arp';
 import type { SearchSelection, StationCode } from '@/domain/rail/types';
 import type { ServiceRequest } from '@/domain/services/types';
 import type { DemoId } from '@/domain/shared/primitives';
@@ -46,6 +47,12 @@ export interface SessionStore {
   locale: Locale;
   searchSelection: SearchSelection;
   recentSearches: SearchSelection[];
+  /**
+   * The train the passenger last opened from results. Date eligibility is
+   * re-run against it so a train-specific advance-reservation window can
+   * refine the calendar after selection.
+   */
+  selectedTrain: { readonly number: string; readonly name: string } | null;
   draft: BookingDraft | null;
   savedPassengers: readonly PassengerProfile[];
   foodCart: FoodCart | null;
@@ -70,6 +77,7 @@ export interface SessionStore {
   recordDraft: (id: string) => void;
   recordBooking: (id: string, state: BookingState) => void;
   setSearchSelection: (search: SearchSelection) => void;
+  setSelectedTrain: (train: { readonly number: string; readonly name: string } | null) => void;
   addRecentSearch: (search: SearchSelection) => void;
   saveDraft: (draft: BookingDraft) => void;
   setSavedPassengers: (passengers: readonly PassengerProfile[]) => void;
@@ -107,10 +115,17 @@ const initialFrontendProgress = {
   simpleMode: false,
 } as const;
 
+/**
+ * The store's default journey date must never be a frozen literal (Part 1):
+ * a hard-coded date drifts into the past the moment "today" moves past it,
+ * which is exactly the stale-date defect this build fixes. Deriving it from
+ * `getCurrentIstTime()` at module load means a fresh session always starts
+ * on a bookable day, in step with the ARP domain's own notion of "today".
+ */
 const initialSearch: SearchSelection = {
   from: 'BCT',
   to: 'NDLS',
-  date: '2026-08-24',
+  date: getCurrentIstTime().dateStr,
   trainClass: '3A',
   quota: 'GN',
   passengers: 1,
@@ -143,6 +158,17 @@ function sameSearch(a: SearchSelection, b: SearchSelection): boolean {
   );
 }
 
+/** A selected train only refines the exact route, date, class and quota it came from. */
+function sameTrainRefinementSearch(a: SearchSelection, b: SearchSelection): boolean {
+  return (
+    a.from === b.from &&
+    a.to === b.to &&
+    a.date === b.date &&
+    a.trainClass === b.trainClass &&
+    a.quota === b.quota
+  );
+}
+
 export const useSessionStore = create<SessionStore>()(
   persist(
     (set, get) => ({
@@ -151,6 +177,7 @@ export const useSessionStore = create<SessionStore>()(
       locale: 'en',
       searchSelection: initialSearch,
       recentSearches: [],
+      selectedTrain: null,
       ...initialFrontendProgress,
       hasSeenOnboarding: false,
       setLocale: (locale) => set({ locale }),
@@ -166,7 +193,14 @@ export const useSessionStore = create<SessionStore>()(
       recordDraft: (id) => set((state) => ({ session: { ...state.session, draftId: id } })),
       recordBooking: (id, bookingState) =>
         set((state) => ({ session: { ...state.session, bookingId: id, bookingState }, demoJourneyActive: true })),
-      setSearchSelection: (searchSelection) => set({ searchSelection }),
+      setSearchSelection: (searchSelection) =>
+        set((state) => ({
+          searchSelection,
+          selectedTrain: sameTrainRefinementSearch(state.searchSelection, searchSelection)
+            ? state.selectedTrain
+            : null,
+        })),
+      setSelectedTrain: (selectedTrain) => set({ selectedTrain }),
       addRecentSearch: (search) => {
         const withoutSame = get().recentSearches.filter((item) => !sameSearch(item, search));
         set({ recentSearches: [search, ...withoutSame].slice(0, 3) });
@@ -232,6 +266,7 @@ export const useSessionStore = create<SessionStore>()(
         locale: state.locale,
         searchSelection: state.searchSelection,
         recentSearches: state.recentSearches,
+        selectedTrain: state.selectedTrain,
         draft: state.draft,
         savedPassengers: state.savedPassengers,
         foodCart: state.foodCart,

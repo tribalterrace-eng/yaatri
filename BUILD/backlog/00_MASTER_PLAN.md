@@ -1,6 +1,8 @@
+# REFERENCE ONLY — historical backlog; not active agent authority
+
 # Yaatri — full-scope build plan
 
-**Written 2026-08-24 by the orchestrator. Builder: Antigravity. Read this file completely before opening any feature brief.**
+**Written 2026-08-24. Historical builder routing retained for provenance. Read `GEMINI.md`, `.agents/rules/` and one approved `BUILD/surfaces/` brief before implementation.**
 
 This plan takes Yaatri from its current 21-route shipped state to the complete product described in the original discussion, the 10-screen concept board, and the cut list. **21 features across 6 waves.**
 

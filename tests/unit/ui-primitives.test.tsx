@@ -33,6 +33,15 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Destructive' })).toBeInTheDocument();
   });
 
+  it('uses the Rail Signal saffron treatment for the one primary action', () => {
+    render(<Button variant="primary">Continue</Button>);
+
+    const button = screen.getByRole('button', { name: 'Continue' });
+    expect(button.className).toContain('bg-action-saffron');
+    expect(button.className).toContain('text-navy');
+    expect(button.className).not.toContain('bg-action text-white');
+  });
+
   it('blocks the click handler while disabled', async () => {
     const onClick = vi.fn();
     const user = userEvent.setup();
@@ -187,7 +196,7 @@ describe('EmptyState', () => {
     const link = screen.getByRole('link', { name: 'Plan a journey' });
     expect(link).toHaveAttribute('href', '/plan');
     // Enforce Button secondary styling & min 44px (h-11) height directly on the link
-    expect(link.className).toContain('border-[#C9D8F5]');
+    expect(link.className).toContain('border-divider');
     expect(link.className).toContain('text-action');
     expect(link.className).toContain('h-11');
 
@@ -211,7 +220,7 @@ describe('EmptyState', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     const button = screen.getByRole('button', { name: 'Explore sights' });
     expect(button).toBeInTheDocument();
-    expect(button.className).toContain('border-[#C9D8F5]');
+    expect(button.className).toContain('border-divider');
     expect(button.className).toContain('text-action');
     expect(button.className).toContain('h-11');
 
@@ -231,4 +240,3 @@ describe('EmptyState', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 });
-
