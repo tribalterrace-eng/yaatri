@@ -500,12 +500,48 @@ export function ServiceRequestGrid({ journeyId }: ServiceRequestGridProps) {
               <h3 className="-mt-2 text-xs font-bold uppercase tracking-wider text-slate">{t('services.availableOnboard')}</h3>
             ) : null}
             {requestable.length === 0 ? (
-              <p className="rounded-xl border border-divider bg-white p-4 text-xs text-slate">
-                {completed
-                  ? 'No onboard help is offered after a journey completes.'
-                  : t('services.noSupportedOption')}
-              </p>
+              completed ? (
+                <div className="flex flex-col gap-3 rounded-xl border border-divider bg-white p-5">
+                  <h3 className="text-sm font-bold text-navy">Onward Travel & Arrival Services</h3>
+                  <p className="text-xs text-slate">Your train journey has concluded. Access station facilities, onward connections, or download your tax invoice below.</p>
+                  <div className="mt-1 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Link href="/stay" className="flex items-center gap-3 rounded-lg border border-divider p-3 transition hover:border-navy hover:bg-canvas">
+                      <span className="flex h-9 w-9 items-center justify-center rounded bg-warm-context text-base font-bold text-orange">🏨</span>
+                      <div className="flex flex-col">
+                        <span className="text-xs font-bold text-navy">Station Retiring Rooms</span>
+                        <span className="text-[11px] text-slate">Book AC pods & deluxe rooms</span>
+                      </div>
+                    </Link>
+                    <Link href="/bus" className="flex items-center gap-3 rounded-lg border border-divider p-3 transition hover:border-navy hover:bg-canvas">
+                      <span className="flex h-9 w-9 items-center justify-center rounded bg-warm-context text-base font-bold text-action">🚌</span>
+                      <div className="flex flex-col">
+                        <span className="text-xs font-bold text-navy">Connecting Buses</span>
+                        <span className="text-[11px] text-slate">Direct state transport routes</span>
+                      </div>
+                    </Link>
+                    <Link href={`/journey/${journeyId}/tdr`} className="flex items-center gap-3 rounded-lg border border-divider p-3 transition hover:border-navy hover:bg-canvas">
+                      <span className="flex h-9 w-9 items-center justify-center rounded bg-warm-context text-base font-bold text-slate">📑</span>
+                      <div className="flex flex-col">
+                        <span className="text-xs font-bold text-navy">File TDR / Refund</span>
+                        <span className="text-[11px] text-slate">Ticket deposit receipt claim</span>
+                      </div>
+                    </Link>
+                    <Link href={`/account/history`} className="flex items-center gap-3 rounded-lg border border-divider p-3 transition hover:border-navy hover:bg-canvas">
+                      <span className="flex h-9 w-9 items-center justify-center rounded bg-warm-context text-base font-bold text-cnf">🧾</span>
+                      <div className="flex flex-col">
+                        <span className="text-xs font-bold text-navy">Download Tax Invoice</span>
+                        <span className="text-[11px] text-slate">Official GST trip receipt</span>
+                      </div>
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                <p className="rounded-xl border border-divider bg-white p-4 text-xs text-slate">
+                  {t('services.noSupportedOption')}
+                </p>
+              )
             ) : (
+
               groups.map((group) => {
                 const items = requestable.filter((record) => record.group === group);
                 if (items.length === 0) return null;

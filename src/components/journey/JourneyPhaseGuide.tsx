@@ -88,7 +88,7 @@ export function JourneyPhaseGuide(): ReactElement {
       <h2 id="journey-phase-heading" className="text-lg font-semibold text-navy">{t('journeyPhase.heading')}</h2>
       <p className="mt-1 text-sm leading-5 text-slate">{t('journeyPhase.inspectHint')}</p>
 
-      <ol className="mt-4 flex gap-2 overflow-x-auto pb-1" aria-label={t('journeyPhase.heading')}>
+      <ol className="mt-4 flex flex-wrap gap-2" aria-label={t('journeyPhase.heading')}>
         {PHASES.map((phase) => {
           const isCurrent = currentPhase === phase.value;
           const isInspected = inspectedPhase === phase.value;
@@ -99,9 +99,9 @@ export function JourneyPhaseGuide(): ReactElement {
                 aria-current={isCurrent ? 'step' : undefined}
                 aria-pressed={isInspected}
                 onClick={() => setInspectedPhase(phase.value)}
-                className={`min-h-11 rounded-lg border px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 ${
+                className={`min-h-10 rounded-lg border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 ${
                   isCurrent
-                    ? 'border-action bg-warm-context text-navy'
+                    ? 'border-action bg-warm-context text-navy ring-1 ring-action/40'
                     : isInspected
                       ? 'border-navy bg-canvas text-navy'
                       : 'border-divider bg-white text-slate hover:bg-canvas'
@@ -121,18 +121,18 @@ export function JourneyPhaseGuide(): ReactElement {
       </div>
 
       <div className="mt-4 flex flex-col gap-2 border-t border-divider pt-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate">{t('journeyPhase.competitionDemo')}</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-slate">Demo Simulation Controller</p>
         <button
           type="button"
           disabled={!canAdvance}
           onClick={() => {
             if (boundary !== null && boundary > session.clockMin) advanceClock(boundary - session.clockMin);
           }}
-          className="min-h-11 w-fit rounded-lg border border-action px-3 text-sm font-semibold text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-divider disabled:text-slate"
+          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg border border-action bg-white px-4 text-xs font-bold text-action shadow-xs transition hover:bg-action hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-divider disabled:bg-canvas disabled:text-slate disabled:shadow-none"
         >
-          {t('journeyPhase.competitionDemo')}: {t('journeyPhase.moveTo')} {t(inspected.label)}
+          <span>{t('journeyPhase.competitionDemo')}: {t('journeyPhase.moveTo')} {t(inspected.label)}</span>
         </button>
-        <p className="text-xs leading-5 text-slate">
+        <p className="text-xs text-slate">
           {boundary === null
             ? t('journeyPhase.notInScenario')
             : canAdvance
@@ -140,6 +140,7 @@ export function JourneyPhaseGuide(): ReactElement {
               : t('journeyPhase.alreadyAtOrPast')}
         </p>
       </div>
+
     </section>
   );
 }

@@ -646,23 +646,16 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
 
           {/* Station & Coach Positioning Experience */}
           {!caseView ? (
-            <>
-              <CoachPositionVisualizer
-                trainNumber={activeJourney.trainNumber}
-                trainName={activeJourney.trainName}
-                platform={activeJourney.platform.value ?? null}
-                targetCoach={ticket.kind === 'available' && ticket.value.passengers[0]?.status.kind === 'CNF' ? ticket.value.passengers[0].status.coach : (state.draft?.coachPreference ?? 'B1')}
-                targetBerth={ticket.kind === 'available' && ticket.value.passengers[0]?.status.kind === 'CNF' ? ticket.value.passengers[0].status.berth : undefined}
-                stationName={activeJourney.from}
-              />
-
-              <StationNavigator
-                stationCode={activeJourney.from}
-                stationName={activeJourney.from}
-                platform={activeJourney.platform.value ?? null}
-              />
-            </>
+            <CoachPositionVisualizer
+              trainNumber={activeJourney.trainNumber}
+              trainName={activeJourney.trainName}
+              platform={activeJourney.platform.value ?? null}
+              targetCoach={ticket.kind === 'available' && ticket.value.passengers[0]?.status.kind === 'CNF' ? ticket.value.passengers[0].status.coach : (state.draft?.coachPreference ?? 'B1')}
+              targetBerth={ticket.kind === 'available' && ticket.value.passengers[0]?.status.kind === 'CNF' ? ticket.value.passengers[0].status.berth : undefined}
+              stationName={activeJourney.from}
+            />
           ) : null}
+
 
 
 
@@ -754,8 +747,17 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
             currentClockMin={state.session.clockMin}
             now={now}
           />
+
+          {!caseView ? (
+            <StationNavigator
+              stationCode={activeJourney.from}
+              stationName={activeJourney.from}
+              platform={activeJourney.platform.value ?? null}
+            />
+          ) : null}
         </div>
       </div>
+
     </Shell>
   );
 }
