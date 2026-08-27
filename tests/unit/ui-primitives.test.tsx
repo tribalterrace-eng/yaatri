@@ -33,12 +33,12 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Destructive' })).toBeInTheDocument();
   });
 
-  it('uses the Rail Signal green→saffron gradient treatment for the one primary action', () => {
+  it('uses the Rail Signal saffron treatment for the one primary action', () => {
     render(<Button variant="primary">Continue</Button>);
 
     const button = screen.getByRole('button', { name: 'Continue' });
-    expect(button.className).toContain('bg-gradient-primary');
-    expect(button.className).toContain('text-white');
+    expect(button.className).toContain('bg-action-saffron');
+    expect(button.className).toContain('text-navy');
     expect(button.className).not.toContain('bg-action text-white');
   });
 

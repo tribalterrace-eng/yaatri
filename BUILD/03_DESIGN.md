@@ -2,7 +2,7 @@
 
 Tokens, components, assets, and accessibility. This file is Yaatri's canonical visual implementation contract; `DESIGN.md` is the concise entry point. Current code remains unchanged until an approved surface task integrates the system.
 
-**Rail Signal:** warm paper canvas, a deep-green→saffron gradient structure/action identity, and functional route lines. It takes warmth and hierarchy inspiration from the supplied Ditto reference without adopting floral shapes, universal pills, bright-SaaS composition, or a serif product type system. Historical artboards and archived material are evidence only, never active instruction.
+**Rail Signal:** warm paper canvas, railway-navy structure, a single high-contrast saffron action, and functional route lines. It takes warmth and hierarchy inspiration from the supplied Ditto reference without adopting floral shapes, universal pills, bright-SaaS composition, or a serif product type system. Historical artboards and archived material are evidence only, never active instruction.
 
 ---
 
@@ -10,9 +10,7 @@ Tokens, components, assets, and accessibility. This file is Yaatri's canonical v
 
 The identity is **Yaatri**, an independent railway-travel prototype. Never imply affiliation with Indian Railways, IRCTC, or any government body. The only approved identity assets are `public/images/brand/yaatri-*.svg`, documented in `design/approved/brand-pack.md` and classified in `public/images/MANIFEST.md`.
 
-> **2026-08-26 explicit override.** The line below banned composing saffron and green in a logo or gradient, specifically to avoid a tricolour/government-affiliation read. The owner was shown this exact conflict against the newly imported Rail Signal reference (`claude.ai/design` project `1a468454-8e4b-4ffc-9d0e-31b30ee52149`, `Yaatri Rail Signal.dc.html`) and explicitly chose to ship its green(`#0B4A1E`)→saffron(`#FF9933`) gradient on the brand mark and on primary buttons anyway. That choice is scoped to this specific gradient identity only — it is not blanket permission for tricolour stripes, flag shapes, white-green-saffron compositions, or institutional emblems elsewhere, which remain banned below.
-
-Do not compose saffron, white, and green as a flag, stripe, or status system, and do not add a literal tricolour stripe, flag shape, or institutional emblem anywhere. Never use national-colour references in payment outcomes, availability, safety, emergency, assistant clothing, or government-looking chrome. Legacy Bhartiya Rail and unsanitized assistant assets are deprecated—do not add new references to them.
+Do not compose saffron, white, and green as a flag, stripe, lockup, logo, or status system. Never use national-colour references in payment outcomes, availability, safety, emergency, assistant clothing, or government-looking chrome. Legacy Bhartiya Rail and unsanitized assistant assets are deprecated—do not add new references to them.
 
 ---
 
@@ -22,9 +20,8 @@ Do not compose saffron, white, and green as a flag, stripe, or status system, an
 
 | Token | Value | Use |
 |---|---|---|
-| `--navy` | `#0B4A1E` | Primary surfaces, headings, icon stroke, nav (deep green, 2026-08-26 rebrand — see override above) |
-| `--gradient-primary` | `linear-gradient(135deg, #0B4A1E 0%, #1E7A3C 30%, #FF9933 100%)` | Brand mark fill and primary filled action per decision area; white text |
-| `--action-saffron` | `#FF9933` | Gradient terminus and small saffron accents/badges only — not a flat button fill on its own anymore |
+| `--navy` | `#17324D` | Primary surfaces, headings, icon stroke, nav |
+| `--action-saffron` | `#FF9933` | One filled primary action per decision area; use navy or ink text |
 | `--action` | `#2F6BFF` | Links, visible focus, informational selected states, non-primary actions |
 | `--orange` | `#F26A2E` | Small emphasis, icon detail, Tatkal context only |
 | `--canvas` | `#F6F4EE` | Page background |

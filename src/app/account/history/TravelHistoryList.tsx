@@ -1,6 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
 import Link from 'next/link';
 
 import { PastJourneyCard, type PastJourney } from '@/components/account/PastJourneyCard';
@@ -53,8 +52,8 @@ const DETERMINISTIC_PAST_JOURNEYS: readonly PastJourney[] = [
 
 export function TravelHistoryList() {
   const session = useSessionStore((state) => state.session);
-  const frontend = useMemo(() => getDemoFrontendState(session), [session]);
-  const historyViewModel = useMemo(() => (frontend.kind === 'ready' ? frontend.travelHistory : null), [frontend]);
+  const frontend = getDemoFrontendState(session);
+  const historyViewModel = frontend.kind === 'ready' ? frontend.travelHistory : null;
 
   const journeys = DETERMINISTIC_PAST_JOURNEYS;
   const totalKm = journeys.reduce((acc, j) => acc + j.distanceKm, 0);

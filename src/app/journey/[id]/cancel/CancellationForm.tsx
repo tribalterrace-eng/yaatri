@@ -1,8 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useShallow } from 'zustand/react/shallow';
 
 import { TicketCard } from '@/components/journey';
 import { Freshness } from '@/components/rail';
@@ -81,37 +80,15 @@ function EstimateBody({ estimate }: { estimate: CancellationEstimate }) {
 
 export function CancellationForm({ journeyId }: { journeyId: string }) {
   const router = useRouter();
-  const {
-    session,
-    draft,
-    savedPassengers,
-    foodCart,
-    serviceRequests,
-    assistant,
-    demoJourneyActive,
-  } = useSessionStore(
-    useShallow((s) => ({
-      session: s.session,
-      draft: s.draft,
-      savedPassengers: s.savedPassengers,
-      foodCart: s.foodCart,
-      serviceRequests: s.serviceRequests,
-      assistant: s.assistant,
-      demoJourneyActive: s.demoJourneyActive,
-    })),
-  );
-  const frontend = useMemo(
-    () =>
-      getDemoFrontendState({
-        session,
-        draft,
-        savedPassengers,
-        foodCart,
-        serviceRequests,
-        assistant,
-      }),
-    [session, draft, savedPassengers, foodCart, serviceRequests, assistant],
-  );
+  const store = useSessionStore();
+  const frontend = getDemoFrontendState({
+    session: store.session,
+    draft: store.draft,
+    savedPassengers: store.savedPassengers,
+    foodCart: store.foodCart,
+    serviceRequests: store.serviceRequests,
+    assistant: store.assistant,
+  });
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<DemoId<'passenger'>>>(new Set());
   const [phase, setPhase] = useState<CancellationState>(cancellationMachine.initial);
   const [confirmedEstimate, setConfirmedEstimate] = useState<CancellationEstimate | null>(null);
@@ -122,7 +99,7 @@ export function CancellationForm({ journeyId }: { journeyId: string }) {
   // rendering the cancellation form here even after the user has returned to
   // "Continue as demo" (which sets `demoJourneyActive: false`) and has no
   // journey. Same gate as `journey/page.tsx`, `/account` and `/services`.
-  if (!demoJourneyActive) {
+  if (!store.demoJourneyActive) {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
         <EmptyState

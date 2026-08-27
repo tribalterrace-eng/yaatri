@@ -49,7 +49,7 @@ export function PackageCard({ pkg }: PackageCardProps) {
         </div>
         <button
           type="button"
-          className="min-h-11 rounded-lg bg-navy px-3.5 text-xs font-semibold text-white hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          className="rounded-lg bg-navy px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
           View itinerary
         </button>

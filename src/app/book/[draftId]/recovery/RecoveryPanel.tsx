@@ -1,8 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { useShallow } from 'zustand/react/shallow';
 import { RailProgress } from '@/components/rail/RailProgress';
 import { BookingContext } from '@/components/booking/BookingContext';
 import { Freshness } from '@/components/rail/Freshness';
@@ -38,40 +36,9 @@ function preservedSummary(preserved: readonly string[], t: ReturnType<typeof use
 export function RecoveryPanel({ draftId }: { draftId: string }) {
   const router = useRouter();
   const t = useT();
-  const {
-    draft: storeDraft,
-    session,
-    savedPassengers,
-    foodCart,
-    serviceRequests,
-    assistant,
-    advanceClock,
-    recordBooking,
-  } = useSessionStore(
-    useShallow((s) => ({
-      draft: s.draft,
-      session: s.session,
-      savedPassengers: s.savedPassengers,
-      foodCart: s.foodCart,
-      serviceRequests: s.serviceRequests,
-      assistant: s.assistant,
-      advanceClock: s.advanceClock,
-      recordBooking: s.recordBooking,
-    })),
-  );
-  const draft = useMemo(() => (storeDraft?.id === draftId ? storeDraft : null), [storeDraft, draftId]);
-  const frontend = useMemo(
-    () =>
-      getDemoFrontendState({
-        session,
-        draft,
-        savedPassengers,
-        foodCart,
-        serviceRequests,
-        assistant,
-      }),
-    [session, draft, savedPassengers, foodCart, serviceRequests, assistant],
-  );
+  const state = useSessionStore();
+  const draft = state.draft?.id === draftId ? state.draft : null;
+  const frontend = getDemoFrontendState({ session: state.session, draft, savedPassengers: state.savedPassengers, foodCart: state.foodCart, serviceRequests: state.serviceRequests, assistant: state.assistant });
 
   if (!draft) return <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6"><ErrorState title={t('booking.draftUnavailableTitle')} body={t('booking.draftUnavailableForPayment')} preserved={['saved passengers']} altAction={{ label: t('booking.chooseTrainAction'), href: '/plan/results' }} /></div>;
   if (frontend.kind === 'unavailable') return <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6"><ErrorState title={t('booking.journeyUnavailableTitle')} body={frontend.error.message} preserved={frontend.error.preserved ?? []} altAction={{ label: t('booking.chooseAnotherTrain'), href: '/plan/results' }} /></div>;
@@ -83,24 +50,24 @@ export function RecoveryPanel({ draftId }: { draftId: string }) {
   let onAction: () => void;
   if (atRisk) {
     onAction = () => {
-      const nextClockMin = session.clockMin + CHECK_STATUS_ADVANCE_MIN;
-      const nextSession = { ...session, clockMin: nextClockMin };
+      const nextClockMin = state.session.clockMin + CHECK_STATUS_ADVANCE_MIN;
+      const nextSession = { ...state.session, clockMin: nextClockMin };
       const nextFrontend = getDemoFrontendState({
         session: nextSession,
         draft,
-        savedPassengers,
-        foodCart,
-        serviceRequests,
-        assistant,
+        savedPassengers: state.savedPassengers,
+        foodCart: state.foodCart,
+        serviceRequests: state.serviceRequests,
+        assistant: state.assistant,
       });
-      advanceClock(CHECK_STATUS_ADVANCE_MIN);
+      state.advanceClock(CHECK_STATUS_ADVANCE_MIN);
       if (nextFrontend.kind === 'ready' && nextFrontend.payment.state === 'CONFIRMED') {
-        recordBooking(nextFrontend.activeJourney.snapshot.bookingId, 'CONFIRMED');
+        state.recordBooking(nextFrontend.activeJourney.snapshot.bookingId, 'CONFIRMED');
       }
     };
   } else if (payment.state === 'CONFIRMED') {
     onAction = () => {
-      recordBooking(frontend.activeJourney.snapshot.bookingId, 'CONFIRMED');
+      state.recordBooking(frontend.activeJourney.snapshot.bookingId, 'CONFIRMED');
       router.push('/journey');
     };
   } else if (payment.state === 'REFUND_PENDING') {

@@ -14,7 +14,6 @@ import { bookingMachine } from '@/domain/booking/machine';
 import { BERTH_PREFERENCES, GENDERS, type BerthPreference, type Gender, type PassengerProfile } from '@/domain/identity/types';
 import { clockInstant, getTrain } from '@/domain/rail/service';
 import { demoId } from '@/domain/shared/primitives';
-import { useShallow } from 'zustand/react/shallow';
 import { useSessionStore } from '@/store/session';
 
 import { CoachBerthSection } from './CoachBerthSection';
@@ -35,15 +34,11 @@ function passengerErrors(passenger: PassengerProfile, mobile: string, t: (key: M
 export function PassengersForm({ draftId }: { draftId: string }) {
   const router = useRouter();
   const t = useT();
-  const { draft, session, savedPassengers, saveDraft, setSavedPassengers } = useSessionStore(
-    useShallow((state) => ({
-      draft: state.draft,
-      session: state.session,
-      savedPassengers: state.savedPassengers,
-      saveDraft: state.saveDraft,
-      setSavedPassengers: state.setSavedPassengers,
-    })),
-  );
+  const draft = useSessionStore((state) => state.draft);
+  const session = useSessionStore((state) => state.session);
+  const savedPassengers = useSessionStore((state) => state.savedPassengers);
+  const saveDraft = useSessionStore((state) => state.saveDraft);
+  const setSavedPassengers = useSessionStore((state) => state.setSavedPassengers);
   const activeDraft = draft?.id === draftId ? draft : null;
   const [passenger, setPassenger] = useState<PassengerProfile | null>(() => activeDraft?.passengers[0] ?? (activeDraft ? emptyPassenger(activeDraft.id, 0) : null));
   const [mobile, setMobile] = useState(activeDraft?.contactMobileMasked ?? '');

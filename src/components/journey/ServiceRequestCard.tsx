@@ -1,7 +1,4 @@
-'use client';
-
 import type { ReactElement } from 'react';
-import { KeyRound, ShieldCheck } from 'lucide-react';
 
 import {
   CleaningIcon,
@@ -81,19 +78,14 @@ export function ServiceRequestCard({ request, now, title, actionHref }: ServiceR
   const cancelled = request.state === 'CANCELLED';
   const etaMin = food ? null : request.etaMin;
 
-  // Derive dynamic OTP for verification
-  const verificationOtp = String((parseInt(request.id.replace(/\D/g, '') || '4921', 10) * 17) % 9000 + 1000);
-
   return (
-    <section className="rounded-xl border border-divider bg-white p-5 shadow-xs" aria-label={title ?? labelFor(kind, t)}>
+    <section className="rounded-xl border border-divider bg-white p-5" aria-label={title ?? labelFor(kind, t)}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--bg-info)]">{iconFor(kind)}</span>
           <div>
             <h2 className="text-base font-semibold text-navy">{title ?? labelFor(kind, t)}</h2>
-            <p className="mt-0.5 text-sm text-slate">
-              {food ? `${t('services.deliveryAt')} ${request.deliveryStation}` : `Coach ${request.coach} · ${t('services.berth')} ${request.berth}`}
-            </p>
+            <p className="mt-0.5 text-sm text-slate">{food ? `${t('services.deliveryAt')} ${request.deliveryStation}` : `${request.coach} · ${t('services.berth')} ${request.berth}`}</p>
           </div>
         </div>
         <Pill tone={cancelled ? 'cancelled' : 'info'} label={cancelled ? t('services.cancelled') : t(`services.status.${request.state}` as Parameters<typeof t>[0])} />
@@ -105,34 +97,10 @@ export function ServiceRequestCard({ request, now, title, actionHref }: ServiceR
           {t('services.approxWait')}: <span className="tabular-nums font-semibold text-navy">{t('services.about')} {etaMin} {t('services.min')}</span>
         </p>
       ) : null}
-
-      {/* Progressive 4-Step Timeline */}
       {!cancelled ? <RailProgress steps={stepsFor(request.state, t)} orientation="horizontal" className="mt-5" /> : null}
 
-      {/* Attendant & Verification OTP Card */}
-      {!cancelled && (request.state === 'ASSIGNED' || request.state === 'IN_PROGRESS') ? (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-divider bg-warm-context p-3 text-xs">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-action" />
-            <span className="text-navy">Attendant: <strong>Rajesh K. (Badge #412)</strong></span>
-          </div>
-          <div className="flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 border border-divider">
-            <KeyRound className="h-3.5 w-3.5 text-slate" />
-            <span className="text-slate">Delivery OTP:</span>
-            <strong className="tabular-nums font-bold text-navy">{verificationOtp}</strong>
-          </div>
-        </div>
-      ) : null}
-
-      <Freshness observed={observed(request.state, food ? request.placedAt : request.requestedAt)} now={now} className="mt-4" />
-      {actionHref ? (
-        <a
-          href={actionHref}
-          className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-        >
-          {t('services.viewStatus')}
-        </a>
-      ) : null}
+      <Freshness observed={observed(request.state, food ? request.placedAt : request.requestedAt)} now={now} className="mt-5" />
+      {actionHref ? <a href={actionHref} className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">{t('services.viewStatus')}</a> : null}
     </section>
   );
 }

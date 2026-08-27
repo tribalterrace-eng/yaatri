@@ -3,33 +3,22 @@
 
 @theme inline {
   --color-navy: var(--navy);
-  --color-navy-light: var(--navy-light);
   --color-action-saffron: var(--action-saffron);
   --color-action: var(--action);
-  --color-action-hover: var(--action-hover);
   --color-orange: var(--orange);
   --color-canvas: var(--canvas);
   --color-warm-context: var(--warm-context);
   --color-white: var(--white);
   --color-ink: var(--ink);
   --color-slate: var(--slate);
-  --color-slate-dark: var(--slate-dark);
   --color-divider: var(--divider);
-  --color-divider-subtle: var(--divider-subtle);
   --color-india-green: var(--india-green);
   --color-india-saffron: var(--india-saffron);
   --color-cnf: var(--cnf);
-  --color-cnf-bg: var(--cnf-bg);
-  --color-cnf-border: var(--cnf-border);
   --color-rac: var(--rac);
-  --color-rac-bg: var(--rac-bg);
-  --color-rac-border: var(--rac-border);
   --color-wl: var(--wl);
-  --color-wl-bg: var(--wl-bg);
-  --color-wl-border: var(--wl-border);
   --color-gnwl: var(--gnwl);
   --color-cancelled: var(--cancelled);
-  --color-cancelled-bg: var(--cancelled-bg);
   --color-success: var(--success);
   --color-info: var(--info);
   --color-info-text: var(--text-info);
@@ -38,10 +27,6 @@
   --color-emergency: var(--emergency);
   --color-emergency-surface: var(--emergency-surface);
   --color-emergency-tint: var(--emergency-tint);
-
-  --shadow-card: var(--shadow-card);
-  --shadow-float: var(--shadow-float);
-  --shadow-hover: var(--shadow-hover);
 }
 
 html {
@@ -52,49 +37,6 @@ body {
   min-width: 320px;
   font-family: var(--font-poppins), var(--font-devanagari), sans-serif;
   text-rendering: optimizeLegibility;
-}
-
-/* Modern Card & Surface Utilities */
-.elevated-card {
-  background: #FFFFFF;
-  border: 1px solid var(--divider);
-  border-radius: 16px;
-  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.elevated-card:hover {
-  border-color: #CBD5E1;
-  box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.07), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
-}
-
-/* Status Pill Helpers */
-.badge-cnf {
-  background-color: var(--cnf-bg);
-  color: var(--cnf);
-  border: 1px solid var(--cnf-border);
-}
-
-.badge-rac {
-  background-color: var(--rac-bg);
-  color: var(--rac);
-  border: 1px solid var(--rac-border);
-}
-
-.badge-wl {
-  background-color: var(--wl-bg);
-  color: var(--wl);
-  border: 1px solid var(--wl-border);
-}
-
-/* Primary action gradient — the brand's signature green→saffron CTA/logo treatment. */
-.bg-gradient-primary {
-  background: var(--gradient-primary);
-}
-
-.bg-gradient-primary:hover,
-.bg-gradient-primary:active {
-  background: var(--gradient-primary-hover);
 }
 
 /* Keep keyboard focus visible even when a component also uses a colour ring. */
@@ -123,13 +65,19 @@ textarea:focus-visible,
 }
 
 [data-simple-mode="true"] .text-slate {
-  color: var(--navy) !important;
+  color: #17324D !important;
 }
 
+/* Reduced motion.
+   The preference asks us to remove *movement*, not feedback. Killing every
+   transition would take away the colour and state changes a passenger relies
+   on to see that a control responded — so movement and looping animation stop,
+   while colour/opacity feedback is merely shortened to a single quick step. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
+    /* Stop travel and looping outright. */
     animation-iteration-count: 1 !important;
     transition-property: color, background-color, border-color, fill, stroke,
       opacity, box-shadow !important;
@@ -137,6 +85,8 @@ textarea:focus-visible,
     scroll-behavior: auto !important;
   }
 
+  /* Entrance/exit motion resolves immediately at its end state rather than
+     travelling — the sheet is simply there, already open. */
   [class*="animate-"] {
     animation-duration: 1ms !important;
   }

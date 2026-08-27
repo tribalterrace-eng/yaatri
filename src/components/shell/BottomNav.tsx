@@ -26,10 +26,9 @@ export function BottomNav() {
           <Link
             key={href}
             href={href}
-            prefetch={false}
             aria-current={active ? 'page' : undefined}
             className={`flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] ${
-              active ? 'bg-info text-white' : 'text-slate hover:text-navy'
+              active ? 'bg-info font-semibold text-white' : 'text-slate'
             }`}
           >
             <Icon width={21} height={21} aria-hidden="true" />

@@ -40,7 +40,7 @@ export function BusTransitClient() {
         </div>
         <Link
           href="/discover"
-          className="inline-flex min-h-11 items-center rounded-lg border border-divider bg-white px-3.5 py-2 text-xs font-semibold text-navy hover:bg-canvas"
+          className="rounded-lg border border-divider bg-white px-3.5 py-2 text-xs font-semibold text-navy hover:bg-canvas"
         >
           Back to Discover
         </Link>

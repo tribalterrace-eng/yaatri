@@ -1,8 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { useShallow } from 'zustand/react/shallow';
 
 import { RefundIcon } from '@/components/icons';
 import { Freshness } from '@/components/rail/Freshness';
@@ -79,43 +78,19 @@ function estimateRefundP(totalFareP: Paise, reason: TdrReason): Paise {
 
 export function TdrRequestForm({ journeyId }: TdrRequestFormProps) {
   const t = useT();
-  const {
-    session,
-    draft,
-    savedPassengers,
-    foodCart,
-    serviceRequests,
-    assistant,
-    demoJourneyActive,
-    addTdrRequest,
-  } = useSessionStore(
-    useShallow((s) => ({
-      session: s.session,
-      draft: s.draft,
-      savedPassengers: s.savedPassengers,
-      foodCart: s.foodCart,
-      serviceRequests: s.serviceRequests,
-      assistant: s.assistant,
-      demoJourneyActive: s.demoJourneyActive,
-      addTdrRequest: s.addTdrRequest,
-    })),
-  );
+  const store = useSessionStore();
   const [reason, setReason] = useState<TdrReason>('train_cancelled');
   const [description, setDescription] = useState('');
   const [filedRecords, setFiledRecords] = useState<TdrRecord[]>([]);
 
-  const frontend = useMemo(
-    () =>
-      getDemoFrontendState({
-        session,
-        draft,
-        savedPassengers,
-        foodCart,
-        serviceRequests,
-        assistant,
-      }),
-    [session, draft, savedPassengers, foodCart, serviceRequests, assistant],
-  );
+  const frontend = getDemoFrontendState({
+    session: store.session,
+    draft: store.draft,
+    savedPassengers: store.savedPassengers,
+    foodCart: store.foodCart,
+    serviceRequests: store.serviceRequests,
+    assistant: store.assistant,
+  });
 
   // Invariant 5 (BUILD/NEXT_SESSION_PICKUP.md §4): `getDemoFrontendState`
   // derives a journey from the scenario alone and never consults
@@ -123,7 +98,7 @@ export function TdrRequestForm({ journeyId }: TdrRequestFormProps) {
   // rendering the TDR form here even after the user has returned to
   // "Continue as demo" (which sets `demoJourneyActive: false`) and has no
   // journey. Same gate as `journey/page.tsx`, `/account` and `/services`.
-  if (!demoJourneyActive) {
+  if (!store.demoJourneyActive) {
     return (
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6">
         <EmptyState
@@ -148,7 +123,7 @@ export function TdrRequestForm({ journeyId }: TdrRequestFormProps) {
     );
   }
 
-  const now = clockInstant(session);
+  const now = clockInstant(store.session);
   const updatedAt = iso('2026-08-24T14:30:00+05:30');
 
   const activeJourney = frontend.activeJourney;
@@ -162,7 +137,7 @@ export function TdrRequestForm({ journeyId }: TdrRequestFormProps) {
     if (!activeTicket) return;
 
     const newRecord: TdrRecord = {
-      id: demoId('tdr', `req_${session.clockMin}_${filedRecords.length + 1}`),
+      id: demoId('tdr', `req_${store.session.clockMin}_${filedRecords.length + 1}`),
       pnr: activeTicket.pnr,
       trainNumber: activeJourney.trainNumber,
       reason,
@@ -179,7 +154,7 @@ export function TdrRequestForm({ journeyId }: TdrRequestFormProps) {
       ],
     };
 
-    addTdrRequest({
+    store.addTdrRequest({
       id: newRecord.id,
       pnr: newRecord.pnr,
       reason: newRecord.reason,
@@ -206,7 +181,7 @@ export function TdrRequestForm({ journeyId }: TdrRequestFormProps) {
         </div>
         <Link
           href={`/journey/${journeyId}`}
-          className="inline-flex min-h-11 items-center rounded-lg border border-divider bg-white px-3.5 py-2 text-xs font-semibold text-navy hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          className="rounded-lg border border-divider bg-white px-3.5 py-2 text-xs font-semibold text-navy hover:bg-canvas"
         >
           {t('tdr.backJourney')}
         </Link>

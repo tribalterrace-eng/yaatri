@@ -29,7 +29,7 @@ export function EnquiryTopicCard({ topic }: EnquiryTopicCardProps) {
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-xs font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          className="text-xs font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
           {isOpen ? 'Collapse' : 'Expand rule'}
         </button>
@@ -46,7 +46,7 @@ export function EnquiryTopicCard({ topic }: EnquiryTopicCardProps) {
             {topic.actionHref && topic.actionLabel ? (
               <Link
                 href={topic.actionHref}
-                className="inline-flex min-h-11 items-center px-2 font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                className="font-semibold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               >
                 {topic.actionLabel}
               </Link>

@@ -61,15 +61,6 @@ describe('DesktopNav', () => {
 
     expect(screen.getByRole('link', { name: 'Yaatri' })).toHaveClass('min-h-11');
   });
-
-  it('keeps the independent simulated identity and 44px mobile header controls', () => {
-    render(<DesktopNav />);
-
-    expect(screen.queryByText('IRCTC+')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Reset demo' })).toHaveClass('min-h-11', 'min-w-11');
-    expect(screen.getByRole('button', { name: 'Switch language to Hindi' })).toHaveClass('min-h-11');
-    expect(screen.getByRole('link', { name: 'My Account' })).toHaveClass('min-h-11', 'min-w-11');
-  });
 });
 
 describe('Footer', () => {

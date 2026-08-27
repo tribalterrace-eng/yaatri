@@ -1,9 +1,8 @@
 'use client';
 
-import { useMemo, useState, type ComponentType, type ReactNode, type SVGProps } from 'react';
+import { useState, type ComponentType, type ReactNode, type SVGProps } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Info } from 'lucide-react';
-import { useShallow } from 'zustand/react/shallow';
 
 import {
   CleaningIcon,
@@ -141,57 +140,22 @@ function CapabilityFacts({ capability }: { capability: ServiceCapabilityRecord }
 
 export function ServiceRequestGrid({ journeyId }: ServiceRequestGridProps) {
   const t = useT();
-  const {
-    session,
-    draft,
-    savedPassengers,
-    foodCart,
-    serviceRequests: storeServiceRequests,
-    assistant,
-    demoJourneyActive,
-    upsertServiceRequest,
-  } = useSessionStore(
-    useShallow((s) => ({
-      session: s.session,
-      draft: s.draft,
-      savedPassengers: s.savedPassengers,
-      foodCart: s.foodCart,
-      serviceRequests: s.serviceRequests,
-      assistant: s.assistant,
-      demoJourneyActive: s.demoJourneyActive,
-      upsertServiceRequest: s.upsertServiceRequest,
-    })),
-  );
+  const state = useSessionStore();
+  const upsertServiceRequest = useSessionStore((store) => store.upsertServiceRequest);
   const [openKind, setOpenKind] = useState<ServiceKind | null>(null);
   const [reviewingRequest, setReviewingRequest] = useState(false);
   const [confirmingUrgent, setConfirmingUrgent] = useState(false);
 
-  const frontend = useMemo(
-    () =>
-      getDemoFrontendState({
-        session,
-        draft,
-        savedPassengers,
-        foodCart,
-        serviceRequests: storeServiceRequests,
-        assistant,
-      }),
-    [session, draft, savedPassengers, foodCart, storeServiceRequests, assistant],
-  );
+  const frontend = getDemoFrontendState({
+    session: state.session,
+    draft: state.draft,
+    savedPassengers: state.savedPassengers,
+    foodCart: state.foodCart,
+    serviceRequests: state.serviceRequests,
+    assistant: state.assistant,
+  });
 
-  // Resolved through the one sanctioned selector (see
-  // src/domain/assistant/journey-case-selector.ts). Where a case resolves,
-  // it is the authority for PNR and coach/berth below — a request raised on
-  // this scenario carries the case's own D2/31, never a value invented from
-  // the frontend's unrelated single-leg ticket.
-  const caseResolution = useMemo(
-    () => resolveJourneyCase({ scenarioId: session.scenarioId, journeyActive: demoJourneyActive }),
-    [session.scenarioId, demoJourneyActive],
-  );
-  const journeyCase = caseResolution.kind === 'CASE' ? caseResolution.case : null;
-  const caseView = useMemo(() => (journeyCase ? journeyCaseView(journeyCase) : null), [journeyCase]);
-
-  if (!demoJourneyActive) {
+  if (!state.demoJourneyActive) {
     return (
       <Shell>
         <EmptyState
@@ -233,6 +197,15 @@ export function ServiceRequestGrid({ journeyId }: ServiceRequestGridProps) {
   const backHref = `/journey/${activeJourney.id}`;
   const phaseDemoHref = `${backHref}#journey-phase-demo`;
 
+  // Resolved through the one sanctioned selector (see
+  // src/domain/assistant/journey-case-selector.ts). `state.demoJourneyActive`
+  // and `frontend.kind === 'ready'` are both already guaranteed by the guards
+  // above. Where a case resolves, it is the authority for PNR and coach/berth
+  // below — a request raised on this scenario carries the case's own D2/31,
+  // never a value invented from the frontend's unrelated single-leg ticket.
+  const caseResolution = resolveJourneyCase({ scenarioId: state.session.scenarioId, journeyActive: true });
+  const journeyCase = caseResolution.kind === 'CASE' ? caseResolution.case : null;
+  const caseView = journeyCase ? journeyCaseView(journeyCase) : null;
   const currentLeg = journeyCase?.legs[0] ?? null;
 
   const seat = ticket.kind === 'available' ? ticket.value.passengers[0]?.status : null;
@@ -308,14 +281,6 @@ export function ServiceRequestGrid({ journeyId }: ServiceRequestGridProps) {
       );
   const phaseCopy = PHASE_COPY[phase];
   const previewTitle = phase === 'AT_STATION' ? t('services.stationPreview') : t('services.phasePreview');
-  // Recommendation pairs with active requests in row 1 (both are typically
-  // short), and urgent assistance always stays in row 2 — beside whichever
-  // left-column card actually lands there (the phase preview when it's
-  // shown, otherwise the catalogue directly). Pairing similarly-short cards
-  // and letting the catalogue (usually the tallest card on the page) run
-  // into its own row afterward means any leftover empty space trails at the
-  // bottom of a column instead of splitting two visible cards apart.
-  const catalogueRowClass = phasePreview.length > 0 ? 'lg:row-start-3' : 'lg:row-start-2';
 
   // One recommendation, and only when the capability actually supports it.
   const foodEligible = resolveFoodEligibility({
@@ -345,13 +310,6 @@ export function ServiceRequestGrid({ journeyId }: ServiceRequestGridProps) {
           kind: 'porter' as const,
         }
       : null;
-
-  // Whatever is already promoted to the one recommendation card above must
-  // not also appear in the catalogue below it — otherwise porter support
-  // (or any future recommended capability) shows up twice on the same page.
-  const catalogueItems = recommendation && 'kind' in recommendation
-    ? requestable.filter((record) => record.kind !== recommendation.kind)
-    : requestable;
 
   const openCapability = openKind ? capabilityFor(openKind) : null;
   const openCapabilityEligibility = openCapability
@@ -435,7 +393,7 @@ export function ServiceRequestGrid({ journeyId }: ServiceRequestGridProps) {
       ) : (
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-6">
           {/* ——— 2. One truthful, phase-aware recommendation. */}
-          <section aria-labelledby="recommendation-heading" className="order-1 lg:col-span-7 lg:row-start-1">
+          <section aria-labelledby="recommendation-heading" className="order-1 lg:col-span-7">
             <h2 id="recommendation-heading" className="sr-only">
               {t('services.recommendation.heading')}
             </h2>
@@ -482,7 +440,7 @@ export function ServiceRequestGrid({ journeyId }: ServiceRequestGridProps) {
           </section>
 
           {phasePreview.length > 0 ? (
-            <section aria-labelledby="phase-preview-heading" className="order-2 rounded-xl border border-divider bg-white p-4 lg:col-span-7 lg:row-start-2">
+            <section aria-labelledby="phase-preview-heading" className="order-2 rounded-xl border border-divider bg-white p-4 lg:col-span-7">
               <h2 id="phase-preview-heading" className="text-base font-bold text-navy">
                 {previewTitle}
               </h2>
@@ -514,7 +472,7 @@ export function ServiceRequestGrid({ journeyId }: ServiceRequestGridProps) {
           ) : null}
 
           {/* ——— 3. Active requests, before the general catalogue. */}
-          <section aria-labelledby="active-requests-heading" className="order-3 flex flex-col gap-3 lg:col-start-8 lg:row-start-1 lg:col-span-5">
+          <section aria-labelledby="active-requests-heading" className="order-3 flex flex-col gap-3 lg:col-start-8 lg:row-start-2 lg:col-span-5">
             <h2 id="active-requests-heading" className="text-base font-bold text-navy">
               {t('services.activeRequests')}{activeRequests.length > 0 ? ` (${activeRequests.length})` : ''}
             </h2>
@@ -534,63 +492,22 @@ export function ServiceRequestGrid({ journeyId }: ServiceRequestGridProps) {
           </section>
 
           {/* ——— 4. Requestable practical assistance, grouped by need. */}
-          <section aria-labelledby="practical-help-heading" className={`order-4 flex flex-col gap-4 lg:col-span-7 ${catalogueRowClass}`}>
+          <section aria-labelledby="practical-help-heading" className="order-4 flex flex-col gap-4 lg:col-span-7 lg:row-start-2">
             <h2 id="practical-help-heading" className="text-base font-bold text-navy">
               {t('services.practicalHelp')}
             </h2>
             {phase === 'ONBOARD' ? (
               <h3 className="-mt-2 text-xs font-bold uppercase tracking-wider text-slate">{t('services.availableOnboard')}</h3>
             ) : null}
-            {catalogueItems.length === 0 ? (
-              completed ? (
-                <div className="flex flex-col gap-3">
-                  <p className="rounded-xl border border-divider bg-white p-4 text-xs text-slate">
-                    No onboard help is offered after a journey completes.
-                  </p>
-                  <div className="flex flex-col gap-3 rounded-xl border border-divider bg-white p-5">
-                    <h3 className="text-sm font-bold text-navy">Onward Travel & Arrival Services</h3>
-                    <p className="text-xs text-slate">Your train journey has concluded. Access station facilities, onward connections, or download your tax invoice below.</p>
-                    <div className="mt-1 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <Link href="/stay" className="flex items-center gap-3 rounded-lg border border-divider p-3 transition hover:border-navy hover:bg-canvas">
-                      <span className="flex h-9 w-9 items-center justify-center rounded bg-warm-context text-base font-bold text-orange">🏨</span>
-                      <div className="flex flex-col">
-                        <span className="text-xs font-bold text-navy">Station Retiring Rooms</span>
-                        <span className="text-[11px] text-slate">Book AC pods & deluxe rooms</span>
-                      </div>
-                    </Link>
-                    <Link href="/bus" className="flex items-center gap-3 rounded-lg border border-divider p-3 transition hover:border-navy hover:bg-canvas">
-                      <span className="flex h-9 w-9 items-center justify-center rounded bg-warm-context text-base font-bold text-action">🚌</span>
-                      <div className="flex flex-col">
-                        <span className="text-xs font-bold text-navy">Connecting Buses</span>
-                        <span className="text-[11px] text-slate">Direct state transport routes</span>
-                      </div>
-                    </Link>
-                    <Link href={`/journey/${journeyId}/tdr`} className="flex items-center gap-3 rounded-lg border border-divider p-3 transition hover:border-navy hover:bg-canvas">
-                      <span className="flex h-9 w-9 items-center justify-center rounded bg-warm-context text-base font-bold text-slate">📑</span>
-                      <div className="flex flex-col">
-                        <span className="text-xs font-bold text-navy">File TDR / Refund</span>
-                        <span className="text-[11px] text-slate">Ticket deposit receipt claim</span>
-                      </div>
-                    </Link>
-                    <Link href={`/account/history`} className="flex items-center gap-3 rounded-lg border border-divider p-3 transition hover:border-navy hover:bg-canvas">
-                      <span className="flex h-9 w-9 items-center justify-center rounded bg-warm-context text-base font-bold text-cnf">🧾</span>
-                      <div className="flex flex-col">
-                        <span className="text-xs font-bold text-navy">Download Tax Invoice</span>
-                        <span className="text-[11px] text-slate">Official GST trip receipt</span>
-                      </div>
-                    </Link>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <p className="rounded-xl border border-divider bg-white p-4 text-xs text-slate">
-                  {t('services.noSupportedOption')}
-                </p>
-              )
+            {requestable.length === 0 ? (
+              <p className="rounded-xl border border-divider bg-white p-4 text-xs text-slate">
+                {completed
+                  ? 'No onboard help is offered after a journey completes.'
+                  : t('services.noSupportedOption')}
+              </p>
             ) : (
-
               groups.map((group) => {
-                const items = catalogueItems.filter((record) => record.group === group);
+                const items = requestable.filter((record) => record.group === group);
                 if (items.length === 0) return null;
                 return (
                   <div key={group} className="flex flex-col gap-2">
@@ -641,7 +558,7 @@ export function ServiceRequestGrid({ journeyId }: ServiceRequestGridProps) {
           <section
             id="urgent-assistance"
             aria-labelledby="urgent-heading"
-            className="order-5 flex flex-col gap-3 rounded-xl border-2 border-emergency/40 bg-emergency-surface p-4 lg:col-start-8 lg:row-start-2 lg:col-span-5"
+            className="order-5 flex flex-col gap-3 rounded-xl border-2 border-emergency/40 bg-emergency-surface p-4 lg:col-start-8 lg:row-start-1 lg:col-span-5"
           >
             <div>
               <h2 id="urgent-heading" className="text-base font-bold text-emergency">

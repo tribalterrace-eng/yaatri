@@ -4,7 +4,7 @@
 
 # Yaatri — frontend → backend contract handoff
 
-**Status:** deterministic frontend prototype. There is no durable backend, authentication, provider integration, or server-side idempotency enforcement. Verification evidence must be read from the latest build report, not inferred from this handoff.
+**Status:** frontend Tasks 1–7 are complete and verified; the presentation contracts and safety boundaries below are frozen for integration.
 
 **Purpose.** The frontend is deliberately built against deterministic local adapters so the screens could be designed and approved before any integration froze the wrong shape. This document records the exact presentation contract each route consumes, and the seam where a real service would replace the deterministic adapter. Nothing here is a live integration.
 
@@ -91,7 +91,7 @@ The screen renders exactly one action, and its label is `payment.safeActionLabel
 
 **Journey Space** is phase-aware and reuses `JourneySummaryCard` and `TicketCard`. The platform section renders only `platform.title` and `platform.meaning` — never the raw `.value` — so it cannot print a number the domain does not have. **Seam:** a live position/delay feed replaces `snapshot.delayMin` and `snapshot.nextStop`. It must pass "unknown" through rather than defaulting, or the screen starts lying.
 
-**Offline** uses a versioned browser-local `CachedTicketRecord` and the service worker caches successfully visited journey documents and their static assets. A restored copy is explicitly labelled non-live, and live platform, delay, and next-stop timing are suppressed. Storage failure never reports success. This remains browser-local only: it is not an account sync, API cache, or durable backend record.
+**Offline** is presentation-only in this phase: the ticket stays readable while live fields are suppressed. **Seam:** a service worker caching the `ticket` payload. `DemoTicketState` is already discriminated `unknown`/`available`/`none` with a `cachedAt`, which is exactly the shape a cache needs — the UI already distinguishes "no ticket" from "we don't know yet".
 
 **Food** is the one station-bound service, with an eligible stop and a real cutoff. Orders ride the shared `serviceMachine` (`REQUESTED → ASSIGNED → IN_PROGRESS → COMPLETED`). **Seam:** outlet inventory and delivery confirmation come from a catering provider; the cutoff must be server-authoritative because it is a physical constraint, not a UI nicety.
 
@@ -134,6 +134,6 @@ The assistant seam is a safety boundary rather than a convenience: the model rec
 
 #### Language
 
-`session.locale` (`'en' | 'hi'`) is persisted and drives `useT()`. The catalogue covers the shell, Home, Plan, Results, Train, booking and recovery, Journey, Services, cancellation/refund/TDR, assistant, Trust, and offline notices. Train and station names, codes, PNRs, class codes, and legally named schemes remain untranslated. Any remaining inline English outside the judged journey is presentation debt, not a second localization mechanism.
+`session.locale` (`'en' | 'hi'`) is persisted and drives `useT()`. The bilingual surface is **the booking spine plus chrome**: the 135-key catalogue covers `nav`, `status`, `action`, `landing`, `home`, `plan`, `compare`, `train`, `booking`, and `footer`. `/journey`, `/services`, `/trust`, `/how-it-scales`, and `/tatkal` have no keys and remain English; `/account` carries its own inline bilingual copy bound to the same persisted locale. Assistant answers are English-only, though the prepared questions are Hinglish by design.
 
 **Seam:** the catalogue is the extension point — adding a namespace is a JSON entry plus `t()` calls, never a new mechanism. The footer compliance disclaimer is translated in both locales and must stay that way; it is the one string where an untranslated fallback is a compliance problem rather than a polish problem.

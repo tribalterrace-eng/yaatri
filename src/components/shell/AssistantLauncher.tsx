@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 
 import { AssistantSheet } from '@/components/assistant';
 import { AssistantIcon } from '@/components/icons';
@@ -18,10 +18,7 @@ export function AssistantLauncher() {
   const scenarioId = useSessionStore((state) => state.session.scenarioId);
   const journeyActive = useSessionStore((state) => state.demoJourneyActive);
   const t = useT();
-  const caseResolution = useMemo(
-    () => resolveJourneyCase({ scenarioId, journeyActive }),
-    [scenarioId, journeyActive],
-  );
+  const caseResolution = resolveJourneyCase({ scenarioId, journeyActive });
   const hasJourneyControl = caseResolution.kind === 'CASE';
   const entryLabel = hasJourneyControl ? t('journeyControl.title') : t('shell.quickHelp');
 

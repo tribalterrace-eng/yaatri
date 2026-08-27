@@ -25,7 +25,7 @@ export function StateInspectorCard({ title, data }: StateInspectorCardProps) {
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex min-h-11 min-w-11 items-center rounded bg-canvas px-3 text-[11px] font-sans text-slate hover:bg-divider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          className="rounded bg-canvas px-2 py-1 text-[11px] font-sans text-slate hover:bg-divider"
         >
           {copied ? 'Copied!' : 'Copy JSON'}
         </button>

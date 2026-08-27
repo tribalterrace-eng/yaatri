@@ -10,7 +10,6 @@ import type { FoodEligibility } from '@/lib/food-eligibility';
 import type { FoodOrderLine } from '@/domain/food/types';
 import { FOOD_ITEMS } from '@/mocks/fixtures/food';
 import { formatINR } from '@/domain/shared/primitives';
-import { useShallow } from 'zustand/react/shallow';
 import { useSessionStore } from '@/store/session';
 
 export interface InTransitFoodCardProps {
@@ -22,12 +21,8 @@ export interface InTransitFoodCardProps {
 }
 
 export function InTransitFoodCard({ journey, ticket, eligibility }: InTransitFoodCardProps): ReactElement | null {
-  const { foodCart, setFoodCart } = useSessionStore(
-    useShallow((state) => ({
-      foodCart: state.foodCart,
-      setFoodCart: state.setFoodCart,
-    })),
-  );
+  const foodCart = useSessionStore((state) => state.foodCart);
+  const setFoodCart = useSessionStore((state) => state.setFoodCart);
 
   if (!eligibility.eligible || !eligibility.nextStop || !eligibility.outlet || eligibility.cutoffMin === null) return null;
 
@@ -94,16 +89,15 @@ export function InTransitFoodCard({ journey, ticket, eligibility }: InTransitFoo
         </div>
       ) : null}
 
-      {/* Featured Items 2-Column Grid */}
-      <div className="mt-1 grid grid-cols-2 gap-2.5" role="region" aria-label="Popular Meals for Next Stop">
+      {/* Featured Items Horizontal Carousel */}
+      <div className="mt-1 flex gap-3 overflow-x-auto pb-2 pt-1" role="region" aria-label="Popular Meals for Next Stop">
         {featuredItems.map((item) => {
           const inCart = cartLines.find((line) => line.itemId === item.id);
           return (
             <div
               key={item.id}
-              className="flex flex-col justify-between rounded-lg border border-divider bg-white p-2.5 transition-shadow hover:shadow-sm"
+              className="flex w-[160px] shrink-0 flex-col justify-between rounded-lg border border-divider bg-white p-2.5 transition-shadow hover:shadow-sm sm:w-[180px]"
             >
-
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-canvas">
                 <Image
                   src={`/images/food/${item.image}`}

@@ -1,16 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" aria-labelledby="title desc" role="img">
   <title id="title">Yaatri app icon</title>
-  <desc id="desc">A green-to-saffron gradient app icon containing the stylized railway waypoint Y mark.</desc>
-  <defs>
-    <linearGradient id="yaatriIconGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0B4A1E"/>
-      <stop offset="35%" stop-color="#1E7A3C"/>
-      <stop offset="100%" stop-color="#FF9933"/>
-    </linearGradient>
-  </defs>
-  <rect width="128" height="128" rx="32" fill="url(#yaatriIconGrad)"/>
-  <path d="M64 100V68" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
-  <path d="M64 68L38 38" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
-  <path d="M64 68L90 38" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-opacity="0.6"/>
-  <circle cx="64" cy="68" r="11.5" fill="#FFFFFF"/>
+  <desc id="desc">A navy app icon containing the independent Yaatri route and waypoint mark.</desc>
+  <rect width="128" height="128" rx="28" fill="#17324D"/>
+  <path d="M24 95C46 95 49 75 62 62C76 48 87 45 106 28" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+  <path d="M24 95h16" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="82" cy="49" r="14" fill="#17324D" stroke="#FFFFFF" stroke-width="8"/>
+  <circle cx="82" cy="49" r="5" fill="#FF9933"/>
 </svg>

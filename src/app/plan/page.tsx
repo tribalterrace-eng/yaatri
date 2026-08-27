@@ -24,7 +24,6 @@ import {
   validateReturnDate,
 } from '@/components/plan/searchValidation';
 import { TRAIN_CLASSES, type SearchSelection, type Station, type TrainClass, type TripType } from '@/domain/rail/types';
-import { useShallow } from 'zustand/react/shallow';
 import { useSessionStore, type SessionStore } from '@/store/session';
 
 function stationLabel(station: Station): string { return `${station.name} (${station.code})`; }
@@ -101,16 +100,11 @@ export default function PlanPage({ now }: PlanPageProps = {}) {
     return: t('plan.tripReturn'),
     'multi-city': t('plan.tripMultiCity'),
   };
-  const { saved, recentSearches, setSearchSelection, addRecentSearch, selectedTrain } =
-    useSessionStore(
-      useShallow((state) => ({
-        saved: state.searchSelection,
-        recentSearches: state.recentSearches,
-        setSearchSelection: state.setSearchSelection,
-        addRecentSearch: state.addRecentSearch,
-        selectedTrain: state.selectedTrain,
-      })),
-    );
+  const saved = useSessionStore((state) => state.searchSelection);
+  const recentSearches = useSessionStore((state) => state.recentSearches);
+  const setSearchSelection = useSessionStore((state) => state.setSearchSelection);
+  const addRecentSearch = useSessionStore((state) => state.addRecentSearch);
+  const selectedTrain = useSessionStore((state) => state.selectedTrain);
 
   // Part 1 §2/§3: a persisted date may have expired since it was saved. Fix
   // it up once, synchronously, before first paint — origin, destination,
@@ -552,9 +546,9 @@ export default function PlanPage({ now }: PlanPageProps = {}) {
             <section aria-labelledby="recent-searches" className="rounded-xl border border-divider bg-white p-5">
               <h2 id="recent-searches" className="text-lg font-semibold text-navy">{t('plan.recentSearches')}</h2>
               <div className="mt-3 grid gap-2">
-                {recentSearches.map((search, idx) => (
+                {recentSearches.map((search) => (
                   <button
-                    key={`${search.from}-${search.to}-${search.date}-${search.trainClass}-${search.quota}-${idx}`}
+                    key={`${search.from}-${search.to}-${search.date}-${search.trainClass}`}
                     type="button"
                     onClick={() => restoreRecentSearch(search)}
                     className="min-h-11 rounded-lg border border-divider bg-canvas px-4 py-2 text-left text-sm text-slate transition-colors hover:border-action/40 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"

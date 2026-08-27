@@ -1,8 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { useShallow } from 'zustand/react/shallow';
 
 import { GrievanceCard } from '@/components/account/GrievanceCard';
 import { Button, EmptyState } from '@/components/ui';
@@ -15,57 +14,27 @@ import { GrievanceForm } from './GrievanceForm';
 
 export function GrievancesClient() {
   const t = useT();
-  const {
-    session,
-    draft,
-    savedPassengers,
-    foodCart,
-    serviceRequests,
-    assistant,
-    demoJourneyActive,
-    grievances,
-    addGrievance,
-  } = useSessionStore(
-    useShallow((s) => ({
-      session: s.session,
-      draft: s.draft,
-      savedPassengers: s.savedPassengers,
-      foodCart: s.foodCart,
-      serviceRequests: s.serviceRequests,
-      assistant: s.assistant,
-      demoJourneyActive: s.demoJourneyActive,
-      grievances: s.grievances,
-      addGrievance: s.addGrievance,
-    })),
-  );
+  const store = useSessionStore();
   const [showForm, setShowForm] = useState(false);
 
-  const frontend = useMemo(
-    () =>
-      getDemoFrontendState({
-        session,
-        draft,
-        savedPassengers,
-        foodCart,
-        serviceRequests,
-        assistant,
-      }),
-    [session, draft, savedPassengers, foodCart, serviceRequests, assistant],
-  );
+  const frontend = getDemoFrontendState({
+    session: store.session,
+    draft: store.draft,
+    savedPassengers: store.savedPassengers,
+    foodCart: store.foodCart,
+    serviceRequests: store.serviceRequests,
+    assistant: store.assistant,
+  });
 
-  const activeJourney = useMemo(
-    () => (frontend.kind === 'ready' && demoJourneyActive ? frontend.activeJourney : null),
-    [frontend, demoJourneyActive],
-  );
-  const activeTicket = useMemo(
-    () => (frontend.kind === 'ready' && frontend.ticket.kind === 'available' ? frontend.ticket.value : null),
-    [frontend],
-  );
+  const activeJourney = frontend.kind === 'ready' && store.demoJourneyActive ? frontend.activeJourney : null;
+  const activeTicket = frontend.kind === 'ready' && frontend.ticket.kind === 'available' ? frontend.ticket.value : null;
 
   function handleCreateGrievance(record: GrievanceRecord) {
-    addGrievance(record);
+    store.addGrievance(record);
     setShowForm(false);
   }
+
+  const grievances = store.grievances;
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-6">

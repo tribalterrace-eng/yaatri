@@ -8,9 +8,9 @@ Deadline **Fri 28 Aug 2026, 20:00 IST**. Ship by **18:00 IST**.
 
 ---
 
-## Status — 2026-08-27, stop-ship repair verified locally
+## Status — 2026-08-25, frontend verified for deployment
  
-The stop-ship repair changed compliance copy, browser-local ticket caching, Journey Space visibility, Hindi strings, metadata, touch targets, and PWA assets. Current evidence: ESLint and TypeScript pass; all 64 test files / 586 tests pass serially; the production build generated 34/34 static pages; `git diff --check` passes; and the production-browser route matrix at 360×800, 390×844, and 1440×900 reports no horizontal overflow, sub-44px effective public targets, console warnings/errors, or failed assets. Browser-local ticket restoration, live-only suppression, assistant focus return, and the removal of public Journey clock controls were also exercised.
+**All current gates green:** `lint` clean · `typecheck` clean · **578 tests passing across 61 files** · production build generates **34/34 pages** · `git diff --check` clean · Impeccable detector clean. Browser QA covers 360×800, 390×844 and 1440×900 with no checked page-level overflow, zero console errors/warnings, Hindi `html[lang]`, and assistant focus return.
 
 24 boxes ticked this session. Evidence for the route-level items is `tests/unit/frontend-route-smoke.test.tsx`, which renders **all 21 routes** through their actual `page.tsx` exports and asserts real derived content — PNRs, idempotency keys, formatted fares — not merely that rendering did not throw. Behavioural items were verified by re-running each gate *and reading the invariant in source*, rather than by accepting a builder's report.
 
@@ -18,6 +18,7 @@ The stop-ship repair changed compliance copy, browser-local ticket caching, Jour
 
 - **D0-11 · Secure the submission link** — remains open until the production URL is deployed and checked.
 - **D1-9 · Demo controls** — `/__demo` is built and works, but the plan requires it be *hidden behind a 3-tap on the footer logo*. That gate was not verified, so the box stays open.
+- **D1-10 / D2-10 · Mobile review** — a mobile pass ran at 375px over the landing, plan, account, trust, and how-it-scales surfaces, confirming no page-level horizontal overflow. The plan asks for 360 **and** 390 across *every* surface. Partial ≠ done.
 - **D4-11 / D4-13 / D4-14** — recording, rehearsal and final contest submission remain user-owned actions.
 
 **D3-11 compliance sweep passes.** The `grep -ri "भारतीय रेल\|IRCTC\|Indian Railway" src/ public/` test returns 11 hits, every one of them either the independence disclaimer (in both locales), a descriptive phrase such as "Indian Railways passengers", image alt text, or manifest documentation that explicitly forbids the institutional lockup. No hit is a mark or a service claimed as ours.

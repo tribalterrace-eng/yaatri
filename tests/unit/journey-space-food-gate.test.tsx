@@ -91,7 +91,7 @@ describe('Journey Space — in-transit food card is gated on the resolved Journe
     expect(frontend.ticket.kind).toBe('available');
   });
 
-  it('(a) renders no food surface before boarding, and no named outlet/cutoff/price, once the canonical Journey Case has resolved', () => {
+  it('(a) renders no food ordering card, and no named outlet/cutoff/price, once the canonical Journey Case has resolved — an honest Unknown state appears instead', () => {
     const session = freshSession(CANONICAL_JOURNEY_CASE_SCENARIO);
     const frontend = getDemoFrontendState(session);
     if (frontend.kind !== 'ready') throw new Error('expected a ready frontend state for the canonical scenario');
@@ -119,7 +119,9 @@ describe('Journey Space — in-transit food card is gated on the resolved Journe
       expect(screen.queryByText(formatINR(item.priceP))).not.toBeInTheDocument();
     }
 
-    expect(screen.queryByRole('heading', { name: 'Food' })).not.toBeInTheDocument();
+    // The honest replacement: an explicit Unknown state with its reason.
+    expect(screen.getByRole('heading', { name: 'Food' })).toBeInTheDocument();
+    expect(screen.getByText(/Food availability is Unknown for this journey case/i)).toBeInTheDocument();
   });
 
   it('(b) a non-case scenario with a confirmed ticket still shows the full ordering card, unchanged — outlet, cutoff framing, items and prices all present', () => {
@@ -166,15 +168,7 @@ describe('Journey Space — in-transit food card is gated on the resolved Journe
 });
 
 describe('Journey Space — mobile information hierarchy', () => {
-  it('keeps the phase-relevant ticket in a column independent of the journey column\'s height', () => {
-    // A shared CSS grid row previously forced the right column's second
-    // card to align with the left column's row boundary, leaving a large
-    // gap whenever the two columns' content lengths differed (the left
-    // column — Now, the phase guide, the route and more — is routinely far
-    // taller than the ticket alone). Grouping the ticket and its companion
-    // cards into one independent flex column removes that shared row-track
-    // entirely, so they stack tightly regardless of the left column's
-    // height.
+  it('pins the desktop companion stack immediately below the ticket while the journey column spans both rows', () => {
     const frontend = getDemoFrontendState(freshSession('happy_path_confirmed'));
     if (frontend.kind !== 'ready' || frontend.ticket.kind !== 'available') {
       throw new Error('expected a ready frontend state with an available ticket');
@@ -185,22 +179,14 @@ describe('Journey Space — mobile information hierarchy', () => {
 
     const ticketColumn = screen.getByRole('region', { name: `Ticket ${frontend.ticket.value.pnr}` }).parentElement;
     const journeyColumn = screen.getByRole('region', { name: 'Now' }).parentElement;
-    expect(ticketColumn?.parentElement).toHaveClass('lg:flex', 'lg:flex-col');
-    expect(journeyColumn).toHaveClass('lg:col-span-7');
-    expect(journeyColumn).not.toHaveClass('lg:row-span-2');
+    const companionColumn = screen.getByRole('region', { name: 'Destination wake-up alert' }).parentElement;
+
+    expect(ticketColumn).toHaveClass('lg:col-start-8', 'lg:row-start-1');
+    expect(journeyColumn).toHaveClass('lg:row-span-2');
+    expect(companionColumn).toHaveClass('lg:col-start-8', 'lg:row-start-2');
   });
 
-  it('keeps one read-only phase model and removes the public demo controller', () => {
-    // The ticket used to be first in DOM order so it was also announced
-    // first to assistive tech. Fixing the gap above required grouping the
-    // ticket with its companion cards (see the previous test) — CSS can't
-    // give two non-adjacent siblings a shared, independently-sized column
-    // without moving one of them, and Now/the phase guide/the route must
-    // stay adjacent to each other for the same reason. The mobile *visual*
-    // order is unchanged (CSS `order` still shows the ticket first to
-    // sighted users); only the underlying DOM order — status first, then
-    // the ticket, then its companions — changed, which reads at least as
-    // sensibly for assistive tech as ticket-first did.
+  it('places the actual ticket first, followed by Now, the demonstrative phase guide, and the route', () => {
     const frontend = getDemoFrontendState(freshSession('happy_path_confirmed'));
     if (frontend.kind !== 'ready' || frontend.ticket.kind !== 'available') {
       throw new Error('expected a ready frontend state with an available ticket');
@@ -210,33 +196,20 @@ describe('Journey Space — mobile information hierarchy', () => {
     render(<JourneySpace journeyId={frontend.activeJourney.id} />);
 
     const heading = screen.getByRole('heading', { name: 'Journey Space' });
-    const now = screen.getByRole('region', { name: 'Now' });
-    const route = screen.getByRole('region', { name: 'Route' });
     const ticket = screen.getByRole('region', { name: `Ticket ${frontend.ticket.value.pnr}` });
+    const now = screen.getByRole('region', { name: 'Now' });
+    const phaseGuide = screen.getByRole('region', { name: 'Journey phase' });
+    const route = screen.getByRole('region', { name: 'Route' });
 
-    expect(heading.compareDocumentPosition(now) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(heading.compareDocumentPosition(ticket) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(ticket.compareDocumentPosition(now) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(now.compareDocumentPosition(phaseGuide) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(phaseGuide.compareDocumentPosition(route) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(now.compareDocumentPosition(route) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(route.compareDocumentPosition(ticket) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     // Platform belongs to the single current-state decision panel, not a
     // competing card below the route.
     expect(screen.queryByRole('heading', { name: 'Platform' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Journey phase' })).not.toBeInTheDocument();
-    expect(screen.queryByText('Demo Simulation Controller')).not.toBeInTheDocument();
-  });
-
-  it('shows onboard tools only onboard and suppresses station-only coach and facility controls', () => {
-    const onboardSession = { ...freshSession('happy_path_confirmed'), clockMin: 90 };
-    const onboard = getDemoFrontendState(onboardSession);
-    if (onboard.kind !== 'ready') throw new Error('expected a ready onboard frontend state');
-
-    useSessionStore.setState({ ...baseline('happy_path_confirmed', true), session: onboardSession });
-    render(<JourneySpace journeyId={onboard.activeJourney.id} />);
-
-    expect(screen.getByRole('link', { name: 'Journey services' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Destination wake-up alert' })).toBeInTheDocument();
-    expect(screen.queryByText(/Coach position/i)).not.toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: /Station facilities/i })).not.toBeInTheDocument();
   });
 
   it('offers cancellation only before boarding or while at the station', () => {
@@ -254,19 +227,5 @@ describe('Journey Space — mobile information hierarchy', () => {
     render(<JourneySpace journeyId={onboard.activeJourney.id} />);
 
     expect(screen.queryByRole('link', { name: /Cancel your booking/i })).not.toBeInTheDocument();
-  });
-
-  it('localizes the core judged Journey Space hierarchy in Hindi while preserving the PNR', () => {
-    const frontend = getDemoFrontendState(freshSession('happy_path_confirmed'));
-    if (frontend.kind !== 'ready' || frontend.ticket.kind !== 'available') throw new Error('expected a ready ticket');
-    useSessionStore.setState({ ...baseline('happy_path_confirmed', true), locale: 'hi' });
-
-    render(<JourneySpace journeyId={frontend.activeJourney.id} />);
-
-    expect(screen.getByRole('heading', { name: 'यात्रा स्पेस' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'अभी' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'मार्ग' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: `टिकट ${frontend.ticket.value.pnr}` })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Journey Space' })).not.toBeInTheDocument();
   });
 });

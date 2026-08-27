@@ -60,7 +60,7 @@ export function StayCard({ stay, onBook }: StayCardProps) {
           <button
             type="button"
             onClick={() => onBook?.(stay)}
-            className="min-h-11 rounded-lg bg-navy px-4 text-xs font-semibold text-white hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            className="rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
             Book slot
           </button>

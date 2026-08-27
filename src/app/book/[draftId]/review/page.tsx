@@ -1,8 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useShallow } from 'zustand/react/shallow';
 import { RailProgress } from '@/components/rail/RailProgress';
 import { BookingContext } from '@/components/booking/BookingContext';
 import { StatusExplained } from '@/components/rail/StatusExplained';
@@ -18,36 +16,9 @@ export default function ReviewPage() {
   const { draftId } = useParams<{ draftId: string }>();
   const router = useRouter();
   const t = useT();
-  const {
-    draft: storeDraft,
-    session,
-    savedPassengers,
-    foodCart,
-    serviceRequests,
-    assistant,
-  } = useSessionStore(
-    useShallow((s) => ({
-      draft: s.draft,
-      session: s.session,
-      savedPassengers: s.savedPassengers,
-      foodCart: s.foodCart,
-      serviceRequests: s.serviceRequests,
-      assistant: s.assistant,
-    })),
-  );
-  const draft = useMemo(() => (storeDraft?.id === draftId ? storeDraft : null), [storeDraft, draftId]);
-  const frontend = useMemo(
-    () =>
-      getDemoFrontendState({
-        session,
-        draft,
-        savedPassengers,
-        foodCart,
-        serviceRequests,
-        assistant,
-      }),
-    [session, draft, savedPassengers, foodCart, serviceRequests, assistant],
-  );
+  const state = useSessionStore();
+  const draft = state.draft?.id === draftId ? state.draft : null;
+  const frontend = getDemoFrontendState({ session: state.session, draft, savedPassengers: state.savedPassengers, foodCart: state.foodCart, serviceRequests: state.serviceRequests, assistant: state.assistant });
   if (!draft) return <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6"><ErrorState title={t('booking.draftUnavailableTitle')} body={t('booking.draftUnavailableForPayment')} preserved={['saved passengers']} altAction={{ label: 'Choose a train', href: '/plan/results' }} /></div>;
   if (frontend.kind === 'unavailable') return <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6"><ErrorState title={t('booking.journeyUnavailableTitle')} body={frontend.error.message} preserved={frontend.error.preserved ?? []} altAction={{ label: 'Choose another train', href: '/plan/results' }} /></div>;
   const quote = draft.quote ?? frontend.quote;

@@ -36,7 +36,7 @@ const sizes: Record<ButtonSize, string> = {
 // Hover tints for secondary/text/destructive are derived (low alpha) from
 // already-approved semantic tokens in src/styles/tokens.css.
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-gradient-primary text-white',
+  primary: 'bg-action-saffron text-navy hover:bg-orange active:bg-orange',
   secondary:
     'border border-divider text-action bg-white hover:bg-action/6',
   text: 'text-action hover:bg-action/6 px-2',

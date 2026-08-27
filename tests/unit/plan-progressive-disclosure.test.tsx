@@ -220,7 +220,7 @@ describe('Plan page — progressive disclosure (Part 2)', () => {
       .getAllByRole('button')
       .filter(
         (button) =>
-          button.className.includes('bg-gradient-primary') && button.className.includes('text-white'),
+          button.className.includes('bg-action-saffron') && button.className.includes('text-navy'),
       );
 
     expect(primaryButtons).toHaveLength(1);

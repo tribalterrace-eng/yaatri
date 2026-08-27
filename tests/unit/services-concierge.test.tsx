@@ -187,11 +187,7 @@ describe('ServiceRequestGrid — unknown capability values (porter)', () => {
     const journeyId = activateJourney(CANONICAL_JOURNEY_CASE_SCENARIO, 30);
     render(<ServiceRequestGrid journeyId={journeyId} />);
 
-    // Porter is the one recommendation here, so it is promoted out of the
-    // practical-help catalogue entirely rather than appearing twice — the
-    // recommendation card's own action opens the identical detail view.
-    expect(screen.queryByRole('button', { name: /^Porter for luggage$/ })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Review porter support/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Porter for luggage/ }));
 
     expect(await screen.findByText('Price unavailable')).toBeInTheDocument();
     expect(screen.getByText('Unconfirmed')).toBeInTheDocument();

@@ -68,9 +68,6 @@ export interface SessionStore {
   enquiries: readonly EnquiryRecord[];
   simpleMode: boolean;
   hasSeenOnboarding: boolean;
-  /** Count of consequential Journey Control decisions recorded this session. */
-  decisions: number;
-  incrementDecisions: (by?: number) => void;
   setLocale: (locale: Locale) => void;
   setScenario: (scenarioId: ScenarioId) => void;
   setNoJourney: () => void;
@@ -116,8 +113,6 @@ const initialFrontendProgress = {
   savedPlaces: [],
   enquiries: [],
   simpleMode: false,
-  hasSeenOnboarding: true,
-  decisions: 0,
 } as const;
 
 /**
@@ -184,7 +179,7 @@ export const useSessionStore = create<SessionStore>()(
       recentSearches: [],
       selectedTrain: null,
       ...initialFrontendProgress,
-      incrementDecisions: (by = 1) => set((state) => ({ decisions: state.decisions + by })),
+      hasSeenOnboarding: false,
       setLocale: (locale) => set({ locale }),
       setScenario: (scenarioId) =>
         set({ session: freshSession(scenarioId), demoJourneyActive: true, ...initialFrontendProgress }),
@@ -287,7 +282,6 @@ export const useSessionStore = create<SessionStore>()(
         enquiries: state.enquiries,
         simpleMode: state.simpleMode,
         hasSeenOnboarding: state.hasSeenOnboarding,
-        decisions: state.decisions,
       }),
     },
   ),

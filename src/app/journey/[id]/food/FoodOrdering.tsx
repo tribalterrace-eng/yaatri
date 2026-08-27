@@ -1,7 +1,6 @@
 'use client';
 
-import { useMemo, useState, type ReactNode } from 'react';
-import { useShallow } from 'zustand/react/shallow';
+import { useState, type ReactNode } from 'react';
 
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -64,41 +63,18 @@ function unavailableFoodCopy(code: FoodEligibilityCode, t: ReturnType<typeof use
 export function FoodOrdering({ journeyId }: FoodOrderingProps) {
   const router = useRouter();
   const t = useT();
-  const {
-    session,
-    draft,
-    savedPassengers,
-    foodCart,
-    serviceRequests,
-    assistant,
-    demoJourneyActive,
-    setFoodCart,
-  } = useSessionStore(
-    useShallow((s) => ({
-      session: s.session,
-      draft: s.draft,
-      savedPassengers: s.savedPassengers,
-      foodCart: s.foodCart,
-      serviceRequests: s.serviceRequests,
-      assistant: s.assistant,
-      demoJourneyActive: s.demoJourneyActive,
-      setFoodCart: s.setFoodCart,
-    })),
-  );
+  const state = useSessionStore();
+  const setFoodCart = useSessionStore((store) => store.setFoodCart);
   const [placedOrder, setPlacedOrder] = useState<FoodOrder | null>(null);
 
-  const frontend = useMemo(
-    () =>
-      getDemoFrontendState({
-        session,
-        draft,
-        savedPassengers,
-        foodCart,
-        serviceRequests,
-        assistant,
-      }),
-    [session, draft, savedPassengers, foodCart, serviceRequests, assistant],
-  );
+  const frontend = getDemoFrontendState({
+    session: state.session,
+    draft: state.draft,
+    savedPassengers: state.savedPassengers,
+    foodCart: state.foodCart,
+    serviceRequests: state.serviceRequests,
+    assistant: state.assistant,
+  });
 
   // Invariant 5 (BUILD/NEXT_SESSION_PICKUP.md §4): `getDemoFrontendState`
   // derives a journey from the scenario alone and never consults
@@ -106,7 +82,7 @@ export function FoodOrdering({ journeyId }: FoodOrderingProps) {
   // rendering food ordering here even after the user has returned to
   // "Continue as demo" (which sets `demoJourneyActive: false`) and has no
   // journey. Same gate as `journey/page.tsx`, `/account` and `/services`.
-  if (!demoJourneyActive) {
+  if (!state.demoJourneyActive) {
     return (
       <Shell>
         <EmptyState
@@ -136,7 +112,7 @@ export function FoodOrdering({ journeyId }: FoodOrderingProps) {
 
   const { activeJourney, ticket, now } = frontend;
   const backHref = `/journey/${activeJourney.id}`;
-  const caseResolution = resolveJourneyCase({ scenarioId: session.scenarioId, journeyActive: true });
+  const caseResolution = resolveJourneyCase({ scenarioId: state.session.scenarioId, journeyActive: true });
   const seat = ticket.kind === 'available' ? ticket.value.passengers[0]?.status : null;
   const berthInfo = seat && (seat.kind === 'CNF' || seat.kind === 'RAC') ? { coach: seat.coach, berth: seat.berth } : null;
   const nextStop = activeJourney.snapshot.nextStop.value;
@@ -167,7 +143,7 @@ export function FoodOrdering({ journeyId }: FoodOrderingProps) {
 
   const outlet = foodOutlet;
 
-  const cart = foodCart && foodCart.journeyId === activeJourney.id ? foodCart : null;
+  const cart = state.foodCart && state.foodCart.journeyId === activeJourney.id ? state.foodCart : null;
   const lines = cart?.lines ?? [];
   const total: Paise = paise(lines.reduce((sum, line) => sum + line.unitPriceP * line.quantity, 0));
 

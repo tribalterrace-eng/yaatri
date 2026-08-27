@@ -9,18 +9,13 @@ import { EmptyState, Pill } from '@/components/ui';
 import { pointsToNextTier, pointsToPaise, TIER_CONFIG } from '@/domain/loyalty/tiers';
 import { formatINR, iso, observed } from '@/domain/shared/primitives';
 import { clockInstant } from '@/domain/rail/service';
-import { useShallow } from 'zustand/react/shallow';
 import { useSessionStore } from '@/store/session';
 import { useT } from '@/lib/use-t';
 
 export function LoyaltyProgress() {
   const t = useT();
-  const { session, loyalty } = useSessionStore(
-    useShallow((state) => ({
-      session: state.session,
-      loyalty: state.loyalty,
-    })),
-  );
+  const session = useSessionStore((state) => state.session);
+  const loyalty = useSessionStore((state) => state.loyalty);
 
   const now = clockInstant(session);
   const updatedAt = iso('2026-08-24T14:30:00+05:30');
