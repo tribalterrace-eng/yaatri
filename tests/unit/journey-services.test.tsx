@@ -70,7 +70,7 @@ describe('Journey Space', () => {
 
     expect(screen.getByText(frontend.ticket.value.pnr)).toBeInTheDocument();
     expect(screen.getAllByText(/offline/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Platform not confirmed yet').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/live platform and delay updates are unavailable/i).length).toBeGreaterThan(0);
     expect(screen.queryByText(/Platform \d/)).not.toBeInTheDocument();
   });
 

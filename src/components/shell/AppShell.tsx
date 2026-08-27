@@ -22,7 +22,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <DesktopNav />
-      <main id="main" className="flex-1 pb-[var(--shell-mobile-nav-height)] scroll-pb-[var(--shell-mobile-nav-height)] md:pb-0 md:scroll-pb-0">
+      <main id="main" className="min-w-0 flex-1 pb-[var(--shell-mobile-nav-height)] scroll-pb-[var(--shell-mobile-nav-height)] md:pb-0 md:scroll-pb-0">
         {children}
       </main>
       <AssistantLauncher />

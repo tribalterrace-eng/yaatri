@@ -87,7 +87,8 @@ describe('PaymentForm — recordBooking commitment', () => {
     fireEvent.click(pay);
     fireEvent.click(pay);
 
-    expect(screen.getByRole('status')).toHaveTextContent('Processing your payment');
+    expect(screen.getByRole('status')).toHaveTextContent('Processing this simulated payment');
+    expect(screen.getByRole('status')).not.toHaveTextContent(/IRCTC iPAY/i);
     expect(screen.getByRole('button', { name: 'Processing payment' })).toBeDisabled();
     expect(useSessionStore.getState().demoJourneyActive).toBe(false);
 

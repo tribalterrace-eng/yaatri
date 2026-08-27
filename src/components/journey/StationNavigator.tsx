@@ -105,7 +105,7 @@ export function StationNavigator({
         <button
           type="button"
           onClick={handleCopyEmergency}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-700 transition hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          className="inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-lg border border-error/30 bg-error/5 px-3 text-xs font-bold text-error hover:bg-error/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
           {copiedHelpline ? <Check className="h-3.5 w-3.5 text-cnf" /> : <ShieldAlert className="h-3.5 w-3.5" />}
           <span>Rail Madad 139</span>

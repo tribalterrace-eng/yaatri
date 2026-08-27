@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useShallow } from 'zustand/react/shallow';
 
 import { BookingContext } from '@/components/booking/BookingContext';
 import { DownloadableTicketPass } from '@/components/journey/DownloadableTicketPass';
@@ -24,16 +25,38 @@ const PROCESSING_DELAY_MS = 300;
 export function PaymentForm({ draftId }: { draftId: string }) {
   const router = useRouter();
   const t = useT();
-  const state = useSessionStore();
-  const draft = state.draft?.id === draftId ? state.draft : null;
-  const frontend = getDemoFrontendState({
-    session: state.session,
-    draft,
-    savedPassengers: state.savedPassengers,
-    foodCart: state.foodCart,
-    serviceRequests: state.serviceRequests,
-    assistant: state.assistant,
-  });
+  const {
+    draft: storeDraft,
+    session,
+    savedPassengers,
+    foodCart,
+    serviceRequests,
+    assistant,
+    recordBooking,
+  } = useSessionStore(
+    useShallow((s) => ({
+      draft: s.draft,
+      session: s.session,
+      savedPassengers: s.savedPassengers,
+      foodCart: s.foodCart,
+      serviceRequests: s.serviceRequests,
+      assistant: s.assistant,
+      recordBooking: s.recordBooking,
+    })),
+  );
+  const draft = useMemo(() => (storeDraft?.id === draftId ? storeDraft : null), [storeDraft, draftId]);
+  const frontend = useMemo(
+    () =>
+      getDemoFrontendState({
+        session,
+        draft,
+        savedPassengers,
+        foodCart,
+        serviceRequests,
+        assistant,
+      }),
+    [session, draft, savedPassengers, foodCart, serviceRequests, assistant],
+  );
   const [method, setMethod] = useState<PaymentMethod>('upi');
   const [result, setResult] = useState<Result>('selecting');
   const processingRef = useRef(false);
@@ -91,7 +114,7 @@ export function PaymentForm({ draftId }: { draftId: string }) {
         setResult('failed');
         return;
       }
-      state.recordBooking(frontend.activeJourney.snapshot.bookingId, 'CONFIRMED');
+      recordBooking(frontend.activeJourney.snapshot.bookingId, 'CONFIRMED');
       setResult('success');
     }, PROCESSING_DELAY_MS);
   };
@@ -254,7 +277,7 @@ export function PaymentForm({ draftId }: { draftId: string }) {
 
         {isProcessing ? (
           <p id="payment-processing" role="status" className="mt-3 text-sm font-medium text-navy">
-            Processing your payment securely with IRCTC iPAY. Please do not close this window.
+            Processing this simulated payment. Please do not close this window.
           </p>
         ) : null}
       </section>

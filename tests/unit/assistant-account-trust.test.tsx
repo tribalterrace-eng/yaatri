@@ -236,15 +236,15 @@ describe('Account page', () => {
     expect(push).toHaveBeenCalledWith('/plan');
   });
 
-  it('keeps ticket context directly after the profile before local account records', () => {
+  it('leads with the wallet and refund ledger, then profile, then ticket context', () => {
     render(<AccountPage />);
 
+    const wallet = screen.getByRole('region', { name: 'Wallet and refund ledger' });
     const profile = screen.getByRole('region', { name: 'Profile' });
     const ticket = screen.getByRole('region', { name: 'Current ticket' });
-    const wallet = screen.getByRole('region', { name: 'Wallet and refund ledger' });
 
+    expect(wallet.compareDocumentPosition(profile) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(profile.compareDocumentPosition(ticket) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(ticket.compareDocumentPosition(wallet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('shows an honest empty state for saved passengers and grievances rather than a fake working control', () => {
@@ -302,7 +302,7 @@ describe('Trust page', () => {
     expect(screen.getByRole('heading', { name: 'What is real, what is mocked' })).toBeInTheDocument();
     const table = screen.getByRole('table');
     expect(within(table).getByText('Payment')).toBeInTheDocument();
-    expect(within(table).getByText(/idempotency-keyed/)).toBeInTheDocument();
+    expect(within(table).getByText(/deterministic browser-side identities only; no server enforces them/i)).toBeInTheDocument();
     expect(within(table).getByText(/There is no payment gateway and no bank/)).toBeInTheDocument();
     expect(within(table).getByText('The assistant')).toBeInTheDocument();
     expect(within(table).getByText(/no live language model/)).toBeInTheDocument();

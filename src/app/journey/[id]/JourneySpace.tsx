@@ -1,14 +1,15 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 
 import Link from 'next/link';
 
-import { CoachPositionVisualizer, InTransitFoodCard, JourneyLiveHeader, JourneyPhaseGuide, ServiceRequestCard, StationNavigator, StationTimeline, TicketCard, WakeUpAlertCard } from '@/components/journey';
+import { CoachPositionVisualizer, InTransitFoodCard, JourneyLiveHeader, ServiceRequestCard, StationNavigator, StationTimeline, TicketCard, WakeUpAlertCard } from '@/components/journey';
 import { FoodIcon, RefundIcon, SupportIcon } from '@/components/icons';
 import { Freshness, RailProgress } from '@/components/rail';
 import { buttonClasses } from '@/components/ui/Button';
-import { EmptyState, ErrorState } from '@/components/ui';
+import { Card, EmptyState, ErrorState } from '@/components/ui';
 import type { LegState } from '@/domain/assistant/journey-case';
 import { journeyCaseView, resolveJourneyCase } from '@/domain/assistant/journey-case-selector';
 import type { JourneyPhase } from '@/domain/journey/machine';
@@ -20,6 +21,7 @@ import { resolveServiceEligibility } from '@/lib/service-eligibility';
 import { SERVICE_CAPABILITIES } from '@/mocks/fixtures/service-capabilities';
 import { useSessionStore } from '@/store/session';
 import { useT } from '@/lib/use-t';
+import { useOnlineStatus } from '@/lib/use-online-status';
 import type { MessageKey } from '@/lib/i18n';
 
 /** The same word choice `JourneyControl` uses for a leg's state — kept in
@@ -153,15 +155,52 @@ function foodReasonFor(code: FoodEligibilityCode): MessageKey {
 export function JourneySpace({ journeyId }: JourneySpaceProps) {
   const t = useT();
   const [planBOpen, setPlanBOpen] = useState(false);
-  const state = useSessionStore();
-  const frontend = getDemoFrontendState({
-    session: state.session,
-    draft: state.draft,
-    savedPassengers: state.savedPassengers,
-    foodCart: state.foodCart,
-    serviceRequests: state.serviceRequests,
-    assistant: state.assistant,
-  });
+  const browserOnline = useOnlineStatus();
+  const {
+    session,
+    draft,
+    savedPassengers,
+    foodCart,
+    serviceRequests: storeServiceRequests,
+    assistant,
+    demoJourneyActive,
+  } = useSessionStore(
+    useShallow((s) => ({
+      session: s.session,
+      draft: s.draft,
+      savedPassengers: s.savedPassengers,
+      foodCart: s.foodCart,
+      serviceRequests: s.serviceRequests,
+      assistant: s.assistant,
+      demoJourneyActive: s.demoJourneyActive,
+    })),
+  );
+  const frontend = useMemo(
+    () =>
+      getDemoFrontendState({
+        session,
+        draft,
+        savedPassengers,
+        foodCart,
+        serviceRequests: storeServiceRequests,
+        assistant,
+      }),
+    [session, draft, savedPassengers, foodCart, storeServiceRequests, assistant],
+  );
+
+  // Resolved through the one sanctioned selector (see
+  // src/domain/assistant/journey-case-selector.ts). By this point
+  // `demoJourneyActive` and `frontend.kind === 'ready'` are both
+  // already guaranteed by the guards below. When a case resolves, it is the
+  // authority for route, legs, PNR, coach/berth and disruption below — the
+  // frontend's own single-leg fixture (trainNumber 12951 etc.) is never
+  // shown alongside it, so the two never contradict each other on this page.
+  const caseResolution = useMemo(
+    () => resolveJourneyCase({ scenarioId: session.scenarioId, journeyActive: demoJourneyActive }),
+    [session.scenarioId, demoJourneyActive],
+  );
+  const journeyCase = caseResolution.kind === 'CASE' ? caseResolution.case : null;
+  const caseView = useMemo(() => (journeyCase ? journeyCaseView(journeyCase) : null), [journeyCase]);
 
   // Invariant 5 (BUILD/NEXT_SESSION_PICKUP.md §4): `getDemoFrontendState`
   // derives a journey from the scenario alone and never consults
@@ -169,7 +208,7 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
   // rendering full live status, PNR and route here even after the user has
   // returned to "Continue as demo" (which sets `demoJourneyActive: false`) and
   // has no journey. Same gate as `journey/page.tsx`, `/account` and `/services`.
-  if (!state.demoJourneyActive) {
+  if (!demoJourneyActive) {
     return (
       <Shell>
         <EmptyState
@@ -208,21 +247,16 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
   }
 
   const { activeJourney, ticket, now, refund, serviceRequests, chart } = frontend;
-
-  // Resolved through the one sanctioned selector (see
-  // src/domain/assistant/journey-case-selector.ts). By this point
-  // `state.demoJourneyActive` and `frontend.kind === 'ready'` are both
-  // already guaranteed by the guards above. When a case resolves, it is the
-  // authority for route, legs, PNR, coach/berth and disruption below — the
-  // frontend's own single-leg fixture (trainNumber 12951 etc.) is never
-  // shown alongside it, so the two never contradict each other on this page.
-  const caseResolution = resolveJourneyCase({ scenarioId: state.session.scenarioId, journeyActive: true });
-  const journeyCase = caseResolution.kind === 'CASE' ? caseResolution.case : null;
-  const caseView = journeyCase ? journeyCaseView(journeyCase) : null;
   const caseFirstLeg = journeyCase?.legs[0] ?? null;
   const caseTransfer = journeyCase?.transfers[0] ?? null;
 
   const phase = activeJourney.snapshot.phase;
+  const offline = activeJourney.offline || !browserOnline;
+  const beforeBoarding = phase === 'UPCOMING' || phase === 'PREPARING';
+  const atStation = phase === 'AT_STATION';
+  const onboard = phase === 'ONBOARD';
+  const atDestination = phase === 'ARRIVING' || phase === 'COMPLETED' || phase === 'CANCELLED';
+  const showTicket = offline || beforeBoarding || atStation;
   const waitlistedPassenger = ticket.kind === 'available'
     ? ticket.value.passengers.find((passenger) => passenger.status.kind === 'WL')
     : undefined;
@@ -243,7 +277,7 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
     hasJourneyCase: Boolean(journeyCase),
     hasConfirmedTicket: ticket.kind === 'available',
     hasConfirmedSeat,
-    offline: activeJourney.offline,
+    offline,
     phase,
     nextStop,
     cutoffMin,
@@ -274,7 +308,7 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
       ? 'Cleaning, water, comfort and assistance requests.'
     : 'Opens once you reach the station or board the train.';
 
-  const primary = resolvePrimaryAction({
+  const resolvedPrimary = resolvePrimaryAction({
     journeyId: activeJourney.id,
     refundOpen,
     foodCutoffActive,
@@ -283,11 +317,12 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
     servicesLabel,
     servicesReason,
   });
+  const primary = refundOpen || onboard ? resolvedPrimary : null;
 
   const canCancel = ticket.kind === 'available' && (phase === 'UPCOMING' || phase === 'PREPARING' || phase === 'AT_STATION');
 
   const secondaryItems: SecondaryItem[] = [];
-  if (primary?.key !== 'food') {
+  if (onboard && primary?.key !== 'food') {
     secondaryItems.push({
       key: 'food',
       icon: <FoodIcon className="h-4 w-4" aria-hidden="true" />,
@@ -296,7 +331,7 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
       href: foodEligible ? `/journey/${activeJourney.id}/food` : null,
     });
   }
-  if (primary?.key !== 'services') {
+  if (onboard && primary?.key !== 'services') {
     secondaryItems.push({
       key: 'services',
       icon: <SupportIcon className="h-4 w-4" aria-hidden="true" />,
@@ -314,43 +349,45 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
       href: `/journey/${activeJourney.id}/cancel`,
     });
   }
-  secondaryItems.push({
-    key: 'tdr',
-    icon: <RefundIcon className="h-4 w-4" aria-hidden="true" />,
-    label: 'File TDR claim',
-    note: 'Claim a refund for a disrupted, delayed or cancelled journey, or a chart prepared before cancellation.',
-    href: `/journey/${activeJourney.id}/tdr`,
-  });
+  if (atDestination) {
+    secondaryItems.push({
+      key: 'tdr',
+      icon: <RefundIcon className="h-4 w-4" aria-hidden="true" />,
+      label: 'File TDR claim',
+      note: 'Claim a refund for a disrupted, delayed or cancelled journey, or a chart prepared before cancellation.',
+      href: `/journey/${activeJourney.id}/tdr`,
+    });
+  }
 
   const ticketPanel = caseView ? (
     // The case's own PNR and coach/berth — never the frontend's unrelated
     // single-leg ticket, which would show a conflicting PNR and seat.
-    <section className="rounded-xl border border-divider bg-white p-4" aria-label={`Ticket ${caseView.pnr ?? 'Unknown'}`}>
-      <h2 className="text-lg font-semibold text-navy">Ticket</h2>
+    <Card aria-label={`${t('journeySpace.ticket')} ${caseView.pnr ?? t('journeySpace.unknown')}`}>
+      <h2 className="text-lg font-semibold text-navy">{t('journeySpace.ticket')}</h2>
       <dl className="mt-2 flex flex-col gap-1.5 text-sm">
         <div className="flex justify-between gap-3">
           <dt className="text-slate">PNR</dt>
           <dd className="tabular-nums font-semibold text-navy">{caseView.pnr ?? 'Unknown'}</dd>
         </div>
         <div className="flex justify-between gap-3">
-          <dt className="text-slate">Coach · Berth</dt>
+          <dt className="text-slate">{t('journeySpace.coachBerth')}</dt>
           <dd className="tabular-nums font-semibold text-navy">{caseView.seatLabel ?? 'Unknown'}</dd>
         </div>
       </dl>
-      {activeJourney.offline ? (
+      {offline ? (
         <p role="status" className="mt-3 rounded-lg bg-[var(--bg-info)] px-3 py-2 text-sm leading-5 text-info-text">
           Offline · Live position, delay and platform may not reflect the latest update.
         </p>
       ) : null}
       <p className="mt-2 text-xs text-slate">Simulated Journey Case · a demo-only reference, not a lookup key.</p>
-    </section>
+    </Card>
   ) : ticket.kind === 'available' ? (
-    <TicketCard ticket={ticket.value} now={now} cachedAt={ticket.cachedAt} offline={activeJourney.offline} />
+    <TicketCard ticket={ticket.value} now={now} cachedAt={ticket.cachedAt} offline={offline} />
   ) : (
-    <section className="rounded-xl border border-divider bg-white p-4" aria-label="Ticket">
-      <h2 className="text-lg font-semibold text-navy">Ticket</h2>
+    <Card aria-label={t('journeySpace.ticket')}>
+      <h2 className="text-lg font-semibold text-navy">{t('journeySpace.ticket')}</h2>
       <p className="mt-2 text-sm leading-5 text-slate">{ticket.meaning}</p>
-    </section>
+    </Card>
   );
 
   return (
@@ -370,16 +407,13 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
         // case's own two legs and PNR, never the frontend's unrelated
         // single-leg train (see resolveJourneyCase in
         // src/domain/assistant/journey-case-selector.ts).
-        <section
-          className="flex flex-col gap-3.5 rounded-xl bg-navy p-4 text-white sm:p-5"
-          aria-labelledby="case-live-heading"
-        >
+        <Card tone="navy" className="flex flex-col gap-3.5" aria-labelledby="case-live-heading">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
             <div className="flex min-w-0 flex-col gap-0.5">
               <h2 id="case-live-heading" className="text-base font-semibold text-white sm:text-lg">
                 Journey Case
               </h2>
-              <p className="text-xs text-[#9DB2C9]">
+              <p className="text-xs text-white/70">
                 {caseView.routeLabel} · Case <span className="tabular-nums">{caseView.caseId}</span>
               </p>
             </div>
@@ -396,11 +430,11 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
                 <p className="font-semibold text-white">
                   {leg.fromStation} → {leg.toStation}
                 </p>
-                <p className="mt-0.5 text-[#9DB2C9]">
+                <p className="mt-0.5 text-white/70">
                   <span className="tabular-nums">{leg.trainNumber}</span> · {leg.trainName} ·{' '}
                   {t(legStateLabel(leg.state))}
                 </p>
-                <p className="mt-0.5 text-[#9DB2C9]">
+                <p className="mt-0.5 text-white/70">
                   Coach {leg.coach.value ?? 'Unknown'} · Berth {leg.berth.value ?? 'Unknown'} · Platform{' '}
                   {leg.platform.value ?? 'Unknown'}
                 </p>
@@ -446,7 +480,7 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
             </span>
             <Freshness observed={observed(null, iso(caseView.updatedAt))} now={now} className="text-white/85" />
           </div>
-        </section>
+        </Card>
       ) : (
         <JourneyLiveHeader journey={activeJourney} />
       )}
@@ -455,17 +489,17 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
 
       {/* 2-Column Responsive Layout */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        {/* Ticket is first in the mobile reading order. Desktop places it in
-            the right companion column while retaining the status context at left. */}
-        <div className="order-1 lg:order-2 lg:col-span-5 lg:col-start-8 lg:row-start-1">{ticketPanel}</div>
-
-        {/* Left Column (7 cols): current status and next action, then route. */}
-        <div className="order-2 flex flex-col gap-5 lg:order-1 lg:col-span-7 lg:row-span-2">
+        {/* Left column (7 cols): current status and next action, then route —
+            an independent flex column so its own height never dictates where
+            the right column's cards start (a shared row-track previously
+            forced them to align, leaving a large gap whenever the two
+            columns' content lengths differed). */}
+        <div className="order-2 flex flex-col gap-5 lg:order-1 lg:col-span-7 lg:col-start-1">
 
           {/* One current-state decision panel: phase, platform and a single safe action. */}
-          <section className="rounded-xl border border-divider bg-white p-5" aria-labelledby="now-heading">
+          <Card aria-labelledby="now-heading">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              <h2 id="now-heading" className="text-lg font-semibold text-navy">Now</h2>
+              <h2 id="now-heading" className="text-lg font-semibold text-navy">{t('journeySpace.now')}</h2>
               <p className="text-sm font-medium text-ink">{t(PHASE_TITLE[phase])}</p>
             </div>
             <p className="mt-2 text-sm leading-5 text-slate">{t(PHASE_MEANING[phase])}</p>
@@ -539,8 +573,8 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
               </section>
             ) : null}
             {caseView?.impact ? <p className="mt-3 rounded-lg bg-canvas px-3 py-2 text-sm leading-5 text-ink">{caseView.impact}</p> : null}
-            <div className="mt-4 border-t border-divider pt-4">
-              <p className="text-xs font-semibold tracking-wider text-slate uppercase">Platform</p>
+            {!offline ? <div className="mt-4 border-t border-divider pt-4">
+              <p className="text-xs font-semibold tracking-wider text-slate uppercase">{t('journeySpace.platform')}</p>
               <p className="mt-1 text-sm font-medium text-ink">
                 {caseFirstLeg?.platform.value ? `Platform ${caseFirstLeg.platform.value}` : activeJourney.platform.title}
               </p>
@@ -551,12 +585,16 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
                     : caseFirstLeg.platform.limitations[0] ?? 'Platform is not confirmed for this simulated case.'
                   : activeJourney.platform.meaning}
               </p>
-            </div>
-            <Freshness
+            </div> : (
+              <p role="status" className="mt-4 rounded-lg bg-[var(--bg-info)] px-3 py-2 text-sm leading-5 text-info-text">
+                {t('journeySpace.offlineLiveUnavailable')}
+              </p>
+            )}
+            {!offline ? <Freshness
               observed={caseFirstLeg ? observed(caseFirstLeg.platform.value, iso(caseFirstLeg.platform.updatedAt)) : activeJourney.platform}
               now={now}
               className="mt-3"
-            />
+            /> : null}
             {primary ? (
               <div className="mt-4 flex flex-col gap-1.5">
                 <Link href={primary.href} className={`${buttonClasses('primary')} w-full sm:w-fit`}>
@@ -567,12 +605,10 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
             ) : (
               <p className="mt-4 text-sm text-slate">{t(NO_ACTION_TEXT[phase])}</p>
             )}
-          </section>
+          </Card>
 
-          <JourneyPhaseGuide />
-
-          <section className="rounded-xl border border-divider bg-white p-5" aria-labelledby="route-heading">
-            <h2 id="route-heading" className="text-lg font-semibold text-navy">Route</h2>
+          <Card aria-labelledby="route-heading">
+            <h2 id="route-heading" className="text-lg font-semibold text-navy">{t('journeySpace.route')}</h2>
             {caseView && caseTransfer && journeyCase ? (
               <>
                 {/* The case's own transfer, never the frontend's single-leg
@@ -627,8 +663,9 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
               </>
             ) : (
               <p className="mt-2 text-sm leading-5 text-slate">
-                {delayMin > 0 ? `Running ${delayMin} minutes late. ` : 'Running on the simulated schedule. '}
-                {nextStop ? `Next station: ${nextStop.stationName}, expected ${formatTimeIST(nextStop.expected)}.` : 'No further stop is tracked for this journey.'}
+                {offline
+                  ? t('journeySpace.savedRouteOnly')
+                  : `${delayMin > 0 ? `Running ${delayMin} minutes late. ` : 'Running on the simulated schedule. '}${nextStop ? `Next station: ${nextStop.stationName}, expected ${formatTimeIST(nextStop.expected)}.` : 'No further stop is tracked for this journey.'}`}
               </p>
             )}
             {!caseView ? (
@@ -636,36 +673,38 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
                 trainNumber={activeJourney.trainNumber}
                 from={activeJourney.from}
                 to={activeJourney.to}
-                journeyDate={state.draft?.selection.date ?? DEFAULT_JOURNEY_DATE}
-                delayMin={delayMin}
-                nextStationCode={nextStop?.stationCode ?? null}
+                journeyDate={draft?.selection.date ?? DEFAULT_JOURNEY_DATE}
+                delayMin={offline ? 0 : delayMin}
+                nextStationCode={offline ? null : nextStop?.stationCode ?? null}
                 className="mt-4"
               />
             ) : null}
-          </section>
+          </Card>
 
           {/* Station & Coach Positioning Experience */}
-          {!caseView ? (
-            <CoachPositionVisualizer
-              trainNumber={activeJourney.trainNumber}
-              trainName={activeJourney.trainName}
-              platform={activeJourney.platform.value ?? null}
-              targetCoach={ticket.kind === 'available' && ticket.value.passengers[0]?.status.kind === 'CNF' ? ticket.value.passengers[0].status.coach : (state.draft?.coachPreference ?? 'B1')}
-              targetBerth={ticket.kind === 'available' && ticket.value.passengers[0]?.status.kind === 'CNF' ? ticket.value.passengers[0].status.berth : undefined}
-              stationName={activeJourney.from}
-            />
+          {atStation && !caseView ? (
+            <details className="rounded-xl border border-divider bg-white">
+              <summary className="flex min-h-11 cursor-pointer items-center px-5 py-3 text-sm font-semibold text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
+                {t('journeySpace.coachDetails')}
+              </summary>
+              <div className="border-t border-divider p-3">
+                <CoachPositionVisualizer
+                  trainNumber={activeJourney.trainNumber}
+                  trainName={activeJourney.trainName}
+                  platform={activeJourney.platform.value ?? null}
+                  targetCoach={ticket.kind === 'available' && ticket.value.passengers[0]?.status.kind === 'CNF' ? ticket.value.passengers[0].status.coach : (draft?.coachPreference ?? 'B1')}
+                  targetBerth={ticket.kind === 'available' && ticket.value.passengers[0]?.status.kind === 'CNF' ? ticket.value.passengers[0].status.berth : undefined}
+                  stationName={activeJourney.from}
+                />
+              </div>
+            </details>
           ) : null}
-
-
-
-
-
 
           {/* Secondary continuations of this one journey — never a marketplace grid.
               Each row either opens its native flow or plainly states why it is not
               available in the current phase; an ineligible row is never a live link. */}
-          <section className="rounded-xl border border-divider bg-white p-2" aria-labelledby="more-heading">
-            <h2 id="more-heading" className="px-3 pt-3 pb-1 text-sm font-semibold text-navy">More for this journey</h2>
+          {secondaryItems.length > 0 ? <Card padding="compact" aria-labelledby="more-heading">
+            <h2 id="more-heading" className="px-3 pt-3 pb-1 text-sm font-semibold text-navy">{t('journeySpace.more')}</h2>
             <ul className="flex flex-col divide-y divide-divider">
               {secondaryItems.map((item) => (
                 <li key={item.key}>
@@ -697,16 +736,22 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
                 </li>
               ))}
             </ul>
-          </section>
+          </Card> : null}
 
           <p className="text-sm leading-5 text-slate">
-            Need help with this journey? Use <strong className="font-medium text-navy">Ask</strong> in the corner for prepared questions.
+            {t('journeySpace.needHelp')}
           </p>
         </div>
 
-        {/* Desktop companion column; on mobile these follow the route and its
-            single next action, never competing with the ticket. */}
-        <div className="order-3 flex flex-col gap-5 lg:col-span-5 lg:col-start-8 lg:row-start-2">
+        {/* Right column: the ticket, then its own companion cards, grouped so
+            they stack tightly regardless of the left column's height. On
+            mobile this wrapper collapses to `display: contents` so the
+            ticket still appears first (order-1) and the companion cards
+            still follow the route section (order-3), preserving the
+            existing mobile reading order. */}
+        <div className="contents lg:flex lg:flex-col lg:order-2 lg:col-span-5 lg:col-start-8 lg:gap-5">
+          {showTicket ? <div className="order-1 lg:order-none">{ticketPanel}</div> : null}
+          <div className="order-3 flex flex-col gap-5 lg:order-none">
           {/* In-transit dining is shown only when the /food flow it opens is
               actually usable — a confirmed ticket to attach the order to,
               the same real gate `FoodOrdering.tsx` enforces itself. Without
@@ -716,19 +761,19 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
               the card (and its named outlet/cutoff/price) never renders
               alongside — or in contradiction of — the case panel above; the
               honest Unknown state below takes its place instead. */}
-          {foodCardEligible ? (
+          {onboard && foodCardEligible ? (
             <InTransitFoodCard journey={activeJourney} ticket={ticket} eligibility={foodEligibility} />
-          ) : journeyCase ? (
-            <section className="rounded-xl border border-divider bg-white p-4" aria-labelledby="food-unknown-heading">
+          ) : onboard && journeyCase ? (
+            <Card aria-labelledby="food-unknown-heading">
               <h2 id="food-unknown-heading" className="text-lg font-semibold text-navy">Food</h2>
               <p className="mt-2 text-sm leading-5 text-slate">
                 No menu is shown for this Journey Case until a confirmed ticket, eligible stop or outlet, valid ordering
                 cutoff and connection are established.
               </p>
-            </section>
+            </Card>
           ) : null}
 
-          {journeyServiceRequests.length > 0 ? (
+          {onboard && journeyServiceRequests.length > 0 ? (
             <div className="flex flex-col gap-3" aria-label="Your onboard service requests">
               {journeyServiceRequests.map((request) => (
                 <ServiceRequestCard key={request.id} request={request} now={now} actionHref={`/journey/${activeJourney.id}/services`} />
@@ -736,7 +781,7 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
             </div>
           ) : null}
 
-          <WakeUpAlertCard
+          {onboard ? <WakeUpAlertCard
             journeyId={activeJourney.id}
             // The case's own final destination when one has resolved — never
             // the frontend's unrelated single-leg terminus, which would
@@ -744,17 +789,25 @@ export function JourneySpace({ journeyId }: JourneySpaceProps) {
             // journey actually ends.
             destinationStation={journeyCase ? journeyCase.legs[journeyCase.legs.length - 1].toStation : activeJourney.to}
             arrivalOffsetMin={180}
-            currentClockMin={state.session.clockMin}
+            currentClockMin={session.clockMin}
             now={now}
-          />
+          /> : null}
 
-          {!caseView ? (
-            <StationNavigator
-              stationCode={activeJourney.from}
-              stationName={activeJourney.from}
-              platform={activeJourney.platform.value ?? null}
-            />
+          {(atStation || atDestination) && !caseView ? (
+            <details className="rounded-xl border border-divider bg-white">
+              <summary className="flex min-h-11 cursor-pointer items-center px-5 py-3 text-sm font-semibold text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
+                {atDestination ? t('journeySpace.destinationHelp') : t('journeySpace.stationHelp')}
+              </summary>
+              <div className="border-t border-divider p-3">
+                <StationNavigator
+                  stationCode={atDestination ? activeJourney.to : activeJourney.from}
+                  stationName={atDestination ? activeJourney.to : activeJourney.from}
+                  platform={atDestination ? null : activeJourney.platform.value ?? null}
+                />
+              </div>
+            </details>
           ) : null}
+          </div>
         </div>
       </div>
 

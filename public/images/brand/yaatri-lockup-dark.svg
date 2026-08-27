@@ -1,11 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" fill="none" aria-labelledby="title desc" role="img">
   <title id="title">Yaatri dark lockup</title>
-  <desc id="desc">The Yaatri route mark followed by the Yaatri wordmark for navy surfaces.</desc>
-  <g transform="translate(0 0)">
-    <path d="M10 49C21 49 24 39 31 32C38 25 43 23 54 15" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
-    <path d="M10 49h8" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
-    <circle cx="41" cy="24" r="7" fill="#17324D" stroke="#FFFFFF" stroke-width="4"/>
-    <circle cx="41" cy="24" r="2.5" fill="#FF9933"/>
+  <desc id="desc">The green-to-saffron gradient Yaatri Y icon followed by the white YAATRI wordmark.</desc>
+  <defs>
+    <linearGradient id="yaatriLockupDarkGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B4A1E"/>
+      <stop offset="35%" stop-color="#1E7A3C"/>
+      <stop offset="100%" stop-color="#FF9933"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(0, 0)">
+    <rect width="64" height="64" rx="16" fill="url(#yaatriLockupDarkGrad)"/>
+    <path d="M32 50V34" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M32 34L19 19" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M32 34L45 19" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-opacity="0.6"/>
+    <circle cx="32" cy="34" r="5.8" fill="#FFFFFF"/>
   </g>
-  <text x="78" y="42" fill="#FFFFFF" font-family="Poppins, Arial, sans-serif" font-size="35" font-weight="700" letter-spacing="-1.4">Yaatri</text>
+  <text x="82" y="44" fill="#FFFFFF" font-family="Poppins, 'Plus Jakarta Sans', 'Noto Sans', sans-serif" font-size="34" font-weight="800" letter-spacing="0.05em">YAATRI</text>
 </svg>

@@ -70,7 +70,7 @@ export function BusConnectionCard({ bus, onSelect }: BusConnectionCardProps) {
           <button
             type="button"
             onClick={() => onSelect?.(bus)}
-            className="rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            className="min-h-11 rounded-lg bg-navy px-4 text-xs font-semibold text-white hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
             Select seat
           </button>

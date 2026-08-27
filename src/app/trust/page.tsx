@@ -40,7 +40,7 @@ const ROWS: readonly TrustRow[] = [
   {
     key: 'payment',
     domain: 'Payment',
-    real: 'The full booking state machine, including the honest `PAYMENT_UNKNOWN → RECONCILING → CONFIRMED / REFUND_PENDING` path. Every payment attempt is idempotency-keyed, so the same key can never produce a second ticket or a second charge — that is enforced by code, not by review.',
+    real: 'The booking state machine includes the honest `PAYMENT_UNKNOWN → RECONCILING → CONFIRMED / REFUND_PENDING` path. Its idempotency key is only a deterministic browser-side identity; no server enforces it.',
     simulated: 'There is no payment gateway and no bank. Every attempt\'s outcome (success, failure, unknown-then-reconciled) is scripted by the chosen demo scenario, not decided by a real transaction.',
     wouldConnect: 'A PCI-DSS payment gateway (UPI, cards, netbanking) plus the bank\'s reconciliation feed that a real "was I charged" check depends on.',
   },

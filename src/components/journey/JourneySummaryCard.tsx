@@ -230,5 +230,5 @@ export function JourneySummaryCard({ journey, now, href, ticket, caseOverride }:
     </>
   );
 
-  return <section className="rounded-xl border border-divider bg-white p-5">{content}</section>;
+  return <section className="min-w-0 rounded-xl border border-divider bg-white p-5">{content}</section>;
 }

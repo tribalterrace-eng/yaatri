@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 
 import { PnrIcon } from '@/components/icons';
 import { PnrStatusCard } from '@/components/rail/PnrStatusCard';
@@ -12,22 +13,49 @@ import { useSessionStore } from '@/store/session';
 
 export function PnrLookupClient() {
   const t = useT();
-  const store = useSessionStore();
+  const {
+    session,
+    draft,
+    savedPassengers,
+    foodCart,
+    serviceRequests,
+    assistant,
+    pnrLookups,
+    addPnrLookup,
+  } = useSessionStore(
+    useShallow((s) => ({
+      session: s.session,
+      draft: s.draft,
+      savedPassengers: s.savedPassengers,
+      foodCart: s.foodCart,
+      serviceRequests: s.serviceRequests,
+      assistant: s.assistant,
+      pnrLookups: s.pnrLookups,
+      addPnrLookup: s.addPnrLookup,
+    })),
+  );
   const [pnrInput, setPnrInput] = useState('');
   const [queriedPnr, setQueriedPnr] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
 
-  const frontend = getDemoFrontendState({
-    session: store.session,
-    draft: store.draft,
-    savedPassengers: store.savedPassengers,
-    foodCart: store.foodCart,
-    serviceRequests: store.serviceRequests,
-    assistant: store.assistant,
-  });
+  const frontend = useMemo(
+    () =>
+      getDemoFrontendState({
+        session,
+        draft,
+        savedPassengers,
+        foodCart,
+        serviceRequests,
+        assistant,
+      }),
+    [session, draft, savedPassengers, foodCart, serviceRequests, assistant],
+  );
 
-  const demoTicket = frontend.kind === 'ready' && frontend.ticket.kind === 'available' ? frontend.ticket.value : null;
-  const canonicalDemoPnr = derivePnr('demo_pay_12951');
+  const demoTicket = useMemo(
+    () => (frontend.kind === 'ready' && frontend.ticket.kind === 'available' ? frontend.ticket.value : null),
+    [frontend],
+  );
+  const canonicalDemoPnr = useMemo(() => derivePnr('demo_pay_12951'), []);
 
   function handleSearch(targetPnr?: string) {
     const raw = targetPnr ?? pnrInput;
@@ -38,7 +66,7 @@ export function PnrLookupClient() {
     setHasSearched(true);
 
     const isMatch = (demoTicket && clean === demoTicket.pnr) || clean === canonicalDemoPnr;
-    store.addPnrLookup({
+    addPnrLookup({
       pnr: clean,
       lookedUpAt: frontend.now,
       found: Boolean(isMatch),
@@ -105,11 +133,11 @@ export function PnrLookupClient() {
               </div>
             ) : null}
 
-            {store.pnrLookups.length > 0 ? (
+            {pnrLookups.length > 0 ? (
               <div className="mt-4 border-t border-divider pt-3">
                 <span className="text-xs font-medium text-slate">{t('pnr.recentSearches')}:</span>
                 <div className="mt-1.5 flex flex-wrap gap-2">
-                  {store.pnrLookups.slice(0, 5).map((rec) => (
+                  {pnrLookups.slice(0, 5).map((rec) => (
                     <button
                       key={rec.pnr}
                       type="button"

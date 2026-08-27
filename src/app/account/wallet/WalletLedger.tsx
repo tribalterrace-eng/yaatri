@@ -16,6 +16,7 @@ import {
   type Paise,
 } from '@/domain/shared/primitives';
 import { clockInstant } from '@/domain/rail/service';
+import { useShallow } from 'zustand/react/shallow';
 import { useSessionStore } from '@/store/session';
 import { useT } from '@/lib/use-t';
 
@@ -35,9 +36,13 @@ function iconForKind(kind: WalletTransactionKind) {
 
 export function WalletLedger() {
   const t = useT();
-  const session = useSessionStore((state) => state.session);
-  const wallet = useSessionStore((state) => state.wallet);
-  const setWallet = useSessionStore((state) => state.setWallet);
+  const { session, wallet, setWallet } = useSessionStore(
+    useShallow((state) => ({
+      session: state.session,
+      wallet: state.wallet,
+      setWallet: state.setWallet,
+    })),
+  );
 
   const [selectedTopup, setSelectedTopup] = useState<Paise>(50000 as Paise);
   const [reconcilingId, setReconcilingId] = useState<string | null>(null);

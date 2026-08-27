@@ -17,7 +17,8 @@ import {
 
 import { Pill } from '@/components/ui';
 import type { Ticket, TicketPassenger } from '@/domain/booking/types';
-import { formatDateIST, formatTimeIST, type IsoInstant } from '@/domain/shared/primitives';
+import { formatDateIST, formatTimeIST, iso, type IsoInstant } from '@/domain/shared/primitives';
+import { saveCachedTicket } from '@/lib/offline-ticket-cache';
 
 export interface DownloadableTicketPassProps {
   readonly ticket: Ticket;
@@ -31,52 +32,6 @@ export interface DownloadableTicketPassProps {
   readonly proceedButtonLabel?: string;
 }
 
-
-/**
- * Pure SVG QR Code generator for high-contrast, scalable boarding pass scannability.
- * Encodes deterministic pattern matching PNR and train metadata.
- */
-function ScannableQrSvg({ value }: { readonly value: string }) {
-  // Deterministic 21x21 grid pattern derived from string hash + standard finder patterns
-  const size = 21;
-  const hash = Array.from(value).reduce((acc, char) => (acc * 31 + char.charCodeAt(0)) % 1000000007, 7);
-  
-  const isFinder = (r: number, c: number) => {
-    if ((r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7)) {
-      const inOuter = (r === 0 || r === 6 || c === 0 || c === 6) ||
-                      (r === 0 || r === 6 || c === size - 7 || c === size - 1) ||
-                      (r === size - 7 || r === size - 1 || c === 0 || c === 6);
-      const inInner = (r >= 2 && r <= 4 && c >= 2 && c <= 4) ||
-                      (r >= 2 && r <= 4 && c >= size - 5 && c <= size - 3) ||
-                      (r >= size - 5 && r <= size - 3 && c >= 2 && c <= 4);
-      return inOuter || inInner;
-    }
-    return false;
-  };
-
-  const cells: boolean[][] = Array.from({ length: size }, (_, r) =>
-    Array.from({ length: size }, (_, c) => {
-      if (isFinder(r, c)) return true;
-      if (r === 6 || c === 6) return (r + c) % 2 === 0;
-      const seed = (hash * (r + 1) * 37 + (c + 1) * 19) % 100;
-      return seed > 48;
-    })
-  );
-
-  return (
-    <svg
-      viewBox={`0 0 ${size} ${size}`}
-      className="h-28 w-28 shrink-0 rounded-lg border border-divider bg-white p-1.5 shadow-sm sm:h-32 sm:w-32"
-      aria-label={`Scannable QR code for PNR ${value}`}
-    >
-      {cells.map((row, r) =>
-        row.map((fill, c) =>
-          fill ? <rect key={`${r}-${c}`} x={c} y={r} width="1" height="1" fill="#17324D" /> : null
-        )
-      )}
-    </svg>
-  );
-}
 
 function passengerBadge(passenger: TicketPassenger): { tone: 'cnf' | 'rac' | 'wl' | 'cancelled'; label: string; meaning: string } {
   switch (passenger.status.kind) {
@@ -109,6 +64,8 @@ function passengerBadge(passenger: TicketPassenger): { tone: 'cnf' | 'rac' | 'wl
 
 export function DownloadableTicketPass({
   ticket,
+  now,
+  cachedAt,
   offline = false,
   transactionRef = 'TXN-9842109',
   paidAmountFormatted = '₹1,875',
@@ -118,7 +75,7 @@ export function DownloadableTicketPass({
 }: DownloadableTicketPassProps): ReactElement {
 
 
-  const [savedOffline, setSavedOffline] = useState(false);
+  const [saveState, setSaveState] = useState<'idle' | 'saved' | 'error'>('idle');
   const [copiedLink, setCopiedLink] = useState(false);
 
   const primarySeat = ticket.passengers[0]?.status;
@@ -129,14 +86,14 @@ export function DownloadableTicketPass({
   };
 
   const handleSaveOffline = () => {
-    try {
-      localStorage.setItem(`yaatri_ticket_${ticket.pnr}`, JSON.stringify(ticket));
-      setSavedOffline(true);
-      setTimeout(() => setSavedOffline(false), 3000);
-    } catch {
-      // Storage fallback
-      setSavedOffline(true);
-    }
+    const saved = saveCachedTicket({
+      version: 1,
+      ticket,
+      cachedAt: cachedAt ?? now ?? iso(new Date().toISOString()),
+      transactionRef,
+      paidAmountFormatted,
+    });
+    setSaveState(saved ? 'saved' : 'error');
   };
 
   const handleShare = async () => {
@@ -169,7 +126,7 @@ export function DownloadableTicketPass({
       <div className="flex flex-wrap items-center justify-between gap-2.5 print:hidden">
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1 text-xs font-semibold text-cnf">
-            <ShieldCheck className="h-4 w-4" /> Official IRCTC Electronic Reservation Slip
+            <ShieldCheck className="h-4 w-4" /> Yaatri simulated journey ticket
           </span>
           {offline ? (
             <span className="flex items-center gap-1 rounded-full bg-[var(--bg-info)] px-2.5 py-0.5 text-xs font-medium text-info-text">
@@ -182,7 +139,7 @@ export function DownloadableTicketPass({
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-divider bg-white px-3 py-1.5 text-xs font-semibold text-navy shadow-sm transition hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-divider bg-white px-3 py-1.5 text-xs font-semibold text-navy shadow-sm hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
             <Printer className="h-3.5 w-3.5 text-action" /> Print / PDF
           </button>
@@ -190,15 +147,15 @@ export function DownloadableTicketPass({
           <button
             type="button"
             onClick={handleSaveOffline}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-divider bg-white px-3 py-1.5 text-xs font-semibold text-navy shadow-sm transition hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-divider bg-white px-3 py-1.5 text-xs font-semibold text-navy shadow-sm hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
-            {savedOffline ? (
+            {saveState === 'saved' ? (
               <>
-                <CheckCircle2 className="h-3.5 w-3.5 text-cnf" /> Saved Offline
+                <CheckCircle2 className="h-3.5 w-3.5 text-cnf" /> Saved in browser
               </>
             ) : (
               <>
-                <Download className="h-3.5 w-3.5 text-action" /> Save to Device
+                <Download className="h-3.5 w-3.5 text-action" /> Keep ticket available in this browser
               </>
             )}
           </button>
@@ -206,12 +163,20 @@ export function DownloadableTicketPass({
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-divider bg-white px-3 py-1.5 text-xs font-semibold text-navy shadow-sm transition hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-divider bg-white px-3 py-1.5 text-xs font-semibold text-navy shadow-sm hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
             <Share2 className="h-3.5 w-3.5 text-action" /> {copiedLink ? 'Copied Details' : 'Share'}
           </button>
         </div>
       </div>
+
+      {saveState !== 'idle' ? (
+        <p role="status" className={`text-xs ${saveState === 'saved' ? 'text-cnf' : 'text-error'}`}>
+          {saveState === 'saved'
+            ? 'Ticket saved in this browser.'
+            : 'This browser could not save the ticket. Keep this page open or print a copy.'}
+        </p>
+      ) : null}
 
       {/* Main E-Ticket Slip / Boarding Pass Container */}
       <div
@@ -231,7 +196,7 @@ export function DownloadableTicketPass({
             />
             <div>
               <p className="text-[11px] font-semibold tracking-wider text-white/70 uppercase">
-                Electronic Reservation Slip (ERS)
+                Simulated journey ticket
               </p>
               <h2 className="text-base font-bold text-white sm:text-lg">
                 {ticket.trainNumber} · {ticket.trainName}
@@ -248,8 +213,8 @@ export function DownloadableTicketPass({
         </div>
 
         {/* Train Schedule & Route Rail */}
-        <div className="grid grid-cols-1 gap-6 p-6 sm:grid-cols-12 sm:items-center">
-          <div className="space-y-4 sm:col-span-8">
+        <div className="p-6">
+          <div className="space-y-4">
             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate">From Origin</p>
@@ -316,14 +281,6 @@ export function DownloadableTicketPass({
             )}
           </div>
 
-          {/* QR Code & Digital Verification Box */}
-          <div className="flex flex-col items-center justify-center border-t border-divider pt-4 sm:col-span-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
-            <ScannableQrSvg value={`PNR:${ticket.pnr}|TRAIN:${ticket.trainNumber}|DOJ:${ticket.departure}`} />
-            <p className="mt-2 text-center text-[10px] font-semibold tracking-wider text-slate uppercase">
-              Scan for TTE Verification
-            </p>
-            <p className="tabular-nums mt-0.5 text-center text-xs font-bold text-navy">{ticket.pnr}</p>
-          </div>
         </div>
 
         {/* Perforated Divider Styling */}
@@ -390,6 +347,9 @@ export function DownloadableTicketPass({
               </p>
             </div>
           </div>
+          <p className="mt-4 border-t border-divider pt-4 text-[11px] leading-4 text-slate">
+            Yaatri is an independent prototype. This simulated ticket is not issued by, affiliated with, or valid for travel on Indian Railways or IRCTC.
+          </p>
         </div>
       </div>
 

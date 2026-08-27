@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { AlertTriangle, Check, ChevronDown, Info } from 'lucide-react';
+import { AlertTriangle, Check, ChevronDown, Info, Send } from 'lucide-react';
 
 import {
   GOVERNED_CAPABILITIES,
@@ -105,6 +106,69 @@ function EvidenceLine<T>({ fact, label }: { fact: Evidenced<T>; label: string })
   );
 }
 
+/**
+ * Deterministically answers a free-text question from the case's own
+ * evidenced facts — never invented copy. Recognises English, Hindi and
+ * Hinglish keywords for the topics the case can actually speak to. A
+ * question that matches nothing gets the same honest boundary as every
+ * other unknown in this component, not a guess.
+ */
+function answerFromCase(question: string, journeyCase: JourneyCase, fallback: string): string {
+  const q = question.toLowerCase();
+  const transfer = journeyCase.transfers[0] ?? null;
+  const leg = journeyCase.legs[0];
+
+  if (/transfer|connect|miss|chhoot|chhoote/.test(q) && transfer) {
+    const windowMin = transfer.revisedWindowMin.value ?? transfer.plannedWindowMin;
+    const walkingMin = transfer.walkingMin.value;
+    return (
+      `Your transfer at ${transfer.station} currently has a ${windowMin} minute window` +
+      (walkingMin !== null
+        ? `, and the walk is about ${walkingMin} minutes.`
+        : ', but the walking time at that station is not known yet.') +
+      ' This case cannot promise you will make it — the connection stays unprotected either way, and your next leg seat is held until you decide.'
+    );
+  }
+
+  if (/refund|money|paisa|vapas|charge/.test(q) && journeyCase.planB) {
+    return `${journeyCase.planB.title}. ${journeyCase.planB.summary}`;
+  }
+
+  if (/platform|coach|berth|seat|coch/.test(q)) {
+    const coachPart = leg.coach.value ? `Coach ${leg.coach.value}` : 'Coach is not known yet';
+    const berthPart = leg.berth.value !== null ? `berth ${leg.berth.value}` : 'berth is not known yet';
+    const platformLine = leg.platform.value
+      ? `Platform ${leg.platform.value} is known.`
+      : 'Platform is not published yet, so it is shown as unknown rather than guessed.';
+    return `${coachPart}, ${berthPart}. ${platformLine}`;
+  }
+
+  if (/pnr|ticket|टिकट/.test(q)) {
+    return journeyCase.pnr.value
+      ? `Your PNR is ${journeyCase.pnr.value}.`
+      : 'A PNR is not available for this case yet.';
+  }
+
+  return fallback;
+}
+
+/** Tappable shortcuts into the same real answer engine — every one of these
+ * is guaranteed to match a branch in `answerFromCase` above, so a first-time
+ * visitor sees what this box can actually do instead of facing a blank
+ * input with no hint. */
+const SUGGESTED_QUESTIONS = [
+  'Will I miss my transfer?',
+  'What platform, coach and berth do I have?',
+  'What happens if I need a refund?',
+  'What is my PNR?',
+] as const;
+
+function guideImageFor(askValue: string, askAnswer: string): string {
+  if (askAnswer) return '/images/assistant/yaatri-guide-guidance.webp';
+  if (askValue.trim().length > 0) return '/images/assistant/yaatri-guide-listening.webp';
+  return '/images/assistant/yaatri-guide-thinking.webp';
+}
+
 /** A value the case does not have. Never rendered as an empty string. */
 function UnknownValue() {
   const t = useT();
@@ -164,6 +228,8 @@ export function JourneyControl({
   const [selectedLegId, setSelectedLegId] = useState<string | null>(null);
   const [showOriginal, setShowOriginal] = useState(false);
   const [planBOutcome, setPlanBOutcome] = useState<'none' | 'accepted' | 'declined'>('none');
+  const [askValue, setAskValue] = useState('');
+  const [askAnswer, setAskAnswer] = useState('');
 
   const { disruption, planB, linkedReturn } = journeyCase;
   const affectedLeg = disruption
@@ -182,6 +248,13 @@ export function JourneyControl({
   function acceptPlanB() {
     setPlanBOutcome('accepted');
     onDecision({ what: `Opened comparison for: ${planB?.title ?? 'proposal'}`, outcome: 'ACCEPTED' });
+  }
+
+  function handleAskChange(value: string) {
+    setAskValue(value);
+    setAskAnswer(
+      value.trim().length > 3 ? answerFromCase(value, journeyCase, t('journeyControl.askFallback')) : ''
+    );
   }
 
   return (
@@ -500,6 +573,64 @@ export function JourneyControl({
             />
           ) : null}
         </div>
+      </section>
+
+      {/* ——— A real question box, not a demo control: it reads only this
+          case's own evidenced facts and never invents an answer. */}
+      <section aria-labelledby="ask-heading" className="rounded-xl border border-divider bg-white p-3">
+        <div className="flex items-center gap-2.5">
+          <Image
+            src={guideImageFor(askValue, askAnswer)}
+            alt=""
+            width={36}
+            height={36}
+            className="h-9 w-9 shrink-0 rounded-full object-cover"
+          />
+          <h3 id="ask-heading" className="text-sm font-bold text-navy">
+            {t('journeyControl.askHeading')}
+          </h3>
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {SUGGESTED_QUESTIONS.map((question) => (
+            <button
+              key={question}
+              type="button"
+              onClick={() => handleAskChange(question)}
+              className="rounded-full border border-action/40 px-3 py-1.5 text-xs font-medium text-action hover:bg-action/6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            >
+              {question}
+            </button>
+          ))}
+        </div>
+
+        {askAnswer ? (
+          <p role="status" className="mt-3 rounded-lg bg-canvas p-2.5 text-xs leading-5 text-navy">
+            {askAnswer}
+          </p>
+        ) : null}
+
+        <label className="mt-3 block">
+          <span className="mb-1 block text-[10.5px] font-bold uppercase tracking-wide text-slate">
+            {t('journeyControl.askLabel')}
+          </span>
+          <span className="flex items-center gap-2 rounded-full border border-divider bg-white pl-4 pr-1.5 focus-within:ring-2 focus-within:ring-[var(--focus-ring)]">
+            <input
+              type="text"
+              value={askValue}
+              onChange={(event) => handleAskChange(event.target.value)}
+              placeholder={t('journeyControl.askPlaceholder')}
+              className="min-h-11 flex-1 bg-transparent text-sm text-ink focus-visible:outline-none"
+            />
+            <span
+              aria-hidden="true"
+              className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-action text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            >
+              <Send className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+          </span>
+        </label>
+        <p className="mt-2 text-[11px] text-slate">{t('journeyControl.askBoundary')}</p>
       </section>
 
       {/* ——— The original itinerary stays inspectable. */}

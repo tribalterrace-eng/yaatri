@@ -17,8 +17,8 @@ describe('PWA & Offline Service Worker (D3-7)', () => {
     expect(manifest.short_name).toBe('Yaatri');
     expect(manifest.start_url).toBe('/home');
     expect(manifest.display).toBe('standalone');
-    expect(manifest.theme_color).toBe('#17324D');
-    expect(manifest.background_color).toBe('#F8F7F4');
+    expect(manifest.theme_color).toBe('#0B4A1E');
+    expect(manifest.background_color).toBe('#F6F4EE');
     expect(manifest.icons.length).toBeGreaterThan(0);
     expect(manifest.icons[0].src).toBe('/images/brand/yaatri-app-icon.svg');
 
@@ -44,11 +44,12 @@ describe('PWA & Offline Service Worker (D3-7)', () => {
     // Cache version must be bumped past v2 so a stale offline cache cannot
     // retain the retired brand mark; also assert the general version shape
     // so a future bump doesn't silently regress this check.
-    expect(swContent).toContain('yaatri-pwa-v3');
+    expect(swContent).toContain('yaatri-pwa-v4');
     expect(swContent).toMatch(/CACHE_NAME\s*=\s*'yaatri-pwa-v\d+'/);
 
     expect(swContent).toContain('/images/brand/yaatri-app-icon.svg');
     expect(swContent).toContain('/images/brand/yaatri-app-icon-maskable.svg');
+    expect(swContent).toContain('/images/brand/yaatri-mark.svg');
     expect(swContent).toContain('/home');
     expect(swContent).toContain('/journey');
     expect(swContent).toContain('/plan');

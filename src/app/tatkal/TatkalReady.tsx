@@ -1,8 +1,9 @@
 'use client';
 
 import type { ReactElement } from 'react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useShallow } from 'zustand/react/shallow';
 import { Freshness } from '@/components/rail/Freshness';
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
@@ -47,27 +48,54 @@ function CheckMark({ ready }: { ready: boolean }): ReactElement {
 
 export function TatkalReady(): ReactElement {
   const router = useRouter();
-  const state = useSessionStore();
+  const {
+    session,
+    savedPassengers,
+    foodCart,
+    serviceRequests,
+    assistant,
+    searchSelection,
+  } = useSessionStore(
+    useShallow((s) => ({
+      session: s.session,
+      savedPassengers: s.savedPassengers,
+      foodCart: s.foodCart,
+      serviceRequests: s.serviceRequests,
+      assistant: s.assistant,
+      searchSelection: s.searchSelection,
+    })),
+  );
   const [attempted, setAttempted] = useState(false);
-  const frontend = getDemoFrontendState({ session: state.session, draft: null, savedPassengers: state.savedPassengers, foodCart: state.foodCart, serviceRequests: state.serviceRequests, assistant: state.assistant });
+  const frontend = useMemo(
+    () =>
+      getDemoFrontendState({
+        session,
+        draft: null,
+        savedPassengers,
+        foodCart,
+        serviceRequests,
+        assistant,
+      }),
+    [session, savedPassengers, foodCart, serviceRequests, assistant],
+  );
 
   if (frontend.kind === 'unavailable') {
     return <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6"><ErrorState title="Tatkal readiness is unavailable" body={frontend.error.message} preserved={frontend.error.preserved ?? []} altAction={{ label: 'Back to comparison', href: '/plan/results' }} /></div>;
   }
 
-  const now = clockInstant(state.session);
-  const windowOpen = state.session.clockMin >= WINDOW_OPENS_AT_MIN;
-  const countdownMin = Math.max(0, WINDOW_OPENS_AT_MIN - state.session.clockMin);
-  const trainLabel = `${frontend.activeJourney.trainNumber} · ${frontend.activeJourney.trainName} · ${state.searchSelection.from} to ${state.searchSelection.to} · ${state.searchSelection.trainClass} · Quota TQ (Tatkal)`;
+  const now = clockInstant(session);
+  const windowOpen = session.clockMin >= WINDOW_OPENS_AT_MIN;
+  const countdownMin = Math.max(0, WINDOW_OPENS_AT_MIN - session.clockMin);
+  const trainLabel = `${frontend.activeJourney.trainNumber} · ${frontend.activeJourney.trainName} · ${searchSelection.from} to ${searchSelection.to} · ${searchSelection.trainClass} · Quota TQ (Tatkal)`;
 
   const checklist: readonly ChecklistItem[] = [
     { key: 'signed-in', label: 'Signed in', ready: true, detail: 'Demo session active. Simulated.' },
     {
       key: 'passengers',
       label: 'Passengers saved',
-      ready: state.savedPassengers.length > 0,
-      detail: state.savedPassengers.length > 0
-        ? `${state.savedPassengers.length} saved passenger${state.savedPassengers.length === 1 ? '' : 's'}.`
+      ready: savedPassengers.length > 0,
+      detail: savedPassengers.length > 0
+        ? `${savedPassengers.length} saved passenger${savedPassengers.length === 1 ? '' : 's'}.`
         : 'Add a saved passenger before the window opens.',
     },
     { key: 'identity', label: 'Identity ready', ready: true, detail: 'Mobile, Aadhaar and DigiLocker checks simulated ready.' },
@@ -97,7 +125,7 @@ export function TatkalReady(): ReactElement {
         </section>
         <section aria-labelledby="preserved-heading" className="rounded-xl border border-divider bg-white p-4">
           <h2 id="preserved-heading" className="text-lg font-semibold text-navy">What is saved</h2>
-          <p className="mt-2 text-sm text-slate">{state.savedPassengers.length > 0 ? `${state.savedPassengers.map((passenger) => passenger.name).join(', ')} — still saved.` : 'Your saved passengers remain available.'}</p>
+          <p className="mt-2 text-sm text-slate">{savedPassengers.length > 0 ? `${savedPassengers.map((passenger) => passenger.name).join(', ')} — still saved.` : 'Your saved passengers remain available.'}</p>
           <p className="mt-1 text-sm text-slate">Train, class and boarding point are still {trainLabel}.</p>
         </section>
         <Button variant="primary" fullWidth onClick={() => router.push('/plan/results')}>Return to comparison</Button>

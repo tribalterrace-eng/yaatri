@@ -1,28 +1,46 @@
 /* Design tokens for Yaatri */
 
 :root {
-  /* Brand colors */
-  --navy: #17324D;
+  /* Brand colors — Rail Signal green→saffron identity (2026-08-26 rebrand) */
+  --navy: #0B4A1E;
+  --navy-light: #1E7A3C;
   --action-saffron: #FF9933;
   --action: #2F6BFF;
+  --action-hover: #1E4FD8;
   --orange: #F26A2E;
   --canvas: #F6F4EE;
   --warm-context: #FFF4E8;
   --white: #FFFFFF;
   --ink: #13171B;
   --slate: #626A73;
+  --slate-dark: #3D4650;
   --divider: #E3E1DA;
+  --divider-subtle: #EFEDE6;
+
+  /* Primary action gradient — the brand's signature CTA/logo treatment */
+  --gradient-primary: linear-gradient(135deg, #0B4A1E 0%, #1E7A3C 30%, #FF9933 100%);
+  --gradient-primary-hover: linear-gradient(135deg, #062B10 0%, #1E7A3C 30%, #F0821E 100%);
 
   /* Reserve colors — 1–5% coverage only */
-  --india-green: #2F7D32;
-  --india-saffron: #FF9933;
+  --india-green: #1E7A3C;
+  --india-saffron: #F97316;
 
   /* Operational status colors */
   --cnf: #16A34A;
+  --cnf-bg: #DCFCE7;
+  --cnf-border: #86EFAC;
+
   --rac: #2563EB;
+  --rac-bg: #DBEAFE;
+  --rac-border: #93C5FD;
+
   --wl: #F59E0B;
-  --gnwl: #64748B;
+  --wl-bg: #FEF3C7;
+  --wl-border: #FCD34D;
+
+  --gnwl: #475569;
   --cancelled: #DC2626;
+  --cancelled-bg: #FEE2E2;
 
   /* Feedback colors */
   --success: #16A34A;
@@ -30,7 +48,6 @@
   --warning: #F59E0B;
   --error: #DC2626;
   --emergency: #DC2626;
-  /* Urgent-assistance surfaces. Semantic, so no page hardcodes a red hex. */
   --emergency-surface: #FFF5F5;
   --emergency-tint: #FEE2E2;
 
@@ -44,10 +61,17 @@
   --text-secondary: var(--slate);
   --text-on-dark: var(--white);
   --border-hairline: var(--divider);
-  --focus-ring: var(--action);
+  --focus-ring: var(--navy);
   --layout-max-width: 1280px;
   --layout-gutter: 24px;
   --focus-ring-offset: 2px;
+
+  /* Elevation Shadows */
+  --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.08);
+  --shadow-card: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.06);
+  --shadow-float: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.08);
+  --shadow-hover: 0 12px 20px -3px rgba(15, 23, 42, 0.12), 0 4px 6px -4px rgba(15, 23, 42, 0.08);
 
   /* Spacing scale — 8px grid */
   --space-1: 4px;
@@ -64,12 +88,12 @@
   --space-24: 96px;
 
   /* Radius */
-  --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-sheet: 20px;
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-sheet: 24px;
   --radius-full: 999px;
 
-  /* Mobile shell safe-area contract for fixed navigation, help, sheets and content. */
+  /* Mobile shell safe-area contract */
   --shell-mobile-safe-inset: env(safe-area-inset-bottom);
   --shell-mobile-nav-height: calc(64px + var(--shell-mobile-safe-inset));
   --shell-mobile-dock-height: 68px;
@@ -82,6 +106,7 @@
 body {
   background: var(--bg-page);
   color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
 }
 
 .tabular {

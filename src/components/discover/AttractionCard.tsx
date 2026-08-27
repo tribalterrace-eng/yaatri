@@ -33,7 +33,7 @@ export function AttractionCard({
             type="button"
             onClick={() => onToggleSave(attraction)}
             aria-pressed={isSaved}
-            className={`rounded-full p-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
+            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
               isSaved
                 ? 'bg-action text-white hover:bg-action/90'
                 : 'bg-canvas text-slate hover:bg-divider'

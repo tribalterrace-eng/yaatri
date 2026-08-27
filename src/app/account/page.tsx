@@ -1,12 +1,15 @@
 'use client';
 
+import { useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { useShallow } from 'zustand/react/shallow';
 
 import { TicketCard } from '@/components/journey';
 import { useLocale } from '@/lib/use-t';
 import { Button, EmptyState } from '@/components/ui';
+import { buttonClasses } from '@/components/ui/Button';
 import type { DemoUser, PassengerProfile } from '@/domain/identity/types';
 import { isRefundOpen } from '@/domain/resolve/machine';
 import { demoId, formatINR } from '@/domain/shared/primitives';
@@ -177,14 +180,36 @@ export default function AccountPage() {
   const [locale, setLocale] = useLocale();
   const copy = COPY[locale];
 
-  const session = useSessionStore((state) => state.session);
-  const draft = useSessionStore((state) => state.draft);
-  const savedPassengers = useSessionStore((state) => state.savedPassengers);
-  const foodCart = useSessionStore((state) => state.foodCart);
-  const serviceRequests = useSessionStore((state) => state.serviceRequests);
-  const demoJourneyActive = useSessionStore((state) => state.demoJourneyActive);
+  const {
+    session,
+    draft,
+    savedPassengers,
+    foodCart,
+    serviceRequests,
+    demoJourneyActive,
+  } = useSessionStore(
+    useShallow((s) => ({
+      session: s.session,
+      draft: s.draft,
+      savedPassengers: s.savedPassengers,
+      foodCart: s.foodCart,
+      serviceRequests: s.serviceRequests,
+      demoJourneyActive: s.demoJourneyActive,
+    })),
+  );
 
-  const frontend = getDemoFrontendState({ session, draft, savedPassengers, foodCart, serviceRequests, assistant: null });
+  const frontend = useMemo(
+    () =>
+      getDemoFrontendState({
+        session,
+        draft,
+        savedPassengers,
+        foodCart,
+        serviceRequests,
+        assistant: null,
+      }),
+    [session, draft, savedPassengers, foodCart, serviceRequests],
+  );
   // Same gate as `journey/page.tsx`. `getDemoFrontendState` derives a journey
   // from the scenario alone, so without this the account screen shows a ticket
   // and trip counts to someone /home is simultaneously telling "No journey yet".
@@ -230,6 +255,21 @@ export default function AccountPage() {
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         {/* Left column: profile context, local ledger and saved people. */}
         <div className="flex flex-col gap-6 lg:col-span-6">
+          <section aria-label="Wallet and refund ledger" className="rounded-xl border border-divider bg-white p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold uppercase tracking-wider text-slate">{copy.walletHeading}</h3>
+                <p className="mt-1 text-sm font-semibold text-navy">{copy.localRecords}</p>
+              </div>
+              <Link href="/account/wallet" className={buttonClasses('secondary', 'compact')}>
+                View Ledger
+              </Link>
+            </div>
+            <p className="mt-2 text-xs text-slate">
+              {copy.walletBoundary}
+            </p>
+          </section>
+
           <section aria-label={copy.profile} className="rounded-xl border border-divider bg-white p-6">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3.5">
@@ -280,24 +320,6 @@ export default function AccountPage() {
             <div className="mt-3">
               <TicketSection frontend={frontend} hasJourney={ready} noTicketTitle={copy.ticketNoneTitle} unknownTitle={copy.ticketUnknownTitle} />
             </div>
-          </section>
-
-          <section aria-label="Wallet and refund ledger" className="rounded-xl border border-divider bg-white p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate">{copy.walletHeading}</h3>
-                <p className="mt-1 text-sm font-semibold text-navy">{copy.localRecords}</p>
-              </div>
-              <Link
-                href="/account/wallet"
-                className="inline-flex min-h-11 items-center rounded-lg bg-action px-3 text-xs font-semibold text-navy hover:bg-action/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-              >
-                View Ledger
-              </Link>
-            </div>
-            <p className="mt-2 text-xs text-slate">
-              {copy.walletBoundary}
-            </p>
           </section>
 
           <section aria-label="Cancellation and refund boundary" className="rounded-xl border border-divider bg-canvas p-6">

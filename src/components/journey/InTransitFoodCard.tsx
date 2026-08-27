@@ -10,6 +10,7 @@ import type { FoodEligibility } from '@/lib/food-eligibility';
 import type { FoodOrderLine } from '@/domain/food/types';
 import { FOOD_ITEMS } from '@/mocks/fixtures/food';
 import { formatINR } from '@/domain/shared/primitives';
+import { useShallow } from 'zustand/react/shallow';
 import { useSessionStore } from '@/store/session';
 
 export interface InTransitFoodCardProps {
@@ -21,8 +22,12 @@ export interface InTransitFoodCardProps {
 }
 
 export function InTransitFoodCard({ journey, ticket, eligibility }: InTransitFoodCardProps): ReactElement | null {
-  const foodCart = useSessionStore((state) => state.foodCart);
-  const setFoodCart = useSessionStore((state) => state.setFoodCart);
+  const { foodCart, setFoodCart } = useSessionStore(
+    useShallow((state) => ({
+      foodCart: state.foodCart,
+      setFoodCart: state.setFoodCart,
+    })),
+  );
 
   if (!eligibility.eligible || !eligibility.nextStop || !eligibility.outlet || eligibility.cutoffMin === null) return null;
 

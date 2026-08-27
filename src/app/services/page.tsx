@@ -1,5 +1,7 @@
 'use client';
 
+import { useMemo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { EmptyState } from '@/components/ui';
 import { getDemoFrontendState } from '@/lib/demo-view-models';
 import { useT } from '@/lib/use-t';
@@ -9,17 +11,39 @@ import { ServiceRequestGrid } from '../journey/[id]/services/ServiceRequestGrid'
 
 export default function ServicesPage() {
   const t = useT();
-  const state = useSessionStore();
-  const frontend = getDemoFrontendState({
-    session: state.session,
-    draft: state.draft,
-    savedPassengers: state.savedPassengers,
-    foodCart: state.foodCart,
-    serviceRequests: state.serviceRequests,
-    assistant: state.assistant,
-  });
+  const {
+    session,
+    draft,
+    savedPassengers,
+    foodCart,
+    serviceRequests,
+    assistant,
+    demoJourneyActive,
+  } = useSessionStore(
+    useShallow((s) => ({
+      session: s.session,
+      draft: s.draft,
+      savedPassengers: s.savedPassengers,
+      foodCart: s.foodCart,
+      serviceRequests: s.serviceRequests,
+      assistant: s.assistant,
+      demoJourneyActive: s.demoJourneyActive,
+    })),
+  );
+  const frontend = useMemo(
+    () =>
+      getDemoFrontendState({
+        session,
+        draft,
+        savedPassengers,
+        foodCart,
+        serviceRequests,
+        assistant,
+      }),
+    [session, draft, savedPassengers, foodCart, serviceRequests, assistant],
+  );
 
-  if (!state.demoJourneyActive || frontend.kind !== 'ready') {
+  if (!demoJourneyActive || frontend.kind !== 'ready') {
     return (
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6">
         <h1 className="text-[28px] font-bold leading-9 tracking-[-0.03em] text-navy">{t('services.heading')}</h1>

@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Info, Send } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 
 import { BottomSheet, Chip } from '@/components/ui';
 import { JourneyControl } from '@/components/assistant/JourneyControl';
@@ -259,13 +260,25 @@ function routeFor(action: NavigationIntent): string | null {
 export function AssistantSheet({ open, onClose }: AssistantSheetProps) {
   const t = useT();
   const pathname = usePathname();
-  const session = useSessionStore((state) => state.session);
-  const draft = useSessionStore((state) => state.draft);
-  const savedPassengers = useSessionStore((state) => state.savedPassengers);
-  const foodCart = useSessionStore((state) => state.foodCart);
-  const serviceRequests = useSessionStore((state) => state.serviceRequests);
-  const demoJourneyActive = useSessionStore((state) => state.demoJourneyActive);
-  const locale = useSessionStore((state) => state.locale);
+  const {
+    session,
+    draft,
+    savedPassengers,
+    foodCart,
+    serviceRequests,
+    demoJourneyActive,
+    locale,
+  } = useSessionStore(
+    useShallow((s) => ({
+      session: s.session,
+      draft: s.draft,
+      savedPassengers: s.savedPassengers,
+      foodCart: s.foodCart,
+      serviceRequests: s.serviceRequests,
+      demoJourneyActive: s.demoJourneyActive,
+      locale: s.locale,
+    })),
+  );
 
   const [selectedId, setSelectedId] = useState<PreparedQuestionId | null>(null);
   const [question, setQuestion] = useState('');
@@ -276,23 +289,40 @@ export function AssistantSheet({ open, onClose }: AssistantSheetProps) {
   // a trace, and accepting one must not mutate the case.
   const [decisions, setDecisions] = useState<readonly DecisionRecord[]>([]);
 
-  const frontend = getDemoFrontendState({ session, draft, savedPassengers, foodCart, serviceRequests, assistant: null });
+  const frontend = useMemo(
+    () =>
+      getDemoFrontendState({
+        session,
+        draft,
+        savedPassengers,
+        foodCart,
+        serviceRequests,
+        assistant: null,
+      }),
+    [session, draft, savedPassengers, foodCart, serviceRequests],
+  );
   const hasJourney = demoJourneyActive && frontend.kind === 'ready';
 
-  const context: AssistantContext = {
-    locale,
-    route: pathname ?? '/',
-    journeyId: hasJourney && frontend.kind === 'ready' ? frontend.activeJourney.id : null,
-    draftId: draft?.id ?? null,
-    allowedTools: [],
-  };
+  const context: AssistantContext = useMemo(
+    () => ({
+      locale,
+      route: pathname ?? '/',
+      journeyId: hasJourney && frontend.kind === 'ready' ? frontend.activeJourney.id : null,
+      draftId: draft?.id ?? null,
+      allowedTools: [],
+    }),
+    [locale, pathname, hasJourney, frontend, draft?.id],
+  );
 
   // The Journey Case is resolved through the single sanctioned selector, not
   // imported straight from the fixture: a case is only ever returned for the
   // one scenario it actually describes (CANONICAL_JOURNEY_CASE_SCENARIO). Any
   // other active journey resolves to UNAVAILABLE and renders its own honest
   // reason below — it is never handed the canonical case as a stand-in.
-  const caseResolution = resolveJourneyCase({ scenarioId: session.scenarioId, journeyActive: hasJourney });
+  const caseResolution = useMemo(
+    () => resolveJourneyCase({ scenarioId: session.scenarioId, journeyActive: hasJourney }),
+    [session.scenarioId, hasJourney],
+  );
   const journeyCase = caseResolution.kind === 'CASE' ? caseResolution.case : null;
   const isOffline = frontend.kind === 'ready' ? frontend.activeJourney.offline : false;
 

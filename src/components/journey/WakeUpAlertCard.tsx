@@ -6,6 +6,7 @@ import { BellAlertIcon, WakeUpAlarmIcon } from '@/components/icons';
 import { Button, Pill } from '@/components/ui';
 import type { WakeUpAlert } from '@/domain/booking/types';
 import { demoId, type IsoInstant } from '@/domain/shared/primitives';
+import { useShallow } from 'zustand/react/shallow';
 import { useSessionStore } from '@/store/session';
 
 export interface WakeUpAlertCardProps {
@@ -23,8 +24,12 @@ export function WakeUpAlertCard({
   currentClockMin,
   now,
 }: WakeUpAlertCardProps) {
-  const alerts = useSessionStore((state) => state.wakeUpAlerts);
-  const upsertWakeUpAlert = useSessionStore((state) => state.upsertWakeUpAlert);
+  const { alerts, upsertWakeUpAlert } = useSessionStore(
+    useShallow((state) => ({
+      alerts: state.wakeUpAlerts,
+      upsertWakeUpAlert: state.upsertWakeUpAlert,
+    })),
+  );
   const [selectedLeadMin, setSelectedLeadMin] = useState<number>(30);
 
   const activeAlert = alerts.find(

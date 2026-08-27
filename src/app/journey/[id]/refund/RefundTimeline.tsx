@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useShallow } from 'zustand/react/shallow';
 
 import { Freshness, RailProgress, type RailStep, type RailStepState } from '@/components/rail';
 import { Button } from '@/components/ui/Button';
@@ -54,15 +55,37 @@ function lastKnownAt(refund: Refund, fallback: IsoInstant): IsoInstant {
 
 export function RefundTimeline({ journeyId }: { journeyId: string }) {
   const t = useT();
-  const store = useSessionStore();
-  const frontend = getDemoFrontendState({
-    session: store.session,
-    draft: store.draft,
-    savedPassengers: store.savedPassengers,
-    foodCart: store.foodCart,
-    serviceRequests: store.serviceRequests,
-    assistant: store.assistant,
-  });
+  const {
+    session,
+    draft,
+    savedPassengers,
+    foodCart,
+    serviceRequests,
+    assistant,
+    demoJourneyActive,
+  } = useSessionStore(
+    useShallow((s) => ({
+      session: s.session,
+      draft: s.draft,
+      savedPassengers: s.savedPassengers,
+      foodCart: s.foodCart,
+      serviceRequests: s.serviceRequests,
+      assistant: s.assistant,
+      demoJourneyActive: s.demoJourneyActive,
+    })),
+  );
+  const frontend = useMemo(
+    () =>
+      getDemoFrontendState({
+        session,
+        draft,
+        savedPassengers,
+        foodCart,
+        serviceRequests,
+        assistant,
+      }),
+    [session, draft, savedPassengers, foodCart, serviceRequests, assistant],
+  );
   const [escalated, setEscalated] = useState(false);
 
   // Invariant 5 (BUILD/NEXT_SESSION_PICKUP.md §4): `getDemoFrontendState`
@@ -71,7 +94,7 @@ export function RefundTimeline({ journeyId }: { journeyId: string }) {
   // rendering the refund timeline here even after the user has returned to
   // "Continue as demo" (which sets `demoJourneyActive: false`) and has no
   // journey. Same gate as `journey/page.tsx`, `/account` and `/services`.
-  if (!store.demoJourneyActive) {
+  if (!demoJourneyActive) {
     return (
       <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
         <EmptyState
