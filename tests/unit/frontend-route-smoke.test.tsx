@@ -230,7 +230,7 @@ describe('Frontend route smoke — dynamic routes', () => {
 
     expect(screen.getByRole('heading', { name: TRAIN.name })).toBeInTheDocument();
     expect(await screen.findByText(en['train.fareBreakdown'])).toBeInTheDocument();
-    expect(screen.getAllByText(formatINR(quote.totalP)).length).toBeGreaterThan(0);
+        expect((await screen.findAllByText(formatINR(quote.totalP))).length).toBeGreaterThan(0);
   });
 
   it('/book/[draftId]/passengers renders PassengersPage with its own content', () => {
